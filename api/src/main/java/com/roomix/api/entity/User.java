@@ -36,8 +36,13 @@ public class User {
     @Column(length = 20)
     private String phone;
 
-    @Column(name = "profile_image", length = 255)
+    /** Foto comprimida en base64 (data URL) o una URL https. */
+    @Column(name = "profile_image", columnDefinition = "TEXT")
     private String profileImage;
+
+    /** Los tokens emitidos antes de este momento dejan de valer (cambio o recuperación de contraseña). */
+    @Column(name = "password_changed_at")
+    private LocalDateTime passwordChangedAt;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "role_id", nullable = false)

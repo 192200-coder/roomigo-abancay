@@ -48,7 +48,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
         String clientIp = getClientIp(request);
         int maxAllowed = GENERAL_LIMIT_PER_MINUTE;
 
-        if (path.contains("/auth/social/send-code")) {
+        if (path.contains("/auth/social/send-code") || path.contains("/auth/password/forgot")) {
             maxAllowed = OTP_LIMIT_PER_MINUTE;
         } else if (path.startsWith("/api/v1/auth/")) {
             maxAllowed = AUTH_LIMIT_PER_MINUTE;

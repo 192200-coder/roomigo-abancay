@@ -61,6 +61,47 @@ public class EmailService {
         return true;
     }
 
+    /** ¿Hay credenciales SMTP? Sin ellas los correos no salen (desarrollo local). */
+    public boolean isSmtpConfigured() {
+        return mailSender != null && mailPassword != null && !mailPassword.trim().isEmpty();
+    }
+
+    /**
+     * Envía el código para restablecer la contraseña. Sin SMTP (desarrollo) el código solo se escribe
+     * en el log del servidor: nunca se devuelve al navegador.
+     */
+    public void sendPasswordResetCode(String toEmail, String firstName, String code, int validMinutes) {
+        if (!isSmtpConfigured()) {
+            log.info("[EMAIL SERVICE] SMTP sin configurar. Código de recuperación para {}: {} (vence en {} min)",
+                    toEmail, code, validMinutes);
+            return;
+        }
+        String name = org.springframework.web.util.HtmlUtils.htmlEscape(
+                (firstName != null && !firstName.isBlank()) ? firstName.trim() : "Hola");
+        java.util.concurrent.CompletableFuture.runAsync(() -> {
+            try {
+                MimeMessage message = mailSender.createMimeMessage();
+                MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+                helper.setFrom(fromEmail, "RoomiGo Abancay");
+                helper.setTo(toEmail);
+                helper.setSubject(code + " es tu código para restablecer la contraseña de RoomiGo");
+                helper.setText("<!DOCTYPE html><html><head><meta charset='UTF-8'></head>"
+                        + "<body style='margin:0;padding:32px 12px;background:#f4f7fb;font-family:Arial,Helvetica,sans-serif;color:#0f172a;'>"
+                        + "<table width='100%' cellpadding='0' cellspacing='0'><tr><td align='center'>"
+                        + "<table width='480' cellpadding='0' cellspacing='0' style='background:#ffffff;border-radius:16px;border:1px solid #e2e8f0;padding:32px;'>"
+                        + "<tr><td><h1 style='margin:0 0 16px;font-size:20px;'>" + name + ", restablece tu contraseña</h1>"
+                        + "<p style='margin:0 0 16px;font-size:15px;line-height:1.6;color:#475569;'>Usa este código en RoomiGo para elegir una contraseña nueva:</p>"
+                        + "<p style='margin:0 0 16px;padding:16px;text-align:center;font-size:32px;font-weight:bold;letter-spacing:8px;background:#eef4ff;border-radius:12px;color:#1264e8;'>" + code + "</p>"
+                        + "<p style='margin:0;font-size:13px;line-height:1.6;color:#64748b;'>Vence en " + validMinutes + " minutos. Si no lo pediste, ignora este correo: tu contraseña no cambia.</p>"
+                        + "</td></tr></table></td></tr></table></body></html>", true);
+                mailSender.send(message);
+                log.info("[EMAIL SERVICE] Código de recuperación enviado a {}", toEmail);
+            } catch (Exception ex) {
+                log.warn("[EMAIL SERVICE] No se pudo enviar el código de recuperación a {} ({})", toEmail, ex.getClass().getSimpleName());
+            }
+        });
+    }
+
     private String buildHtmlEmailTemplate(String displayName, String code, String providerName) {
         return "<!DOCTYPE html>"
                 + "<html>"

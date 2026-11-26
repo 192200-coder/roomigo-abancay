@@ -24,14 +24,13 @@ public class CustomUserDetailsService implements UserDetailsService {
 
         SimpleGrantedAuthority authority = new SimpleGrantedAuthority(user.getRole().getName().name());
 
-        return new org.springframework.security.core.userdetails.User(
+        return new RoomixUserDetails(
                 user.getEmail(),
                 user.getPassword(),
                 user.getStatus() == com.roomix.api.entity.enums.UserStatus.ACTIVE,
-                true,
-                true,
-                true,
-                List.of(authority)
+                List.of(authority),
+                user.getPasswordChangedAt() == null ? null
+                        : user.getPasswordChangedAt().atZone(java.time.ZoneId.systemDefault()).toInstant()
         );
     }
 }

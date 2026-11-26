@@ -33,6 +33,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String username = tokenProvider.getUsernameFromJWT(token);
 
             UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+            // Token anterior a un cambio de contraseña: se ignora (la petición sigue como anónima).
+            if (userDetails instanceof RoomixUserDetails details
+                    && !details.acceptsTokenIssuedAt(tokenProvider.getIssuedAt(token))) {
+                filterChain.doFilter(request, response);
+                return;
+            }
             UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
                     userDetails,
                     null,

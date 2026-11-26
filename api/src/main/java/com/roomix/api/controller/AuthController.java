@@ -4,6 +4,9 @@ import com.roomix.api.dto.common.ApiResponseDto;
 import com.roomix.api.dto.request.LoginRequestDto;
 import com.roomix.api.dto.request.RegisterRequestDto;
 import com.roomix.api.dto.response.AuthResponseDto;
+import com.roomix.api.dto.request.ForgotPasswordRequestDto;
+import com.roomix.api.dto.request.ResetPasswordRequestDto;
+import com.roomix.api.service.AccountService;
 import com.roomix.api.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -24,6 +27,7 @@ import com.roomix.api.dto.response.SendCodeResponseDto;
 public class AuthController {
 
     private final AuthService authService;
+    private final AccountService accountService;
 
     @PostMapping("/register")
     @Operation(summary = "Registro de usuario", description = "Registra un nuevo Propietario o Inquilino en el sistema.")
@@ -37,6 +41,24 @@ public class AuthController {
     public ResponseEntity<ApiResponseDto<AuthResponseDto>> login(@Valid @RequestBody LoginRequestDto request) {
         AuthResponseDto response = authService.login(request);
         return ResponseEntity.ok(ApiResponseDto.success("Inicio de sesión exitoso", response));
+    }
+
+    @PostMapping("/password/forgot")
+    @Operation(summary = "Pedir código para restablecer la contraseña",
+            description = "Envía un código de 6 dígitos (vence en 15 min). Responde igual exista o no la cuenta.")
+    public ResponseEntity<ApiResponseDto<Void>> forgotPassword(@Valid @RequestBody ForgotPasswordRequestDto request) {
+        accountService.requestPasswordReset(request);
+        return ResponseEntity.ok(ApiResponseDto.success(
+                "Si el correo está registrado, te enviamos un código de 6 dígitos. Vence en 15 minutos.", null));
+    }
+
+    @PostMapping("/password/reset")
+    @Operation(summary = "Restablecer la contraseña con el código",
+            description = "Máximo 5 intentos por código. Cierra las sesiones abiertas.")
+    public ResponseEntity<ApiResponseDto<Void>> resetPassword(@Valid @RequestBody ResetPasswordRequestDto request) {
+        accountService.resetPassword(request);
+        return ResponseEntity.ok(ApiResponseDto.success(
+                "Tu contraseña se actualizó. Ya puedes iniciar sesión.", null));
     }
 
     @PostMapping("/social/send-code")

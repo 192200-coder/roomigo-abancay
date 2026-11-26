@@ -28,11 +28,11 @@ public class RegisterRequestDto {
     private String email;
 
     @NotBlank(message = "La contraseña es obligatoria")
-    @Size(min = 8, message = "La contraseña debe tener al menos 8 caracteres")
-    @Pattern(regexp = "^(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z\\d]).+$", message = "La contraseña debe incluir una mayúscula, un número y un carácter especial")
+    @Size(min = PasswordRules.MIN_LENGTH, message = PasswordRules.LENGTH_MESSAGE)
+    @Pattern(regexp = PasswordRules.PATTERN, message = PasswordRules.PATTERN_MESSAGE)
     private String password;
 
-    @Pattern(regexp = "^(?:\\+?51)?9\\d{8}$", message = "El teléfono debe contener un número móvil peruano de 9 dígitos")
+    @Pattern(regexp = PasswordRules.PHONE_PATTERN, message = PasswordRules.PHONE_MESSAGE)
     private String phone;
 
     @NotNull(message = "El rol es obligatorio")
