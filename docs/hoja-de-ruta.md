@@ -16,6 +16,7 @@ Estado al 26 de noviembre de 2026. Qué está hecho, qué sigue y en qué orden.
 | Fotos obligatorias | Fachada + habitación + baño validadas en backend y frontend (máx. 8, comprimidas en el navegador), galería en la ficha |
 | Perfil y recuperación de contraseña | Página `/cuenta` con datos en el servidor (`/users/me`), revisión antes de guardar y contraseña para cambiar el teléfono; recuperación por código desde el backend (V8); al cambiar la contraseña se cierran las demás sesiones (observación 1 y Fase 6.1) |
 | 6. Seguridad | CORS con orígenes exactos por entorno, CSP estricta en la API, Swagger y Vercel (`script-src` sin `unsafe-inline`), `X-Forwarded-For` solo detrás de un proxy de confianza |
+| Fotos al editar | El formulario «Editar» carga la galería: cambiar categorías, elegir la portada, quitar y agregar fotos; acceso con Google oculto mientras esté desactivado |
 | Rutas reales | Cada vista con su dirección (`/buscar`, `/inmueble/:id`, `/inquilino/reservas`…): Atrás / Adelante, recarga y enlaces compartibles; «Mi vivienda y reservas» con vista propia y «Mis reservas» lleva a ella (observaciones 2, 3 y 4) |
 
 ## 📝 Observaciones de la revisión del 20 de noviembre
@@ -56,11 +57,12 @@ Vercel y Render siguen conectados a los repositorios anteriores. Para desplegar 
 
 - Las fotos se guardan en base64 dentro de la base (`room_images.image_url`): conviene moverlas a un
   almacenamiento de archivos (Supabase Storage o similar) antes de producción.
-- Al editar una publicación todavía no se pueden cambiar sus fotos desde el formulario (el backend ya lo admite).
 - La operación (alquiler/venta) no se cambia al editar: hay que crear otra publicación.
-- El botón «Continuar con Google» aparece, pero el backend tiene el acceso social desactivado: activarlo
-  (configurar OAuth y SMTP) u ocultar el botón.
-- `mock-data.ts` y algunos *fallbacks* del frontend todavía ocultan errores del backend.
+- El acceso con Google está oculto (`frontend/src/app/core/features.ts`) porque el backend lo tiene desactivado.
+  Para activarlo: configurar OAuth y SMTP, habilitarlo en `AuthServiceImpl`, volver a cargar el script de Google
+  Identity en `index.html` y agregar `accounts.google.com` a la CSP de `vercel.json`.
+- `mock-data.ts` y algunos *fallbacks* del frontend todavía ocultan errores del backend (ya no al editar una
+  publicación: `updateRoom` muestra el error real).
 - En el panel del propietario, «Resumen» y «Mis inmuebles» muestran la misma vista (`/propietario`): el mismo caso
   que tenía «Mi vivienda y reservas» en el del inquilino.
 - `app.ts` concentra demasiada lógica (≈2 600 líneas): dividir por funcionalidad.

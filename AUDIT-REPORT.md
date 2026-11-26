@@ -20,7 +20,7 @@ fases 1–4 y qué sigue pendiente.
 | CORS con comodines y credenciales (crítico 5) | ✅ Resuelto | Orígenes exactos por entorno (`APP_CORS_ALLOWED_ORIGINS`); los comodines se rechazan al arrancar. |
 | `X-Forwarded-For` sin proxy de confianza | ✅ Resuelto | Solo se usa con `APP_TRUST_FORWARDED_FOR=true` (detrás de Render). |
 | JWT en `localStorage`, `open-in-view` activo | ⏳ Pendiente | Mejoras de endurecimiento posteriores (cookie `HttpOnly`). |
-| `mock-data.ts` y *fallbacks* que ocultan errores | ⏳ Pendiente | Sigue importado por `RoomixApiService`. |
+| `mock-data.ts` y *fallbacks* que ocultan errores | 🟡 Parcial | `updateRoom` ya no simula éxito; el resto de `RoomixApiService` sigue con respaldos simulados. |
 | `app.ts` como componente monolítico | ⏳ Pendiente | Se redujo de 2.947 a 2.627 líneas al quitar código muerto; falta dividirlo por funcionalidad. |
 | Vulnerabilidades de `npm audit` | ⏳ Pendiente | Requieren evaluar la actualización mayor de Angular CLI. |
 

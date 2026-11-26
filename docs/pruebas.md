@@ -49,6 +49,11 @@ Con Edge en modo headless (protocolo DevTools) sobre `http://localhost:4200`, en
   de contraseña con token anterior rechazado; `/cuenta` sin sesión pide iniciar sesión; «Olvidé mi contraseña»
   con mensaje genérico, código solo en el log del servidor, código incorrecto rechazado y restablecimiento real.
   375 px sin desbordes. Los datos demo quedan como estaban.
+- **Fotos al editar (26 de noviembre)** — Playwright con la cuenta de un propietario demo (17/17, tres corridas):
+  la galería se carga en «Editar»; quitar el baño muestra el aviso y bloquea el guardado; la foto nueva toma la
+  categoría que falta; «Usar de portada» la mueve al inicio; se guarda en el servidor con la portada como imagen
+  del catálogo; guardar sin tocar las fotos las conserva; el backend rechaza fotos incompletas (400) y el error ya
+  no se muestra como éxito; 375 px sin desbordes. Las fotos demo se restauran. Sin botón de Google ni su script.
 - **CSP del frontend (26 de noviembre)** — build de producción servido con las mismas cabeceras que
   `frontend/vercel.json` y `/api` reenviado al backend (15/15): íconos y fuentes de sus CDN, catálogo, ficha,
   mapa de Google, login por el proxy, panel, cuenta y acceso **sin violaciones de CSP** ni errores de consola;
