@@ -11,7 +11,7 @@ import { TenantHomeComponent } from './tenant-home.component';
   standalone: true,
   imports: [CommonModule, RoomCatalogComponent, DashboardSidebarComponent, TenantHomeComponent, VisitRequestsComponent],
   templateUrl: './tenantdashboard.component.html',
-  styleUrls: ['./tenantdashboard.component.css', './tenant-dashboard-1.css', './tenant-dashboard-2.css', '../dashboard/dashboard-theme.css'],
+  styleUrls: ['./tenantdashboard.component.css', './tenant-dashboard-1.css', './tenant-dashboard-2.css', './tenant-sections.css', '../dashboard/dashboard-theme.css'],
   encapsulation: ViewEncapsulation.None
 })
 export class TenantDashboardComponent {
