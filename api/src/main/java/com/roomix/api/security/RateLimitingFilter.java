@@ -28,6 +28,10 @@ public class RateLimitingFilter extends OncePerRequestFilter {
 
     private final Map<String, RequestCounter> requestCounts = new ConcurrentHashMap<>();
 
+    /** Solo detrás de un proxy de confianza: si no, la cabecera la puede inventar el propio cliente. */
+    @org.springframework.beans.factory.annotation.Value("${app.security.trust-forwarded-for:false}")
+    private boolean trustForwardedFor;
+
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
@@ -86,6 +90,9 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     }
 
     private String getClientIp(HttpServletRequest request) {
+        if (!trustForwardedFor) {
+            return request.getRemoteAddr() != null ? request.getRemoteAddr() : "unknown";
+        }
         String xfHeader = request.getHeader("X-Forwarded-For");
         if (xfHeader != null && !xfHeader.isBlank()) {
             return xfHeader.split(",")[0].trim();
