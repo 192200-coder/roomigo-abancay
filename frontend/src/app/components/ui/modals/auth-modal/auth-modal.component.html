@@ -155,7 +155,7 @@
           <button class="btn btn-primary btn-block btn-auth-submit" [disabled]="app.authResetLoading"
             (click)="app.requestResetCode()">
             @if (app.authResetLoading) {
-            <i class="fa-solid fa-spinner fa-spin"></i> Generando código...
+            <i class="fa-solid fa-spinner fa-spin"></i> Enviando código...
             } @else {
             <i class="fa-solid fa-paper-plane"></i> Enviar Código de Seguridad
             }
@@ -167,8 +167,8 @@
         <div class="reset-code-alert animate-fade-in">
           <i class="fa-solid fa-circle-check text-emerald"></i>
           <div>
-            <strong>Código generado para {{ app.authResetEmail }}</strong>
-            <p>Revisa la notificación en pantalla para ingresar los 6 dígitos.</p>
+            <strong>Revisa tu correo</strong>
+            <p>{{ app.authResetSuccessMessage }} Si no lo ves, busca en la carpeta de spam.</p>
           </div>
         </div>
 
@@ -181,16 +181,16 @@
         <div class="form-group auth-field-group animate-fade-in">
           <div class="label-with-hint">
             <label class="form-label">Nueva Contraseña *</label>
-            <span class="field-hint">Mínimo 8 caracteres</span>
+            <span class="field-hint">8+ caracteres, mayúscula, número y símbolo</span>
           </div>
           <input type="password" class="form-input" [(ngModel)]="app.authNewPassword"
-            placeholder="Nueva contraseña (mínimo 8 caracteres)">
+            autocomplete="new-password" placeholder="Nueva contraseña">
         </div>
 
         <div class="form-group auth-field-group animate-fade-in">
           <label class="form-label">Confirmar Nueva Contraseña *</label>
           <input type="password" class="form-input" [(ngModel)]="app.authConfirmPassword"
-            placeholder="Repite la nueva contraseña">
+            autocomplete="new-password" placeholder="Repite la nueva contraseña">
         </div>
 
         <div class="auth-submit-wrapper">

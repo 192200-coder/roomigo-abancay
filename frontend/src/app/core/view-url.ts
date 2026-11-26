@@ -8,7 +8,7 @@
 
 export type AppTab =
   | 'explore' | 'catalog' | 'favorites' | 'room-detail' | 'sign-in'
-  | 'my-bookings' | 'owner-panel' | 'admin-panel';
+  | 'my-bookings' | 'owner-panel' | 'admin-panel' | 'account';
 
 /** `ALL` = resumen; `BOOKINGS` = todas las reservas; el resto filtra por estado o muestra visitas. */
 export type TenantSection = 'ALL' | 'BOOKINGS' | 'PENDING' | 'CONFIRMED' | 'REJECTED' | 'EXPLORE' | 'VISITS';
@@ -57,7 +57,8 @@ const SIMPLE_TABS: Partial<Record<AppTab, string>> = {
   explore: '/',
   catalog: '/buscar',
   favorites: '/favoritos',
-  'sign-in': '/ingresar'
+  'sign-in': '/ingresar',
+  account: '/cuenta'
 };
 
 function join(base: string, section: string): string {

@@ -1,7 +1,15 @@
 import { Injectable, signal, computed } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, tap, of } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { ApiResponse, AuthResponse, User, UserRole, SocialSendCodeRequest, SocialVerifyCodeRequest, SendCodeResponse } from './models';
+
+export interface ProfileUpdate {
+  firstName: string;
+  lastName: string;
+  phone: string;
+  profileImage: string | null;
+  currentPassword?: string;
+}
 import { getApiBaseUrl } from './api-config';
 
 @Injectable({
@@ -77,55 +85,50 @@ export class AuthService {
 
 
   // ==========================================
-  // RECUPERACIÓN DE CONTRASEÑAS FUNCIONAL
+  // RECUPERACIÓN DE CONTRASEÑA (código de 6 dígitos enviado por correo desde el backend)
   // ==========================================
-  requestPasswordReset(email: string): Observable<{ success: boolean; message: string; code?: string }> {
-    const cleanEmail = email ? email.toLowerCase().trim() : '';
-    if (!cleanEmail || !cleanEmail.includes('@') || !cleanEmail.includes('.')) {
-      return of({
-        success: false,
-        message: 'Por favor ingresa un correo electrónico válido.'
-      });
-    }
+  /** Siempre responde lo mismo, exista o no la cuenta (el backend no revela qué correos están registrados). */
+  requestPasswordReset(email: string): Observable<ApiResponse<null>> {
+    return this.http.post<ApiResponse<null>>(`${this.baseUrl}/password/forgot`, { email: email.toLowerCase().trim() });
+  }
 
-    // Generar código de 6 dígitos
-    const code = Math.floor(100000 + Math.random() * 900000).toString();
-    localStorage.setItem(`roomix_pwd_reset_${cleanEmail}`, code);
-    localStorage.setItem(`roomix_pwd_reset_time_${cleanEmail}`, Date.now().toString());
-
-    return of({
-      success: true,
-      message: `Código de seguridad de 6 dígitos generado para ${cleanEmail}.`,
-      code
+  resetPassword(email: string, code: string, newPassword: string): Observable<ApiResponse<null>> {
+    return this.http.post<ApiResponse<null>>(`${this.baseUrl}/password/reset`, {
+      email: email.toLowerCase().trim(), code: code.trim(), newPassword
     });
   }
 
-  verifyAndResetPassword(email: string, code: string, newPassword: string): Observable<{ success: boolean; message: string }> {
-    const cleanEmail = email ? email.toLowerCase().trim() : '';
-    const storedCode = localStorage.getItem(`roomix_pwd_reset_${cleanEmail}`);
+  // ==========================================
+  // MI CUENTA (perfil guardado en el servidor)
+  // ==========================================
+  private get accountUrl(): string {
+    return `${getApiBaseUrl()}/users/me`;
+  }
 
-    if (!storedCode || storedCode !== code.trim()) {
-      return of({
-        success: false,
-        message: 'El código de seguridad ingresado no coincide o ha expirado. Verifica los 6 dígitos.'
-      });
-    }
+  getProfile(): Observable<ApiResponse<User>> {
+    return this.http.get<ApiResponse<User>>(this.accountUrl, { headers: this.getAuthHeaders() }).pipe(
+      tap(res => { if (res.success && res.data) this.setCurrentUser(res.data); })
+    );
+  }
 
-    if (!newPassword || newPassword.length < 8) {
-      return of({
-        success: false,
-        message: 'La nueva contraseña debe tener como mínimo 8 caracteres.'
-      });
-    }
+  /** `currentPassword` solo hace falta si cambia el teléfono. */
+  updateProfile(data: ProfileUpdate): Observable<ApiResponse<User>> {
+    return this.http.put<ApiResponse<User>>(this.accountUrl, data, { headers: this.getAuthHeaders() }).pipe(
+      tap(res => { if (res.success && res.data) this.setCurrentUser(res.data); })
+    );
+  }
 
-    // Guardar nueva contraseña en almacenamiento local y limpiar código
-    localStorage.removeItem(`roomix_pwd_reset_${cleanEmail}`);
-    localStorage.setItem(`roomix_custom_pwd_${cleanEmail}`, newPassword);
+  /** Cambia la contraseña; el backend devuelve un token nuevo y cierra las demás sesiones. */
+  changePassword(currentPassword: string, newPassword: string): Observable<ApiResponse<AuthResponse>> {
+    return this.http.put<ApiResponse<AuthResponse>>(`${this.accountUrl}/password`, { currentPassword, newPassword },
+      { headers: this.getAuthHeaders() }).pipe(
+      tap(res => { if (res.success && res.data) this.setSession(res.data); })
+    );
+  }
 
-    return of({
-      success: true,
-      message: '¡Tu contraseña ha sido actualizada con éxito! Ya puedes iniciar sesión con tu nueva clave.'
-    });
+  private setCurrentUser(user: User): void {
+    localStorage.setItem(this.USER_KEY, JSON.stringify(user));
+    this.currentUser.set(user);
   }
 
   logout(): void {
@@ -133,14 +136,6 @@ export class AuthService {
     localStorage.removeItem(this.USER_KEY);
     this.token.set(null);
     this.currentUser.set(null);
-  }
-
-  updateUserData(updatedFields: Partial<User>): void {
-    const current = this.currentUser();
-    if (!current) return;
-    const updatedUser: User = { ...current, ...updatedFields };
-    localStorage.setItem(this.USER_KEY, JSON.stringify(updatedUser));
-    this.currentUser.set(updatedUser);
   }
 
   getAuthHeaders(): HttpHeaders {

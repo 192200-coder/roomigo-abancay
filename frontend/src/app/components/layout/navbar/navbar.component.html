@@ -47,7 +47,7 @@
         @if (!app.auth.isLoggedIn()) {
           <button class="rg-nav-button rg-nav-button--primary" type="button" (click)="app.openSignInPage()">Iniciar sesión</button>
         } @else {
-          <button class="rg-nav-button rg-nav-button--outline rg-nav-user-chip" type="button" (click)="app.openEditProfileModal()" [title]="'Perfil de ' + (app.auth.currentUser()?.firstName || 'Usuario')">
+          <button class="rg-nav-button rg-nav-button--outline rg-nav-user-chip" type="button" (click)="app.openAccountPage()" [title]="'Perfil de ' + (app.auth.currentUser()?.firstName || 'Usuario')">
             <span class="rg-user-avatar-mini">
               @if (app.auth.currentUser()?.profileImage) {
                 <img [src]="app.auth.currentUser()?.profileImage" alt="Avatar">

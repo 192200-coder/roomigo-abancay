@@ -45,6 +45,10 @@
       <app-owner-dashboard></app-owner-dashboard>
     }
 
+    @if (activeTab() === 'account') {
+      <app-account></app-account>
+    }
+
     @if (activeTab() === 'admin-panel') {
       <app-admin-dashboard></app-admin-dashboard>
     }
@@ -62,7 +66,6 @@
   <app-owner-edit-room-modal></app-owner-edit-room-modal>
   <app-owner-delete-room-modal></app-owner-delete-room-modal>
   <app-mp-receipt-modal></app-mp-receipt-modal>
-  <app-edit-profile-modal></app-edit-profile-modal>
   <app-settings-modal></app-settings-modal>
   <app-auth-modal></app-auth-modal>
 

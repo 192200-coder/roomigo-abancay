@@ -20,7 +20,7 @@ import { AdminDeleteRoomModalComponent } from './components/ui/modals/admin-dele
 import { OwnerEditRoomModalComponent } from './components/ui/modals/owner-edit-room-modal/owner-edit-room-modal.component';
 import { OwnerDeleteRoomModalComponent } from './components/ui/modals/owner-delete-room-modal/owner-delete-room-modal.component';
 import { MpReceiptModalComponent } from './components/ui/modals/mp-receipt-modal/mp-receipt-modal.component';
-import { EditProfileModalComponent } from './components/ui/modals/edit-profile-modal/edit-profile-modal.component';
+import { AccountComponent } from './components/views/account/account.component';
 import { SettingsModalComponent } from './components/ui/modals/settings-modal/settings-modal.component';
 import { FavoritesComponent } from './components/views/favorites/favorites.component';
 import { VisitModalComponent } from './components/ui/modals/visit-modal/visit-modal.component';
@@ -28,6 +28,8 @@ import { Component, OnInit, signal, computed, effect, untracked, ChangeDetectorR
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs/operators';
+import { apiErrorMessage } from './core/api-errors';
+import { passwordWeakness } from './core/password-rules';
 import { AppTab, TenantSection, OwnerSection, AdminSection, ViewState, urlToView, viewToUrl } from './core/view-url';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -99,7 +101,7 @@ import { ViewEncapsulation } from '@angular/core';
     OwnerEditRoomModalComponent,
     OwnerDeleteRoomModalComponent,
     MpReceiptModalComponent,
-    EditProfileModalComponent,
+    AccountComponent,
     SettingsModalComponent,
     FavoritesComponent,
     AuthModalComponent,
@@ -2660,16 +2662,18 @@ export class App implements OnInit {
     this.auth.requestPasswordReset(this.authResetEmail.trim()).subscribe({
       next: res => {
         this.authResetLoading = false;
-        if (res.success && res.code) {
+        if (res.success) {
           this.authResetStep = 'ENTER_NEW_PASSWORD';
-          this.showToast(`Código de verificación enviado: ${res.code} (válido para ${this.authResetEmail})`, 'info');
+          this.authResetSuccessMessage = res.message;
         } else {
           this.authError = res.message;
         }
+        this.cdr.markForCheck(); // sin zone.js: la respuesta llega fuera de un evento de la vista
       },
-      error: () => {
+      error: err => {
         this.authResetLoading = false;
-        this.authError = 'No se pudo generar el código de recuperación.';
+        this.authError = apiErrorMessage(err, 'No se pudo enviar el código. Inténtalo de nuevo.');
+        this.cdr.markForCheck();
       }
     });
   }
@@ -2683,8 +2687,9 @@ export class App implements OnInit {
       return;
     }
 
-    if (!this.authNewPassword || this.authNewPassword.length < 8) {
-      this.authError = 'La nueva contraseña debe tener al menos 8 caracteres.';
+    const weakness = passwordWeakness(this.authNewPassword);
+    if (weakness) {
+      this.authError = weakness;
       return;
     }
 
@@ -2694,21 +2699,23 @@ export class App implements OnInit {
     }
 
     this.authResetLoading = true;
-    this.auth.verifyAndResetPassword(this.authResetEmail.trim(), this.authResetCode.trim(), this.authNewPassword).subscribe({
+    this.auth.resetPassword(this.authResetEmail.trim(), this.authResetCode.trim(), this.authNewPassword).subscribe({
       next: res => {
         this.authResetLoading = false;
         if (res.success) {
-          this.authPassword = this.authNewPassword;
           this.authEmail = this.authResetEmail.trim();
+          this.authPassword = '';
+          this.authResetSuccessMessage = '';
           this.authMode.set('login');
-          this.showToast('¡Contraseña actualizada exitosamente! Ya puedes iniciar sesión.', 'success');
+          this.showToast(res.message || 'Tu contraseña se actualizó. Ya puedes iniciar sesión.', 'success');
         } else {
           this.authError = res.message;
         }
       },
-      error: () => {
+      error: err => {
         this.authResetLoading = false;
-        this.authError = 'Error al restablecer la contraseña.';
+        this.authError = apiErrorMessage(err, 'No se pudo restablecer la contraseña.');
+        this.cdr.markForCheck();
       }
     });
   }
@@ -2868,60 +2875,12 @@ export class App implements OnInit {
   }
 
   // ==========================================
-  // MODAL: EDICIÓN DE PERFIL DE USUARIO
+  // MI CUENTA (página /cuenta; el formulario vive en AccountComponent)
   // ==========================================
-  readonly showEditProfileModal = signal<boolean>(false);
-  profileEditFirstName = '';
-  profileEditLastName = '';
-  profileEditPhone = '';
-  profileEditImage = '';
-  profileEditSaving = false;
-
-  openEditProfileModal(): void {
-    const u = this.auth.currentUser();
-    if (!u) return;
-    this.profileEditFirstName = u.firstName || '';
-    this.profileEditLastName = u.lastName || '';
-    this.profileEditPhone = u.phone || '';
-    this.profileEditImage = u.profileImage || '';
-    this.showEditProfileModal.set(true);
-  }
-
-  closeEditProfileModal(): void {
-    this.showEditProfileModal.set(false);
-  }
-
-  saveProfileChanges(): void {
-    if (!this.profileEditFirstName.trim()) {
-      this.showToast('El nombre no puede estar vacío', 'error');
-      return;
-    }
-    this.profileEditSaving = true;
-    setTimeout(() => {
-      this.auth.updateUserData({
-        firstName: this.profileEditFirstName.trim(),
-        lastName: this.profileEditLastName.trim(),
-        phone: this.profileEditPhone.trim(),
-        profileImage: this.profileEditImage.trim() || undefined
-      });
-      this.profileEditSaving = false;
-      this.closeEditProfileModal();
-      this.showToast('¡Tu perfil ha sido actualizado con éxito!', 'success');
-    }, 300);
-  }
-
-  onProfileImageSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (input?.files && input.files[0]) {
-      const file = input.files[0];
-      const reader = new FileReader();
-      reader.onload = (e: ProgressEvent<FileReader>) => {
-        if (e.target?.result) {
-          this.profileEditImage = e.target.result as string;
-        }
-      };
-      reader.readAsDataURL(file);
-    }
+  openAccountPage(): void {
+    this.mobileMenuOpen.set(false);
+    this.switchTab('account');
+    window.scrollTo({ top: 0 });
   }
 
   // ==========================================
@@ -2978,6 +2937,10 @@ export class App implements OnInit {
   switchTab(tab: AppTab): void {
     this.mobileMenuOpen.set(false);
     this.dashboardDrawerOpen.set(false);
+    if (tab === 'account' && !this.auth.isLoggedIn()) {
+      this.openAuth('login');
+      return;
+    }
     if (tab === 'my-bookings') {
       if (!this.auth.isLoggedIn()) {
         this.openAuth('login');
