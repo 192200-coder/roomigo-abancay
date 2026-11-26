@@ -66,7 +66,7 @@ SPA Angular 21 en `frontend/src/app` con 42 componentes standalone. El estado gl
 | Servicio | Función |
 |---|---|
 | `RoomixApiService` | Habitaciones, propiedades, reservas, reseñas y administración |
-| `AuthService` | Registro, inicio de sesión, JWT en `localStorage` y rol actual |
+| `AuthService` | Registro, inicio de sesión, JWT en `localStorage`, rol actual, perfil y recuperación de contraseña |
 | `MercadoPagoService` | Crear checkout, redirigir a Mercado Pago y confirmar la vuelta |
 | `NotificationService` | Campana: contador (cada 45 s, solo con la pestaña visible) y lista |
 | `booking-dates.ts` | Suma de meses con el mismo criterio que `LocalDate.plusMonths` |
@@ -81,7 +81,7 @@ vista. `app.routes.ts` acepta cualquier ruta; las inexistentes o sin permiso se 
 
 | Dirección | Vista |
 |---|---|
-| `/` · `/buscar` · `/favoritos` · `/ingresar` | Inicio, catálogo, favoritos, inicio de sesión |
+| `/` · `/buscar` · `/favoritos` · `/ingresar` · `/cuenta` | Inicio, catálogo, favoritos, inicio de sesión, mi cuenta |
 | `/inmueble/:id` | Ficha de la publicación (se carga aunque no esté en el listado: enlace compartido) |
 | `/inquilino` · `/inquilino/reservas` | Resumen (métricas y 3 reservas recientes) · Mi vivienda y todas las reservas |
 | `/inquilino/reservas/confirmadas` · `/en-espera` · `/rechazadas` · `/inquilino/visitas` | Reservas por estado · visitas |
@@ -100,13 +100,14 @@ otro dominio (Vercel reenvía `/api/*` a Render; en desarrollo con túnel, `prox
 - Autorización por rol (`@PreAuthorize` y reglas en `SecurityConfig`) y comprobación de propiedad en los servicios.
 - Cabeceras: CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`.
 - **Rate limiting** por IP y bloqueo por intentos fallidos de login.
+- Cambiar o restablecer la contraseña invalida los tokens anteriores (`password_changed_at`, comprobado en
+  `JwtAuthenticationFilter`); la recuperación usa códigos con hash, vencimiento e intentos limitados.
 - Mercado Pago: el backend nunca recibe datos de tarjeta; webhook con firma HMAC-SHA256; cada pago se verifica
   contra la API de Mercado Pago.
 - Secretos solo por variables de entorno (`api/.env` en local, ignorado por git).
 - Supabase con Row Level Security y sin acceso directo por PostgREST.
 
-Pendientes conocidos (ver `AUDIT-REPORT.md`): recuperación de contraseña en el backend, CORS por entorno y CSP más
-estricta.
+Pendientes conocidos (ver `AUDIT-REPORT.md`): CORS por entorno y CSP más estricta.
 
 ## Despliegue
 

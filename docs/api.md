@@ -19,6 +19,16 @@ Total: **41 endpoints**.
 | `POST` | `/api/v1/auth/register` | Público | Registro de usuario |
 | `POST` | `/api/v1/auth/social/send-code` | Público | Enviar código de verificación para Google/Facebook |
 | `POST` | `/api/v1/auth/social/verify` | Público | Verificar código e iniciar sesión con Google/Facebook |
+| `POST` | `/api/v1/auth/password/forgot` | Público | Enviar un código de 6 dígitos para restablecer la contraseña (misma respuesta exista o no la cuenta) |
+| `POST` | `/api/v1/auth/password/reset` | Público | Restablecer la contraseña con el código (`email`, `code`, `newPassword`) |
+
+## Mi cuenta
+
+| Método | Ruta | Acceso | Descripción |
+|---|---|---|---|
+| `GET` | `/api/v1/users/me` | Autenticado | Ver mi perfil |
+| `PUT` | `/api/v1/users/me` | Autenticado | Actualizar nombre, apellido, teléfono y foto; cambiar el teléfono exige `currentPassword` |
+| `PUT` | `/api/v1/users/me/password` | Autenticado | Cambiar la contraseña (`currentPassword`, `newPassword`); devuelve un token nuevo |
 
 ## Habitaciones (publicaciones)
 
@@ -130,3 +140,9 @@ propia publicación.
 - Los endpoints de pago verifican que el usuario sea el dueño de la reserva o del cuarto (403 en caso contrario).
 - Cada usuario solo puede leer y marcar sus propias notificaciones (404 si la notificación es de otro).
 - `RateLimitingFilter` limita peticiones por IP y `LoginAttemptService` bloquea intentos de fuerza bruta en el login.
+  `/auth/password/forgot` tiene el mismo límite estricto que el envío de códigos sociales (6 por minuto).
+- Recuperación de contraseña: el código se guarda con hash (BCrypt), vence a los 15 minutos, admite 5 intentos y se
+  envía como máximo uno por minuto a cada usuario. Sin SMTP configurado, el código solo aparece en el log del
+  servidor (desarrollo); nunca se devuelve en la respuesta.
+- Cambiar o restablecer la contraseña invalida los tokens emitidos antes (`users.password_changed_at`): se cierran
+  las sesiones abiertas en otros dispositivos.

@@ -14,25 +14,25 @@ Estado al 26 de noviembre de 2026. Qué está hecho, qué sigue y en qué orden.
 | Publicación | Repo propio, scripts `iniciar.ps1` / `detener.ps1` y datos demo (`scripts/datos-demo.mjs`) |
 | 5. Casas, venta y segmentación | Tipos por público (Cuarto · Minidepartamento · Departamento · Casa entera), alquiler o venta, pedidos de visita en lugar de reserva, filtros e insignias (V5–V7) |
 | Fotos obligatorias | Fachada + habitación + baño validadas en backend y frontend (máx. 8, comprimidas en el navegador), galería en la ficha |
+| Perfil y recuperación de contraseña | Página `/cuenta` con datos en el servidor (`/users/me`), revisión antes de guardar y contraseña para cambiar el teléfono; recuperación por código desde el backend (V8); al cambiar la contraseña se cierran las demás sesiones (observación 1 y Fase 6.1) |
 | Rutas reales | Cada vista con su dirección (`/buscar`, `/inmueble/:id`, `/inquilino/reservas`…): Atrás / Adelante, recarga y enlaces compartibles; «Mi vivienda y reservas» con vista propia y «Mis reservas» lleva a ella (observaciones 2, 3 y 4) |
 
 ## 📝 Observaciones de la revisión del 20 de noviembre
 
-Anotadas por el equipo al probar la Fase 5 con `kevin.tito@roomix.test`. Las 2, 3 y 4 se resolvieron el 26 de
-noviembre con las rutas reales; la 1 sigue pendiente.
+Anotadas por el equipo al probar la Fase 5 con `kevin.tito@roomix.test`. Todas quedaron resueltas el 26 de
+noviembre: la 1 con la página de cuenta y las demás con las rutas reales.
 
 | # | Observación | Causa probable | Estado |
 |---|---|---|---|
-| 1 | La edición del perfil se siente demasiado expuesta. | El modal «Mi perfil» cambia nombre, apellido y teléfono sin pedir confirmación, y solo los guarda en el navegador (`AuthService.updateUserData` → `localStorage`): no existe un endpoint en el backend. Hay que crear `PUT /users/me` y una pantalla de cuenta propia, y pedir la contraseña para cambios sensibles. | Pendiente |
+| 1 | La edición del perfil se siente demasiado expuesta. | El modal «Mi perfil» cambia nombre, apellido y teléfono sin pedir confirmación, y solo los guarda en el navegador (`AuthService.updateUserData` → `localStorage`): no existe un endpoint en el backend. Hay que crear `PUT /users/me` y una pantalla de cuenta propia, y pedir la contraseña para cambios sensibles. | ✅ Resuelta: `/cuenta` y `PUT /users/me` |
 | 2 | Los botones Atrás / Adelante del navegador no funcionan: no retrocede, y al avanzar la página no cambia. | La app no usa el router de Angular (`app.routes.ts` está vacío): las vistas cambian con señales (`activeTab`) sin actualizar el historial ni la URL. Se soluciona con rutas reales (`/buscar`, `/inmueble/:id`, `/panel/...`), lo que además permite compartir enlaces de una publicación. | ✅ Resuelta |
 | 3 | En el panel de inquilino, «Mi vivienda y reservas» no lleva a ningún lado. | Ese botón hace lo mismo que «Resumen» (`tenantFilter = 'ALL'`) y no tiene estado activo: no existe una vista propia de reservas. | ✅ Resuelta: `/inquilino/reservas` |
 | 4 | Dudas con el botón «Mis reservas» de la barra superior. | Lleva al panel completo del inquilino (`activeTab = 'my-bookings'`), no a sus reservas. Hay que alinear el nombre con el destino o, mejor, resolverlo junto con el punto 2 (rutas por sección). | ✅ Resuelta: lleva a «Mi vivienda y reservas» |
 
-Siguiente: 1 (perfil en el backend), junto con la recuperación de contraseña de la Fase 6.
-
 ## ⏭️ Siguiente: Fase 6 — Seguridad
 
-1. Recuperación de contraseña en el backend (hoy guarda datos en `localStorage`).
+1. ~~Recuperación de contraseña en el backend~~ ✅ (26 de noviembre). Falta configurar SMTP en producción
+   (`SPRING_MAIL_*`) para que el código llegue por correo.
 2. CORS con lista explícita por entorno (sin comodines `*.vercel.app` ni `localhost:*` en producción).
 3. CSP más estricta (sin `unsafe-inline`).
 4. Opcional: token en cookie `HttpOnly`, `X-Forwarded-For` solo detrás de un proxy de confianza.

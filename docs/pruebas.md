@@ -5,7 +5,7 @@
 Ejecutar: `cd api && .\mvnw.cmd test`. Usan **H2 en memoria** (modo PostgreSQL) y no necesitan base de datos ni
 credenciales; el cliente de Mercado Pago se reemplaza por un mock.
 
-Resultado actual: **38 pruebas aprobadas, 0 fallidas** (2 omitidas: requieren PostgreSQL local y se activan con
+Resultado actual: **47 pruebas aprobadas, 0 fallidas** (2 omitidas: requieren PostgreSQL local y se activan con
 `ROOMIX_TEST_LOCAL_POSTGRES=true`).
 
 | Clase | Pruebas | Qué cubre |
@@ -15,6 +15,7 @@ Resultado actual: **38 pruebas aprobadas, 0 fallidas** (2 omitidas: requieren Po
 | `PaymentFlowIntegrationTest` | 12 | Permisos de pago, monto = primer mes + depósito, conciliación idempotente, intento rechazado tardío, monto distinto, acceso de terceros, firma del webhook (válida e inválida), temas ignorados, tarifa de publicación, `/rooms/my-rooms` |
 | `ListingSaleAndPhotosIntegrationTest` | 9 | Fotos obligatorias (faltantes, máximo 8, formato, rutas locales sin `..`), galería solo en el detalle, edición sin fotos en publicaciones antiguas, venta (precio, cuarto no vendible, sin reserva), filtros por operación, flujo de visitas con avisos y teléfono revelado al confirmar, permisos para editar y borrar publicaciones ajenas |
 | `NotificationFlowIntegrationTest` | 3 | Flujo completo solicitud → aprobación → pago → reseña con los avisos correctos, rechazo y moderación, aislamiento de notificaciones por usuario |
+| `AccountIntegrationTest` | 9 | Recuperación de contraseña (respuesta igual para correos desconocidos, código con hash y de un solo uso, 5 intentos, vencimiento, reenvío limitado, contraseña fuerte), sesiones anteriores cerradas al cambiarla, perfil en el servidor, teléfono con contraseña actual, validación de foto y teléfono |
 | `LocalPostgresRegistrationTest` | 2 (omitidas) | Registro contra PostgreSQL real con rollback |
 
 ## Validaciones en navegador
@@ -39,6 +40,13 @@ Con Edge en modo headless (protocolo DevTools) sobre `http://localhost:4200`, en
   «Mis reservas» → `/inquilino/reservas` con «Mi vivienda y reservas» activo y sin métricas; Resumen con
   métricas y como máximo 3 reservas; visitas y filtros por estado con dirección propia; Atrás dentro del panel;
   recarga conservando la sección. Sin errores de consola ni desbordes en 375 px.
+- **Mi cuenta y recuperación (26 de noviembre)** — Playwright con Edge contra la base local migrada a V8
+  (34/34 comprobaciones): chip de usuario → `/cuenta` con datos del servidor; revisión antes → después y guardado
+  real del nombre (persiste al recargar); el teléfono pide la contraseña actual (sin ella y con una incorrecta se
+  rechaza sin cerrar la sesión) y se guarda normalizado; foto comprimida (< 400 KB) visible en el navbar; cambio
+  de contraseña con token anterior rechazado; `/cuenta` sin sesión pide iniciar sesión; «Olvidé mi contraseña»
+  con mensaje genérico, código solo en el log del servidor, código incorrecto rechazado y restablecimiento real.
+  375 px sin desbordes. Los datos demo quedan como estaban.
 
 ## Integración real con Mercado Pago (sandbox)
 
