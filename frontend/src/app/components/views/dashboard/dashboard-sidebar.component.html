@@ -6,20 +6,20 @@
       <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i> Resumen
     </button>
     @if (role() === 'tenant') {
-      <button type="button" class="panel-link" (click)="app.tenantFilter.set('ALL')">
+      <button type="button" class="panel-link" [class.is-active]="app.tenantFilter() === 'BOOKINGS'" (click)="app.openTenantSection('BOOKINGS')">
         <i class="fa-solid fa-house" aria-hidden="true"></i> Mi vivienda y reservas
       </button>
       <button type="button" class="panel-link" (click)="app.switchTab('favorites')">
         <i class="fa-regular fa-heart" aria-hidden="true"></i> Favoritos
       </button>
       <button type="button" class="panel-link" [class.is-active]="app.tenantFilter() === 'VISITS'"
-        (click)="app.tenantFilter.set('VISITS'); app.loadVisits()">
+        (click)="app.openTenantSection('VISITS')">
         <i class="fa-regular fa-calendar" aria-hidden="true"></i> Mis visitas
         <span class="panel-count">{{ app.tenantVisits().length }}</span>
       </button>
       @for (filter of bookingFilters; track filter) {
         <button type="button" class="panel-link" [class.is-active]="app.tenantFilter() === filter"
-          (click)="app.tenantFilter.set(filter)">
+          (click)="app.openTenantSection(filter)">
           <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
           {{ filter === 'CONFIRMED' ? 'Confirmadas' : filter === 'PENDING' ? 'En espera' : 'Rechazadas' }}
           <span class="panel-count">{{ app.getTenantStatusCount(filter) }}</span>

@@ -93,11 +93,13 @@ export class NotificationBellComponent {
     const dest = DESTINATIONS[item.type];
     if (!dest) return;
     if (dest.tab === 'visits') {
-      const owner = this.app.auth.isOwner();
-      this.app.switchTab(owner ? 'owner-panel' : 'my-bookings');
-      if (owner) this.app.ownerTab.set('visits');
-      else this.app.tenantFilter.set('VISITS');
-      this.app.loadVisits();
+      if (this.app.auth.isOwner()) {
+        this.app.ownerTab.set('visits');
+        this.app.switchTab('owner-panel');
+        this.app.loadVisits();
+      } else {
+        this.app.openTenantSection('VISITS');
+      }
       return;
     }
     this.app.switchTab(dest.tab);
@@ -105,7 +107,7 @@ export class NotificationBellComponent {
       this.app.ownerTab.set(dest.ownerTab);
       this.app.loadOwnerData();
     } else if (dest.tab === 'my-bookings') {
-      this.app.tenantFilter.set('ALL');
+      this.app.tenantFilter.set('BOOKINGS');
       this.app.loadTenantBookings();
     }
   }

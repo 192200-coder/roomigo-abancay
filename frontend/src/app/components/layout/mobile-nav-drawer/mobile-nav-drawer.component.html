@@ -91,7 +91,7 @@
 
       @if (app.auth.isTenant()) {
       <button class="mobile-nav-link" [class.active]="app.activeTab() === 'my-bookings'"
-        (click)="app.switchTab('my-bookings'); app.closeMobileMenu()">
+        (click)="app.openTenantSection('BOOKINGS'); app.closeMobileMenu()">
         <i class="fa-solid fa-calendar-check text-cyan"></i>
         <span>Mis Reservas</span>
         @if (app.tenantBookings().length > 0) {

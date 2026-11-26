@@ -28,7 +28,7 @@
         }
 
         @if (app.auth.isTenant()) {
-          <button class="rg-nav-link rg-nav-link--account" [class.active]="app.activeTab() === 'my-bookings'" type="button" (click)="app.switchTab('my-bookings')">Mis reservas</button>
+          <button class="rg-nav-link rg-nav-link--account" [class.active]="app.activeTab() === 'my-bookings'" type="button" (click)="app.openTenantSection('BOOKINGS')">Mis reservas</button>
         }
 
         @if (app.auth.isOwner()) {

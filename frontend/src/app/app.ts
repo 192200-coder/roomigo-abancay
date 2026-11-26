@@ -24,7 +24,11 @@ import { EditProfileModalComponent } from './components/ui/modals/edit-profile-m
 import { SettingsModalComponent } from './components/ui/modals/settings-modal/settings-modal.component';
 import { FavoritesComponent } from './components/views/favorites/favorites.component';
 import { VisitModalComponent } from './components/ui/modals/visit-modal/visit-modal.component';
-import { Component, OnInit, signal, computed, ChangeDetectorRef, NgZone } from '@angular/core';
+import { Component, OnInit, signal, computed, effect, untracked, ChangeDetectorRef, NgZone, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs/operators';
+import { AppTab, TenantSection, OwnerSection, AdminSection, ViewState, urlToView, viewToUrl } from './core/view-url';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
@@ -106,7 +110,9 @@ import { ViewEncapsulation } from '@angular/core';
 })
 export class App implements OnInit {
   // Navigation & View
-  readonly activeTab = signal<'explore' | 'catalog' | 'favorites' | 'room-detail' | 'sign-in' | 'my-bookings' | 'owner-panel' | 'admin-panel'>('explore');
+  readonly activeTab = signal<AppTab>('explore');
+  /** Publicación abierta como página (`/inmueble/:id`); independiente de los modales que usan `selectedRoom`. */
+  readonly detailRoomId = signal<number | null>(null);
 
   // Rooms State
   readonly rooms = signal<Room[]>([]);
@@ -246,17 +252,43 @@ export class App implements OnInit {
   readonly mobileMenuOpen = signal<boolean>(false);
 
   // Tenant Panel Filter
-  readonly tenantFilter = signal<'ALL' | 'PENDING' | 'CONFIRMED' | 'REJECTED' | 'EXPLORE' | 'VISITS'>('ALL');
+  readonly tenantFilter = signal<TenantSection>('ALL');
 
   // Owner Panel Functional Tabs & Filters
-  readonly ownerTab = signal<'requests' | 'properties' | 'stats' | 'explore' | 'visits'>('properties');
+  readonly ownerTab = signal<OwnerSection>('properties');
   readonly ownerBookingFilter = signal<'ALL' | 'PENDING' | 'CONFIRMED' | 'REJECTED'>('ALL');
+
+  /** Reservas que se muestran en el resumen del inquilino; el resto está en «Mi vivienda y reservas». */
+  static readonly TENANT_SUMMARY_BOOKINGS = 3;
 
   get filteredTenantBookings(): Booking[] {
     const filter = this.tenantFilter();
     const list = this.tenantBookings();
-    if (filter === 'ALL') return list;
+    if (filter === 'ALL' || filter === 'BOOKINGS') return list;
     return list.filter(b => b.status === filter);
+  }
+
+  /** Lista visible en la sección actual: el resumen solo muestra las más recientes. */
+  get visibleTenantBookings(): Booking[] {
+    const list = this.filteredTenantBookings;
+    return this.tenantFilter() === 'ALL' ? list.slice(0, App.TENANT_SUMMARY_BOOKINGS) : list;
+  }
+
+  /** Título de la sección del panel del inquilino que lista reservas. */
+  tenantSectionTitle(): string {
+    switch (this.tenantFilter()) {
+      case 'CONFIRMED': return 'Reservas confirmadas';
+      case 'PENDING': return 'Reservas en espera';
+      case 'REJECTED': return 'Reservas rechazadas';
+      default: return 'Mi vivienda y reservas';
+    }
+  }
+
+  /** Abre una sección del panel del inquilino (la dirección cambia con ella). */
+  openTenantSection(section: TenantSection): void {
+    this.tenantFilter.set(section);
+    this.switchTab('my-bookings');
+    if (section === 'VISITS') this.loadVisits();
   }
 
   getTenantConfirmedBookingTotal(): number {
@@ -412,7 +444,7 @@ export class App implements OnInit {
   readonly adminStats = signal<AdminStats | null>(null);
   readonly adminAllRooms = signal<Room[]>([]);
   readonly loadingAdmin = signal<boolean>(false);
-  readonly adminTab = signal<'crud' | 'pending' | 'reports' | 'explore' | 'wallets'>('crud');
+  readonly adminTab = signal<AdminSection>('crud');
   adminSearchKeyword = '';
   adminFilterStatus = 'ALL';
 
@@ -490,7 +522,114 @@ export class App implements OnInit {
     private sanitizer: DomSanitizer,
     private cdr: ChangeDetectorRef,
     private ngZone: NgZone
-  ) {}
+  ) {
+    this.setupUrlSync();
+  }
+
+  // ==========================================
+  // DIRECCIONES E HISTORIAL DEL NAVEGADOR
+  // ==========================================
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  /** Última dirección escrita o aplicada; `null` hasta que termina la navegación inicial. */
+  private lastSyncedUrl: string | null = null;
+
+  /** Estado de navegación actual (lo que decide qué vista se ve). */
+  private currentView(): ViewState {
+    return {
+      tab: this.activeTab(),
+      tenant: this.tenantFilter(),
+      owner: this.ownerTab(),
+      admin: this.adminTab(),
+      roomId: this.detailRoomId()
+    };
+  }
+
+  /**
+   * Mantiene la dirección y el estado sincronizados en los dos sentidos:
+   * - Cambia la vista → se agrega una entrada al historial con su dirección.
+   * - Atrás / Adelante, recarga o enlace directo → la dirección vuelve a aplicar la vista.
+   */
+  private setupUrlSync(): void {
+    effect(() => {
+      const url = viewToUrl(this.currentView());
+      if (this.lastSyncedUrl === null || url === this.lastSyncedUrl) return;
+      this.lastSyncedUrl = url;
+      untracked(() => this.router.navigateByUrl(url));
+    });
+
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(event => {
+      // Las navegaciones propias ya dejaron `lastSyncedUrl` en su destino.
+      if (event.urlAfterRedirects === this.lastSyncedUrl) return;
+      this.applyUrl(event.urlAfterRedirects);
+    });
+  }
+
+  private applyUrl(url: string): void {
+    const view = urlToView(url);
+    const previousTab = this.activeTab();
+    this.mobileMenuOpen.set(false);
+    this.dashboardDrawerOpen.set(false);
+    this.showDetailModal.set(false);
+
+    if (view) {
+      if (view.tenant) this.tenantFilter.set(view.tenant);
+      if (view.owner) this.ownerTab.set(view.owner);
+      if (view.admin) this.adminTab.set(view.admin);
+
+      if (view.tab === 'room-detail' && view.roomId) {
+        this.openRoomPageById(view.roomId);
+      } else if (view.tab !== previousTab) {
+        this.switchTab(view.tab);
+      }
+      if (view.tenant === 'VISITS' || view.owner === 'visits') this.loadVisits();
+    }
+    if (this.activeTab() !== previousTab && typeof window !== 'undefined') {
+      window.scrollTo({ top: 0 });
+    }
+
+    // Dirección inexistente o sin permiso (p. ej. un panel sin sesión): se corrige sin agregar historial.
+    const canonical = viewToUrl(this.currentView());
+    this.lastSyncedUrl = canonical;
+    if (canonical !== url.split(/[?#]/)[0]) {
+      this.router.navigateByUrl(canonical, { replaceUrl: true });
+    }
+  }
+
+  /** Abre `/inmueble/:id` aunque la publicación no esté en el listado cargado (enlace compartido). */
+  private openRoomPageById(id: number): void {
+    const known = this.selectedRoom()?.id === id ? this.selectedRoom() : this.rooms().find(r => r.id === id);
+    if (known) {
+      this.openRoomPage(known);
+      return;
+    }
+    this.detailRoomId.set(id);
+    this.selectedRoom.set(null);
+    this.activeTab.set('room-detail');
+    this.api.getRoomById(id).subscribe({
+      next: res => {
+        if (this.detailRoomId() !== id || this.activeTab() !== 'room-detail') return;
+        // getRoomById devuelve datos simulados si falla: solo vale la publicación pedida.
+        if (res.success && res.data?.id === id) {
+          this.openRoomPage(res.data);
+        } else {
+          this.showRoomNotFound();
+        }
+      },
+      error: () => this.showRoomNotFound()
+    });
+  }
+
+  private showRoomNotFound(): void {
+    this.showToast('Esa publicación no existe o ya no está disponible.', 'info');
+    this.activeTab.set('catalog');
+    this.detailRoomId.set(null);
+    this.lastSyncedUrl = viewToUrl(this.currentView());
+    this.router.navigateByUrl(this.lastSyncedUrl, { replaceUrl: true });
+  }
 
   ngOnInit(): void {
     // Reserva por defecto: desde mañana, por 1 mes
@@ -723,6 +862,7 @@ export class App implements OnInit {
   }
 
   openRoomPage(room: Room): void {
+    this.detailRoomId.set(room.id);
     this.selectedRoom.set(room);
     this.showDetailModal.set(false);
     this.activeTab.set('room-detail');
@@ -798,7 +938,8 @@ export class App implements OnInit {
     this.bookingStartDate = tomorrowIsoDate();
     this.bookingMonths = BOOKING_MIN_MONTHS;
     this.bookingNotes = '';
-    this.selectedRoom.set(null);
+    // En la página de la publicación, la ficha sigue mostrando ese inmueble al cerrar el modal.
+    if (this.activeTab() !== 'room-detail') this.selectedRoom.set(null);
   }
 
   /** Fecha mínima seleccionable como inicio (el backend exige una fecha futura). */
@@ -2834,7 +2975,7 @@ export class App implements OnInit {
   // ==========================================
   // NAVIGATION & TABS
   // ==========================================
-  switchTab(tab: 'explore' | 'catalog' | 'favorites' | 'room-detail' | 'sign-in' | 'my-bookings' | 'owner-panel' | 'admin-panel'): void {
+  switchTab(tab: AppTab): void {
     this.mobileMenuOpen.set(false);
     this.dashboardDrawerOpen.set(false);
     if (tab === 'my-bookings') {
