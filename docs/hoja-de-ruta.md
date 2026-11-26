@@ -31,6 +31,22 @@ noviembre: la 1 con la página de cuenta y las demás con las rutas reales.
 | 3 | En el panel de inquilino, «Mi vivienda y reservas» no lleva a ningún lado. | Ese botón hace lo mismo que «Resumen» (`tenantFilter = 'ALL'`) y no tiene estado activo: no existe una vista propia de reservas. | ✅ Resuelta: `/inquilino/reservas` |
 | 4 | Dudas con el botón «Mis reservas» de la barra superior. | Lleva al panel completo del inquilino (`activeTab = 'my-bookings'`), no a sus reservas. Hay que alinear el nombre con el destino o, mejor, resolverlo junto con el punto 2 (rutas por sección). | ✅ Resuelta: lleva a «Mi vivienda y reservas» |
 
+## 🗓️ Plan para la siguiente sesión: revisión del 26 de noviembre
+
+Observaciones del equipo al probar la versión con rutas, cuenta y seguridad. Junto a cada una, la causa encontrada
+en el código y la propuesta.
+
+| # | Observación | Causa | Propuesta |
+|---|---|---|---|
+| 1 | En Configuración, el tema cambia sin pasar por «Guardar preferencias»: ¿hace falta el botón? | El tema ya se aplica al instante (`setTheme`); el botón solo cierra el modal. Además, **el tema no se guarda**: al recargar vuelve a claro. | Acción inmediata y sin botón de guardar: cada opción se aplica y se recuerda sola (`localStorage`), con un aviso breve «Guardado». El pie pasa a «Listo» o desaparece. Agregar la opción «Según el sistema» (`prefers-color-scheme`). |
+| 2 | El modo oscuro rompe el estilo de la interfaz. | Los CSS de los componentes usan **1 428 colores fijos** y solo 91 variables; las 147 reglas oscuras están en `app.css` y no alcanzan a 53 de los 54 archivos de componentes. | Tokens semánticos de color (`--surface`, `--surface-raised`, `--text-strong`, `--text-muted`, `--border`, `--accent`…) definidos para claro y oscuro en `styles.css`; migrar los componentes por tandas (barra y pie → inicio → catálogo y ficha → paneles → modales → cuenta) y quitar las reglas sueltas de `app.css`. Contraste AA y capturas de cada vista en ambos temas con Playwright. Es el punto más grande. |
+| 3 | La opción de idioma aparece pero no funciona. | Es un texto fijo («Español (Perú)») sin lógica; no hay infraestructura de traducción y los textos están escritos directamente en ~43 plantillas, en `app.ts` y en los mensajes del backend. | **Decidir antes:** (a) quitar la opción mientras la app sea solo para Abancay, o (b) traducir con un diccionario en tiempo de ejecución (p. ej. Transloco): extraer textos por vista, idiomas es-PE / en (¿quechua?), recordar la elección y traducir también los mensajes del backend. (b) es casi tan grande como el modo oscuro. |
+| 4 | Implementar el inicio de sesión con Google. | El flujo actual no usa Google: envía un código por correo y lo devuelve en la respuesta (`devCode`), y está desactivado en el backend. | Google Identity Services real: botón oficial → token de Google (ID token) → `POST /auth/google`, que verifica firma, emisor, audiencia (`GOOGLE_CLIENT_ID`) y `email_verified`; crea o vincula la cuenta por correo y emite el JWT de RoomiGo. La primera vez pide elegir inquilino o propietario. Retirar los endpoints `/auth/social/*`, volver a cargar el script de Google y agregar `accounts.google.com` a la CSP. Pruebas con tokens simulados. **Requiere** crear un *OAuth Client ID* (tipo web) en Google Cloud Console con los orígenes `http://localhost:4200` y el dominio de Vercel (no hace falta secreto). |
+
+Orden sugerido: 1 (rápido) → 4 (independiente del estilo) → 2 → 3 según la decisión sobre el idioma.
+Decisiones pendientes del equipo: idioma (quitar o traducir, y a qué idiomas), rol al entrar con Google por
+primera vez, y quién crea el Client ID de Google.
+
 ## ⏭️ Pendiente de seguridad
 
 La Fase 6 quedó hecha el 26 de noviembre. Queda:
