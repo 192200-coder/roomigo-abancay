@@ -72,21 +72,11 @@
         </div>
       </div>
 
-      <div class="form-group">
-        <label class="form-label">URL de la Foto Principal</label>
-        <input type="text" class="form-input" [(ngModel)]="app.ownerEditMainImageUrl"
-          placeholder="https://ejemplo.com/foto.jpg">
-        @if (app.ownerEditMainImageUrl) {
-        <div class="img-preview-box mt-2">
-          <img [src]="app.ownerEditMainImageUrl" alt="Vista previa" class="img-preview-thumb"
-            (error)="$any($event.target).style.display='none'">
-        </div>
-        }
-      </div>
+      <app-edit-room-photos [room]="room"></app-edit-room-photos>
 
       <div class="modal-actions">
         <button class="btn btn-secondary" (click)="app.closeOwnerEditRoomModal()">Cancelar</button>
-        <button class="btn btn-primary" [disabled]="app.ownerEditSaving" (click)="app.saveOwnerEditRoom()">
+        <button class="btn btn-primary" [disabled]="app.ownerEditSaving || app.ownerEditPhotosProcessing > 0" (click)="app.saveOwnerEditRoom()">
           @if (app.ownerEditSaving) {
           <i class="fa-solid fa-spinner fa-spin"></i> Guardando...
           } @else {

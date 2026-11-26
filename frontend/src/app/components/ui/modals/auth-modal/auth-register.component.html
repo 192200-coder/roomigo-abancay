@@ -1,5 +1,6 @@
 @if (app.authMode() === 'register') {
         <!-- Social Register Shortcut (Solo Google) -->
+        @if (app.socialLoginEnabled) {
         <div class="social-auth-container animate-fade-in">
           <button type="button" class="btn-social btn-google btn-google-full" (click)="app.loginWithGoogle()"
             [disabled]="app.authSocialLoading">
@@ -22,6 +23,7 @@
             <span class="social-separator-line"></span>
           </div>
         </div>
+        }
 
         <form class="auth-register-form" (ngSubmit)="app.submitAuth()">
           <div class="auth-register-intro">

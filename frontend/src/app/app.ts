@@ -29,6 +29,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { apiErrorMessage } from './core/api-errors';
+import { SOCIAL_LOGIN_ENABLED } from './core/features';
 import { passwordWeakness } from './core/password-rules';
 import { AppTab, TenantSection, OwnerSection, AdminSection, ViewState, urlToView, viewToUrl } from './core/view-url';
 import { CommonModule } from '@angular/common';
@@ -112,6 +113,8 @@ import { ViewEncapsulation } from '@angular/core';
 })
 export class App implements OnInit {
   // Navigation & View
+  /** Acceso con Google: oculto hasta que el backend lo habilite (core/features.ts). */
+  readonly socialLoginEnabled = SOCIAL_LOGIN_ENABLED;
   readonly activeTab = signal<AppTab>('explore');
   /** Publicación abierta como página (`/inmueble/:id`); independiente de los modales que usan `selectedRoom`. */
   readonly detailRoomId = signal<number | null>(null);
@@ -482,6 +485,9 @@ export class App implements OnInit {
   ownerEditWifi = false;
   ownerEditPets = false;
   ownerEditMainImageUrl = '';
+  /** Fotos editadas en el modal (null = sin cambios: el backend conserva las actuales). */
+  ownerEditPhotos: RoomPhoto[] | null = null;
+  ownerEditPhotosProcessing = 0;
   ownerEditSaving = false;
 
   // Owner Delete Room Modal State
@@ -1625,6 +1631,8 @@ export class App implements OnInit {
     this.ownerEditPrice = 0;
     this.ownerEditDeposit = 0;
     this.ownerEditMainImageUrl = '';
+    this.ownerEditPhotos = null;
+    this.ownerEditPhotosProcessing = 0;
   }
 
   saveOwnerEditRoom(): void {
@@ -1642,6 +1650,18 @@ export class App implements OnInit {
       this.showToast('El precio mensual debe ser mayor a 0', 'error');
       return;
     }
+    if (this.ownerEditPhotosProcessing > 0) {
+      this.showToast('Espera a que terminen de cargar las fotografías.', 'info');
+      return;
+    }
+    const photos = this.ownerEditPhotos;
+    if (photos) {
+      const missing = REQUIRED_PHOTO_CATEGORIES.filter(c => !photos.some(p => p.category === c));
+      if (missing.length) {
+        this.showToast(`Faltan fotos obligatorias: ${missing.map(c => photoCategoryLabel(c).toLowerCase()).join(', ')}.`, 'error');
+        return;
+      }
+    }
     this.ownerEditSaving = true;
     const roomId = this.ownerEditingRoom.id;
     this.api.updateRoom(roomId, {
@@ -1654,20 +1674,22 @@ export class App implements OnInit {
       privateBathroom: this.ownerEditBathroom,
       offersWifi: this.ownerEditWifi,
       acceptsPets: this.ownerEditPets,
-      mainImageUrl: this.ownerEditMainImageUrl.trim() || undefined
+      // Con fotos nuevas, la portada es la primera; sin cambios, el backend conserva las actuales.
+      ...(photos ? { photos } : {})
     }).subscribe({
       next: res => {
         this.ownerEditSaving = false;
         if (res.success) {
-          this.closeOwnerEditRoomModal();
-          this.showToast(`¡Publicación "${this.ownerEditTitle}" actualizada exitosamente!`, 'success');
+          const title = this.ownerEditTitle.trim();
+          this.closeOwnerEditRoomModal(); // limpia el formulario, incluido el título
+          this.showToast(`Publicación «${title}» actualizada.`, 'success');
           this.loadOwnerData();
           this.loadRooms();
         }
       },
       error: err => {
         this.ownerEditSaving = false;
-        this.showToast(err.error?.message || 'Error al actualizar la publicación', 'error');
+        this.showToast(apiErrorMessage(err, 'No se pudo actualizar la publicación.'), 'error');
       }
     });
   }

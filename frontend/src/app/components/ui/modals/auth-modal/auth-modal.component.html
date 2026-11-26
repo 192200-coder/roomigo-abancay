@@ -68,6 +68,7 @@
         <!-- ==================== MODO 1: LOGIN ==================== -->
         @if (app.authMode() === 'login') {
         <!-- Social Authentication (Solo Google) -->
+        @if (app.socialLoginEnabled) {
         <div class="social-auth-container animate-fade-in">
           <button type="button" class="btn-social btn-google btn-google-full" (click)="app.loginWithGoogle()"
             [disabled]="app.authSocialLoading">
@@ -90,6 +91,7 @@
             <span class="social-separator-line"></span>
           </div>
         </div>
+        }
 
         <div class="form-group auth-field-group">
           <label class="form-label">

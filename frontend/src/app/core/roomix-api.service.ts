@@ -309,24 +309,11 @@ export class RoomixApiService {
     );
   }
 
+  /** Sin respaldo simulado: si el backend rechaza el cambio, el propietario tiene que verlo. */
   updateRoom(id: number, data: Partial<RoomRequest>): Observable<ApiResponse<Room>> {
     return this.http.put<ApiResponse<Room>>(`${this.baseUrl}/rooms/${id}`, data, {
       headers: this.auth.getAuthHeaders()
-    }).pipe(
-      catchError(() => {
-        const rooms = getMockRooms();
-        const room = rooms.find(r => r.id === id);
-        if (room) {
-          Object.assign(room, data);
-          saveMockRooms(rooms);
-        }
-        return of({
-          success: true,
-          message: 'Habitación actualizada',
-          data: room || ({} as Room)
-        });
-      })
-    );
+    });
   }
 
   deleteRoom(id: number): Observable<ApiResponse<void>> {
