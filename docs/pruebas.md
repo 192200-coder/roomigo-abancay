@@ -5,7 +5,7 @@
 Ejecutar: `cd api && .\mvnw.cmd test`. Usan **H2 en memoria** (modo PostgreSQL) y no necesitan base de datos ni
 credenciales; el cliente de Mercado Pago se reemplaza por un mock.
 
-Resultado actual: **47 pruebas aprobadas, 0 fallidas** (2 omitidas: requieren PostgreSQL local y se activan con
+Resultado actual: **52 pruebas aprobadas, 0 fallidas** (2 omitidas: requieren PostgreSQL local y se activan con
 `ROOMIX_TEST_LOCAL_POSTGRES=true`).
 
 | Clase | Pruebas | Qué cubre |
@@ -16,6 +16,8 @@ Resultado actual: **47 pruebas aprobadas, 0 fallidas** (2 omitidas: requieren Po
 | `ListingSaleAndPhotosIntegrationTest` | 9 | Fotos obligatorias (faltantes, máximo 8, formato, rutas locales sin `..`), galería solo en el detalle, edición sin fotos en publicaciones antiguas, venta (precio, cuarto no vendible, sin reserva), filtros por operación, flujo de visitas con avisos y teléfono revelado al confirmar, permisos para editar y borrar publicaciones ajenas |
 | `NotificationFlowIntegrationTest` | 3 | Flujo completo solicitud → aprobación → pago → reseña con los avisos correctos, rechazo y moderación, aislamiento de notificaciones por usuario |
 | `AccountIntegrationTest` | 9 | Recuperación de contraseña (respuesta igual para correos desconocidos, código con hash y de un solo uso, 5 intentos, vencimiento, reenvío limitado, contraseña fuerte), sesiones anteriores cerradas al cambiarla, perfil en el servidor, teléfono con contraseña actual, validación de foto y teléfono |
+| `SecurityHeadersIntegrationTest` | 3 | CORS: preflight aceptado solo para orígenes configurados (rechaza `*.vercel.app`, otros puertos de localhost y dominios ajenos); CSP estricta en la API y propia en Swagger UI |
+| `CorsConfigTest` | 2 | Lectura de `APP_CORS_ALLOWED_ORIGINS` y rechazo de comodines u orígenes mal escritos |
 | `LocalPostgresRegistrationTest` | 2 (omitidas) | Registro contra PostgreSQL real con rollback |
 
 ## Validaciones en navegador
@@ -47,6 +49,10 @@ Con Edge en modo headless (protocolo DevTools) sobre `http://localhost:4200`, en
   de contraseña con token anterior rechazado; `/cuenta` sin sesión pide iniciar sesión; «Olvidé mi contraseña»
   con mensaje genérico, código solo en el log del servidor, código incorrecto rechazado y restablecimiento real.
   375 px sin desbordes. Los datos demo quedan como estaban.
+- **CSP del frontend (26 de noviembre)** — build de producción servido con las mismas cabeceras que
+  `frontend/vercel.json` y `/api` reenviado al backend (15/15): íconos y fuentes de sus CDN, catálogo, ficha,
+  mapa de Google, login por el proxy, panel, cuenta y acceso **sin violaciones de CSP** ni errores de consola;
+  Swagger UI se dibuja con su política. Rutas repetidas sobre `ng serve` (CORS desde `localhost:4200`): 26/26.
 
 ## Integración real con Mercado Pago (sandbox)
 

@@ -144,5 +144,8 @@ propia publicación.
 - Recuperación de contraseña: el código se guarda con hash (BCrypt), vence a los 15 minutos, admite 5 intentos y se
   envía como máximo uno por minuto a cada usuario. Sin SMTP configurado, el código solo aparece en el log del
   servidor (desarrollo); nunca se devuelve en la respuesta.
+- CORS: solo los orígenes de `APP_CORS_ALLOWED_ORIGINS` (exactos). Un origen no permitido recibe 403.
+- Las respuestas llevan `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; …` (Swagger UI usa
+  una política propia).
 - Cambiar o restablecer la contraseña invalida los tokens emitidos antes (`users.password_changed_at`): se cierran
   las sesiones abiertas en otros dispositivos.

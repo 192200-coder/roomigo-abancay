@@ -98,8 +98,12 @@ otro dominio (Vercel reenvía `/api/*` a Render; en desarrollo con túnel, `prox
 
 - Contraseñas con **BCrypt**; sesión **sin estado** con JWT (24 h).
 - Autorización por rol (`@PreAuthorize` y reglas en `SecurityConfig`) y comprobación de propiedad en los servicios.
-- Cabeceras: CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`.
-- **Rate limiting** por IP y bloqueo por intentos fallidos de login.
+- Cabeceras: CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`. La API responde con
+  `default-src 'none'` y Swagger UI con una política propia sin scripts en línea; el frontend recibe su CSP desde
+  `frontend/vercel.json` (`script-src` solo del propio sitio y de Google Identity).
+- **CORS** con orígenes exactos por entorno (`APP_CORS_ALLOWED_ORIGINS`, sin comodines).
+- **Rate limiting** por IP (con `X-Forwarded-For` solo si `APP_TRUST_FORWARDED_FOR=true`) y bloqueo por intentos
+  fallidos de login.
 - Cambiar o restablecer la contraseña invalida los tokens anteriores (`password_changed_at`, comprobado en
   `JwtAuthenticationFilter`); la recuperación usa códigos con hash, vencimiento e intentos limitados.
 - Mercado Pago: el backend nunca recibe datos de tarjeta; webhook con firma HMAC-SHA256; cada pago se verifica
@@ -107,7 +111,7 @@ otro dominio (Vercel reenvía `/api/*` a Render; en desarrollo con túnel, `prox
 - Secretos solo por variables de entorno (`api/.env` en local, ignorado por git).
 - Supabase con Row Level Security y sin acceso directo por PostgREST.
 
-Pendientes conocidos (ver `AUDIT-REPORT.md`): CORS por entorno y CSP más estricta.
+Pendientes conocidos (ver `AUDIT-REPORT.md`): token en cookie `HttpOnly` y SMTP en producción.
 
 ## Despliegue
 

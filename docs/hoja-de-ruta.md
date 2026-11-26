@@ -15,6 +15,7 @@ Estado al 26 de noviembre de 2026. Qué está hecho, qué sigue y en qué orden.
 | 5. Casas, venta y segmentación | Tipos por público (Cuarto · Minidepartamento · Departamento · Casa entera), alquiler o venta, pedidos de visita en lugar de reserva, filtros e insignias (V5–V7) |
 | Fotos obligatorias | Fachada + habitación + baño validadas en backend y frontend (máx. 8, comprimidas en el navegador), galería en la ficha |
 | Perfil y recuperación de contraseña | Página `/cuenta` con datos en el servidor (`/users/me`), revisión antes de guardar y contraseña para cambiar el teléfono; recuperación por código desde el backend (V8); al cambiar la contraseña se cierran las demás sesiones (observación 1 y Fase 6.1) |
+| 6. Seguridad | CORS con orígenes exactos por entorno, CSP estricta en la API, Swagger y Vercel (`script-src` sin `unsafe-inline`), `X-Forwarded-For` solo detrás de un proxy de confianza |
 | Rutas reales | Cada vista con su dirección (`/buscar`, `/inmueble/:id`, `/inquilino/reservas`…): Atrás / Adelante, recarga y enlaces compartibles; «Mi vivienda y reservas» con vista propia y «Mis reservas» lleva a ella (observaciones 2, 3 y 4) |
 
 ## 📝 Observaciones de la revisión del 20 de noviembre
@@ -29,13 +30,13 @@ noviembre: la 1 con la página de cuenta y las demás con las rutas reales.
 | 3 | En el panel de inquilino, «Mi vivienda y reservas» no lleva a ningún lado. | Ese botón hace lo mismo que «Resumen» (`tenantFilter = 'ALL'`) y no tiene estado activo: no existe una vista propia de reservas. | ✅ Resuelta: `/inquilino/reservas` |
 | 4 | Dudas con el botón «Mis reservas» de la barra superior. | Lleva al panel completo del inquilino (`activeTab = 'my-bookings'`), no a sus reservas. Hay que alinear el nombre con el destino o, mejor, resolverlo junto con el punto 2 (rutas por sección). | ✅ Resuelta: lleva a «Mi vivienda y reservas» |
 
-## ⏭️ Siguiente: Fase 6 — Seguridad
+## ⏭️ Pendiente de seguridad
 
-1. ~~Recuperación de contraseña en el backend~~ ✅ (26 de noviembre). Falta configurar SMTP en producción
-   (`SPRING_MAIL_*`) para que el código llegue por correo.
-2. CORS con lista explícita por entorno (sin comodines `*.vercel.app` ni `localhost:*` en producción).
-3. CSP más estricta (sin `unsafe-inline`).
-4. Opcional: token en cookie `HttpOnly`, `X-Forwarded-For` solo detrás de un proxy de confianza.
+La Fase 6 quedó hecha el 26 de noviembre. Queda:
+
+1. Configurar SMTP en producción (`SPRING_MAIL_USERNAME` / `SPRING_MAIL_PASSWORD`): sin él, el código de
+   recuperación solo aparece en el log del servidor.
+2. Opcional: token en cookie `HttpOnly` en lugar de `localStorage` (cambio grande en backend y frontend).
 
 ## 🚀 Despliegue desde este repositorio
 
@@ -43,7 +44,9 @@ Vercel y Render siguen conectados a los repositorios anteriores. Para desplegar 
 
 1. **Respaldar Supabase** antes del primer despliegue: Flyway registrará la línea base y aplicará V2–V7.
 2. **Render:** nuevo servicio Docker apuntando a este repo, *Root Directory* `api`, health check `/health`
-   y las variables de `api/.env.example` (con un `APP_JWT_SECRET` nuevo).
+   y las variables de `api/.env.example` (con un `APP_JWT_SECRET` nuevo). Además:
+   `APP_CORS_ALLOWED_ORIGINS=https://<dominio-de-vercel>` (sin él, el backend rechaza las peticiones del
+   frontend: Vercel reenvía el `Origin` del sitio), `APP_TRUST_FORWARDED_FOR=true` y las credenciales SMTP.
 3. **Vercel:** importar este repo con *Root Directory* `frontend`; revisar en `frontend/vercel.json` que la URL de
    Render sea la correcta.
 4. **Mercado Pago:** crear una aplicación propia de RoomiGo (separada de la de práctica) y configurar su webhook de

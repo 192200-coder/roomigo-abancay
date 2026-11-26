@@ -15,10 +15,11 @@ fases 1–4 y qué sigue pendiente.
 | Tarifa de publicación inconsistente (S/ 3 en la interfaz, S/ 15 en el backend) | ✅ Resuelto | Valor único en el frontend; la recaudación solo suma tarifas pagadas. |
 | Mensajes de validación con tildes corruptas ("telÃ©fono") | ✅ Resuelto | Codificación corregida en `RegisterRequestDto`. |
 | RLS ejecutado contra H2 con advertencias | 🟡 Mitigado | Desactivado por defecto (`APP_SUPABASE_RLS_ENABLED=false`); conviene moverlo a una migración propia de Supabase. |
-| Recuperación de contraseña en `localStorage` (crítico 1) | ⏳ Pendiente | Fase 6: endpoint de recuperación en el backend con código temporal de un solo uso. |
-| CSP permisiva (crítico 4) | ⏳ Pendiente | Fase 6: quitar `unsafe-inline` y declarar dominios concretos. |
-| CORS con comodines y credenciales (crítico 5) | ⏳ Pendiente | Fase 6: lista explícita por entorno. |
-| JWT en `localStorage`, `X-Forwarded-For` sin proxy de confianza, `open-in-view` activo | ⏳ Pendiente | Mejoras de endurecimiento posteriores. |
+| Recuperación de contraseña en `localStorage` (crítico 1) | ✅ Resuelto | `/auth/password/forgot` y `/reset`: código de 6 dígitos con hash, 15 min, 5 intentos y un envío por minuto; respuesta igual exista o no la cuenta. Cambiar o restablecer la contraseña invalida los tokens anteriores. Falta SMTP en producción. |
+| CSP permisiva (crítico 4) | ✅ Resuelto | API con `default-src 'none'`; Swagger con política propia sin scripts en línea; frontend (Vercel) con `script-src` sin `unsafe-inline` y dominios concretos. Quedan estilos en línea en el frontend (Angular inserta los estilos de los componentes). |
+| CORS con comodines y credenciales (crítico 5) | ✅ Resuelto | Orígenes exactos por entorno (`APP_CORS_ALLOWED_ORIGINS`); los comodines se rechazan al arrancar. |
+| `X-Forwarded-For` sin proxy de confianza | ✅ Resuelto | Solo se usa con `APP_TRUST_FORWARDED_FOR=true` (detrás de Render). |
+| JWT en `localStorage`, `open-in-view` activo | ⏳ Pendiente | Mejoras de endurecimiento posteriores (cookie `HttpOnly`). |
 | `mock-data.ts` y *fallbacks* que ocultan errores | ⏳ Pendiente | Sigue importado por `RoomixApiService`. |
 | `app.ts` como componente monolítico | ⏳ Pendiente | Se redujo de 2.947 a 2.627 líneas al quitar código muerto; falta dividirlo por funcionalidad. |
 | Vulnerabilidades de `npm audit` | ⏳ Pendiente | Requieren evaluar la actualización mayor de Angular CLI. |
