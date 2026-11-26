@@ -16,9 +16,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import com.roomix.api.dto.request.SocialSendCodeRequestDto;
-import com.roomix.api.dto.request.SocialVerifyCodeRequestDto;
-import com.roomix.api.dto.response.SendCodeResponseDto;
+import com.roomix.api.dto.request.GoogleLoginRequestDto;
+import com.roomix.api.dto.response.GoogleConfigResponseDto;
+import com.roomix.api.dto.response.GoogleLoginResponseDto;
+import com.roomix.api.service.GoogleAuthService;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -28,6 +29,7 @@ public class AuthController {
 
     private final AuthService authService;
     private final AccountService accountService;
+    private final GoogleAuthService googleAuthService;
 
     @PostMapping("/register")
     @Operation(summary = "Registro de usuario", description = "Registra un nuevo Propietario o Inquilino en el sistema.")
@@ -61,17 +63,20 @@ public class AuthController {
                 "Tu contraseña se actualizó. Ya puedes iniciar sesión.", null));
     }
 
-    @PostMapping("/social/send-code")
-    @Operation(summary = "Enviar código de verificación para Google/Facebook", description = "Genera un código OTP de 6 dígitos y lo envía al correo del usuario.")
-    public ResponseEntity<ApiResponseDto<SendCodeResponseDto>> sendSocialCode(@Valid @RequestBody SocialSendCodeRequestDto request) {
-        SendCodeResponseDto response = authService.sendSocialVerificationCode(request);
-        return ResponseEntity.ok(ApiResponseDto.success("Código de verificación enviado exitosamente", response));
+    @GetMapping("/google/config")
+    @Operation(summary = "Configuración del acceso con Google",
+            description = "Indica si está activo y el Client ID con el que el navegador inicia Google Identity Services.")
+    public ResponseEntity<ApiResponseDto<GoogleConfigResponseDto>> googleConfig() {
+        return ResponseEntity.ok(ApiResponseDto.success("Configuración de Google", googleAuthService.config()));
     }
 
-    @PostMapping("/social/verify")
-    @Operation(summary = "Verificar código e iniciar sesión con Google/Facebook", description = "Valida el código de 6 dígitos, crea o activa al usuario en base de datos y retorna el token JWT.")
-    public ResponseEntity<ApiResponseDto<AuthResponseDto>> verifySocialCode(@Valid @RequestBody SocialVerifyCodeRequestDto request) {
-        AuthResponseDto response = authService.verifySocialCode(request);
-        return ResponseEntity.ok(ApiResponseDto.success("Autenticación y verificación exitosa", response));
+    @PostMapping("/google")
+    @Operation(summary = "Iniciar sesión con Google",
+            description = "Recibe el ID token de Google Identity Services, verifica firma, emisor, audiencia y correo verificado, "
+                    + "y entrega el JWT de RoomiGo. Si la cuenta no existe y no se envía el rol, responde roleRequired=true.")
+    public ResponseEntity<ApiResponseDto<GoogleLoginResponseDto>> google(@Valid @RequestBody GoogleLoginRequestDto request) {
+        GoogleLoginResponseDto response = googleAuthService.login(request);
+        String message = response.isRoleRequired() ? "Elige cómo usarás RoomiGo" : "Inicio de sesión con Google exitoso";
+        return ResponseEntity.ok(ApiResponseDto.success(message, response));
     }
 }

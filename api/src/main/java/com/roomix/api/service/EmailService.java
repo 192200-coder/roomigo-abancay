@@ -22,45 +22,6 @@ public class EmailService {
     @Value("${spring.mail.password:}")
     private String mailPassword;
 
-    public boolean sendVerificationCode(String toEmail, String code, String provider, String fullName) {
-        String displayName = (fullName != null && !fullName.trim().isEmpty()) ? fullName.trim() : "Usuario";
-        String providerName = (provider != null && provider.equalsIgnoreCase("FACEBOOK")) ? "Facebook" : "Google";
-
-        log.info("==================================================================");
-        log.info("[ROOMIX EMAIL SERVICE] CÓDIGO DE VERIFICACIÓN GENERADO");
-        log.info("Destinatario: {}", toEmail);
-        log.info("Proveedor:    {}", providerName);
-        log.info("Código OTP:   {}", code);
-        log.info("==================================================================");
-
-        if (mailSender == null || mailPassword == null || mailPassword.trim().isEmpty()) {
-            log.info("[EMAIL SERVICE] Credenciales SMTP no configuradas. Código registrado exitosamente para verificación.");
-            return true;
-        }
-
-        java.util.concurrent.CompletableFuture.runAsync(() -> {
-            try {
-                MimeMessage message = mailSender.createMimeMessage();
-                MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-
-                helper.setFrom(fromEmail, "Roomix Abancay - Code Arcadia");
-                helper.setTo(toEmail);
-                helper.setSubject(code + " es tu código de verificación de Roomix Abancay");
-
-                String htmlContent = buildHtmlEmailTemplate(displayName, code, providerName);
-                helper.setText(htmlContent, true);
-
-                mailSender.send(message);
-                log.info("[EMAIL SERVICE] ¡Correo de verificación enviado exitosamente a {}!", toEmail);
-            } catch (Exception ex) {
-                log.warn("[EMAIL SERVICE] No se pudo enviar el correo vía SMTP ({}: {}). El código {} sigue activo en el sistema.",
-                        ex.getClass().getSimpleName(), ex.getMessage(), code);
-            }
-        });
-
-        return true;
-    }
-
     /** ¿Hay credenciales SMTP? Sin ellas los correos no salen (desarrollo local). */
     public boolean isSmtpConfigured() {
         return mailSender != null && mailPassword != null && !mailPassword.trim().isEmpty();

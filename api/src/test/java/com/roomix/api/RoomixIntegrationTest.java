@@ -59,14 +59,6 @@ class RoomixIntegrationTest {
     private static Long bookingId;
 
     @Test
-    void shouldRejectUnconfiguredSocialVerification() throws Exception {
-        String payload = "{\"email\":\"test@example.com\",\"code\":\"123456\",\"provider\":\"GOOGLE\"}";
-        mockMvc.perform(post("/api/v1/auth/social/verify").contentType(MediaType.APPLICATION_JSON).content(payload))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("El acceso social no está disponible. Usa correo y contraseña."));
-    }
-
-    @Test
     void shouldRegisterWithoutOptionalPhoneAndRejectDuplicate() throws Exception {
         RegisterRequestDto request = RegisterRequestDto.builder()
                 .firstName("Maria")
