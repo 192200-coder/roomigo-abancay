@@ -10944,6 +10944,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
   padding: 0.35rem 0;
 }
 
@@ -10988,6 +10990,17 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
+.theme-seg-btn:active,
+.btn-settings-done:active {
+  transform: scale(0.97);
+}
+
+.theme-seg-btn:focus-visible,
+.btn-settings-done:focus-visible {
+  outline: 2px solid #0052ff;
+  outline-offset: 2px;
+}
+
 .settings-select-display {
   display: inline-flex;
   align-items: center;
@@ -11015,7 +11028,48 @@
   padding-top: 1.15rem;
   border-top: 1px solid #f1f5f9;
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* Pantallas angostas: el selector de tema ocupa todo el ancho y no se desborda */
+@media (max-width: 480px) {
+  .settings-option-row:has(.theme-toggle-segmented) .settings-option-action-wrap,
+  .theme-toggle-segmented {
+    width: 100%;
+  }
+
+  .theme-seg-btn {
+    flex: 1 1 0;
+    justify-content: center;
+    padding: 0.5rem 0.5rem;
+  }
+}
+
+/* Aviso de guardado automático (sustituye al antiguo botón «Guardar Preferencias») */
+.settings-autosave-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #64748b;
+  transition: color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.settings-autosave-note i {
+  font-size: 0.85rem;
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.settings-autosave-note.is-saved {
+  color: #047857;
+}
+
+.settings-autosave-note.is-saved i {
+  transform: scale(1.12);
 }
 
 .btn-settings-done {
@@ -11506,6 +11560,14 @@ html.dark-theme .settings-select-val {
 
 html.dark-theme .settings-select-chevron {
   color: #64748b !important;
+}
+
+html.dark-theme .settings-autosave-note {
+  color: #94a3b8;
+}
+
+html.dark-theme .settings-autosave-note.is-saved {
+  color: #34d399;
 }
 
 /* ==========================================================================

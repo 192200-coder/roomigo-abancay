@@ -1,6 +1,7 @@
 <!-- =========================================================================
      MODAL: CONFIGURACIONES (SETTINGS MODAL - INSPIRADO EN IMAGEN DE REFERENCIA)
-     Permite cambiar el tema de pantalla entre Claro y Oscuro, idioma y preferencias
+     Tema (claro, oscuro o según el sistema) y acceso a las notificaciones.
+     Cada opción se aplica y se guarda al instante: no hay botón de «Guardar».
      ========================================================================= -->
 @if (app.showSettingsModal(); as isOpen) {
 <div class="modal-backdrop" (click)="app.closeSettingsModal()">
@@ -19,39 +20,27 @@
     <!-- Contenido de Opciones en Español -->
     <div class="settings-modal-body">
       
-      <!-- Fila 1: Tema (Claro / Oscuro) -->
+      <!-- Fila 1: Tema (Claro / Oscuro / Sistema) -->
       <div class="settings-option-row">
         <div class="settings-option-label-wrap">
           <span class="settings-option-label">Tema de Pantalla</span>
         </div>
         <div class="settings-option-action-wrap">
-          <div class="theme-toggle-segmented">
-            <button type="button" class="theme-seg-btn" [class.active]="!app.isDarkMode()" (click)="app.setTheme('light')" title="Activar Modo Claro">
-              <i class="fa-solid fa-sun"></i>
-              <span>Claro</span>
-            </button>
-            <button type="button" class="theme-seg-btn" [class.active]="app.isDarkMode()" (click)="app.setTheme('dark')" title="Activar Modo Oscuro">
-              <i class="fa-solid fa-moon"></i>
-              <span>Oscuro</span>
-            </button>
+          <div class="theme-toggle-segmented" role="radiogroup" aria-label="Tema de pantalla">
+            @for (opt of themeOptions; track opt.value) {
+              <button type="button" class="theme-seg-btn" role="radio"
+                      [class.active]="theme.preference() === opt.value"
+                      [attr.aria-checked]="theme.preference() === opt.value"
+                      (click)="chooseTheme(opt.value)" [title]="opt.title">
+                <i [class]="opt.icon" aria-hidden="true"></i>
+                <span>{{ opt.label }}</span>
+              </button>
+            }
           </div>
         </div>
       </div>
 
-      <!-- Fila 2: Idioma -->
-      <div class="settings-option-row">
-        <div class="settings-option-label-wrap">
-          <span class="settings-option-label">Idioma</span>
-        </div>
-        <div class="settings-option-action-wrap">
-          <div class="settings-select-display">
-            <span class="settings-select-val">Español (Perú)</span>
-            <i class="fa-solid fa-chevron-down settings-select-chevron"></i>
-          </div>
-        </div>
-      </div>
-
-      <!-- Fila 3: Notificaciones -->
+      <!-- Fila 2: Notificaciones -->
       <div class="settings-option-row">
         <div class="settings-option-label-wrap">
           <span class="settings-option-label">Notificaciones</span>
@@ -69,10 +58,14 @@
 
     </div>
 
-    <!-- Botón Inferior de Cierre Rápido -->
+    <!-- Pie: los cambios se guardan solos; «Listo» solo cierra -->
     <div class="settings-modal-footer">
+      <p class="settings-autosave-note" [class.is-saved]="savedFlash()" aria-live="polite">
+        <i [class]="savedFlash() ? 'fa-solid fa-circle-check' : 'fa-regular fa-floppy-disk'" aria-hidden="true"></i>
+        <span>{{ savedFlash() ? 'Guardado' : 'Los cambios se guardan solos' }}</span>
+      </p>
       <button type="button" class="btn-settings-done" (click)="app.closeSettingsModal()">
-        <span>Guardar Preferencias</span>
+        <span>Listo</span>
       </button>
     </div>
 

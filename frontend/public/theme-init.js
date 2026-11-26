@@ -1,0 +1,15 @@
+// Aplica el tema guardado antes de que cargue Angular, para que la página no
+// parpadee en claro al recargar en modo oscuro. Archivo aparte (no inline)
+// porque la CSP solo permite scripts propios (script-src 'self').
+// La lógica completa vive en src/app/core/theme.service.ts.
+(function () {
+  try {
+    var pref = localStorage.getItem('roomix_theme');
+    var dark = pref === 'dark' ||
+      (pref === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    if (dark) {
+      document.documentElement.classList.add('dark-theme');
+      document.documentElement.style.colorScheme = 'dark';
+    }
+  } catch (e) { /* sin localStorage: se queda en claro */ }
+})();

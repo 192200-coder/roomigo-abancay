@@ -38,6 +38,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { RoomixApiService } from './core/roomix-api.service';
 import { BOOKING_MAX_MONTHS, BOOKING_MIN_MONTHS, addMonthsIso, clampBookingMonths, tomorrowIsoDate } from './core/booking-dates';
 import { AuthService } from './core/auth.service';
+import { ThemeService } from './core/theme.service';
 import { MercadoPagoService } from './core/mercado-pago.service';
 import { FavoritesService } from './core/favorites.service';
 import { MapSectionComponent } from './components/ui/map-section/map-section.component';
@@ -539,6 +540,8 @@ export class App implements OnInit {
   // ==========================================
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  // Se crea al arrancar para aplicar el tema guardado y seguir al sistema
+  private readonly theme = inject(ThemeService);
   /** Última dirección escrita o aplicada; `null` hasta que termina la navegación inicial. */
   private lastSyncedUrl: string | null = null;
 
@@ -2906,40 +2909,10 @@ export class App implements OnInit {
   }
 
   // ==========================================
-  // CONFIGURACIONES & MODO OSCURO (THEME)
+  // CONFIGURACIONES (el tema vive en ThemeService)
   // ==========================================
-  readonly isDarkMode = signal<boolean>(false);
   readonly showSettingsModal = signal<boolean>(false);
   readonly notificationsOpen = signal<boolean>(true);
-
-  toggleTheme(): void {
-    const nextVal = !this.isDarkMode();
-    this.isDarkMode.set(nextVal);
-    if (typeof document !== 'undefined') {
-      if (nextVal) {
-        document.documentElement.classList.add('dark-theme');
-        document.body.classList.add('dark-theme');
-      } else {
-        document.documentElement.classList.remove('dark-theme');
-        document.body.classList.remove('dark-theme');
-      }
-    }
-    this.showToast(nextVal ? 'Modo Oscuro activado' : 'Modo Claro activado', 'info');
-  }
-
-  setTheme(mode: 'light' | 'dark'): void {
-    const isDark = mode === 'dark';
-    this.isDarkMode.set(isDark);
-    if (typeof document !== 'undefined') {
-      if (isDark) {
-        document.documentElement.classList.add('dark-theme');
-        document.body.classList.add('dark-theme');
-      } else {
-        document.documentElement.classList.remove('dark-theme');
-        document.body.classList.remove('dark-theme');
-      }
-    }
-  }
 
   openSettingsModal(): void {
     this.showSettingsModal.set(true);
