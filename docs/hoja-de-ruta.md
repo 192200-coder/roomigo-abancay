@@ -1,6 +1,6 @@
 # Hoja de ruta
 
-Estado al 20 de noviembre de 2026. Qué está hecho, qué sigue y en qué orden.
+Estado al 26 de noviembre de 2026. Qué está hecho, qué sigue y en qué orden.
 
 ## ✅ Completado
 
@@ -14,21 +14,21 @@ Estado al 20 de noviembre de 2026. Qué está hecho, qué sigue y en qué orden.
 | Publicación | Repo propio, scripts `iniciar.ps1` / `detener.ps1` y datos demo (`scripts/datos-demo.mjs`) |
 | 5. Casas, venta y segmentación | Tipos por público (Cuarto · Minidepartamento · Departamento · Casa entera), alquiler o venta, pedidos de visita en lugar de reserva, filtros e insignias (V5–V7) |
 | Fotos obligatorias | Fachada + habitación + baño validadas en backend y frontend (máx. 8, comprimidas en el navegador), galería en la ficha |
+| Rutas reales | Cada vista con su dirección (`/buscar`, `/inmueble/:id`, `/inquilino/reservas`…): Atrás / Adelante, recarga y enlaces compartibles; «Mi vivienda y reservas» con vista propia y «Mis reservas» lleva a ella (observaciones 2, 3 y 4) |
 
-## 📝 Observaciones de la revisión del 20 de noviembre (pendientes de planificar)
+## 📝 Observaciones de la revisión del 20 de noviembre
 
-Anotadas por el equipo al probar la Fase 5 con `kevin.tito@roomix.test`. Junto a cada una, la causa probable
-encontrada en el código (sin corregir todavía).
+Anotadas por el equipo al probar la Fase 5 con `kevin.tito@roomix.test`. Las 2, 3 y 4 se resolvieron el 26 de
+noviembre con las rutas reales; la 1 sigue pendiente.
 
-| # | Observación | Causa probable |
-|---|---|---|
-| 1 | La edición del perfil se siente demasiado expuesta. | El modal «Mi perfil» cambia nombre, apellido y teléfono sin pedir confirmación, y solo los guarda en el navegador (`AuthService.updateUserData` → `localStorage`): no existe un endpoint en el backend. Hay que crear `PUT /users/me` y una pantalla de cuenta propia, y pedir la contraseña para cambios sensibles. |
-| 2 | Los botones Atrás / Adelante del navegador no funcionan: no retrocede, y al avanzar la página no cambia. | La app no usa el router de Angular (`app.routes.ts` está vacío): las vistas cambian con señales (`activeTab`) sin actualizar el historial ni la URL. Se soluciona con rutas reales (`/buscar`, `/inmueble/:id`, `/panel/...`), lo que además permite compartir enlaces de una publicación. |
-| 3 | En el panel de inquilino, «Mi vivienda y reservas» no lleva a ningún lado. | Ese botón hace lo mismo que «Resumen» (`tenantFilter = 'ALL'`) y no tiene estado activo: no existe una vista propia de reservas. |
-| 4 | Dudas con el botón «Mis reservas» de la barra superior. | Lleva al panel completo del inquilino (`activeTab = 'my-bookings'`), no a sus reservas. Hay que alinear el nombre con el destino o, mejor, resolverlo junto con el punto 2 (rutas por sección). |
+| # | Observación | Causa probable | Estado |
+|---|---|---|---|
+| 1 | La edición del perfil se siente demasiado expuesta. | El modal «Mi perfil» cambia nombre, apellido y teléfono sin pedir confirmación, y solo los guarda en el navegador (`AuthService.updateUserData` → `localStorage`): no existe un endpoint en el backend. Hay que crear `PUT /users/me` y una pantalla de cuenta propia, y pedir la contraseña para cambios sensibles. | Pendiente |
+| 2 | Los botones Atrás / Adelante del navegador no funcionan: no retrocede, y al avanzar la página no cambia. | La app no usa el router de Angular (`app.routes.ts` está vacío): las vistas cambian con señales (`activeTab`) sin actualizar el historial ni la URL. Se soluciona con rutas reales (`/buscar`, `/inmueble/:id`, `/panel/...`), lo que además permite compartir enlaces de una publicación. | ✅ Resuelta |
+| 3 | En el panel de inquilino, «Mi vivienda y reservas» no lleva a ningún lado. | Ese botón hace lo mismo que «Resumen» (`tenantFilter = 'ALL'`) y no tiene estado activo: no existe una vista propia de reservas. | ✅ Resuelta: `/inquilino/reservas` |
+| 4 | Dudas con el botón «Mis reservas» de la barra superior. | Lleva al panel completo del inquilino (`activeTab = 'my-bookings'`), no a sus reservas. Hay que alinear el nombre con el destino o, mejor, resolverlo junto con el punto 2 (rutas por sección). | ✅ Resuelta: lleva a «Mi vivienda y reservas» |
 
-Sugerencia de orden: 2 (rutas) primero, porque los puntos 3 y 4 dependen de tener secciones con su propia
-dirección; después 1 (perfil en el backend), que encaja con la Fase 6.
+Siguiente: 1 (perfil en el backend), junto con la recuperación de contraseña de la Fase 6.
 
 ## ⏭️ Siguiente: Fase 6 — Seguridad
 
@@ -58,6 +58,8 @@ Vercel y Render siguen conectados a los repositorios anteriores. Para desplegar 
 - El botón «Continuar con Google» aparece, pero el backend tiene el acceso social desactivado: activarlo
   (configurar OAuth y SMTP) u ocultar el botón.
 - `mock-data.ts` y algunos *fallbacks* del frontend todavía ocultan errores del backend.
+- En el panel del propietario, «Resumen» y «Mis inmuebles» muestran la misma vista (`/propietario`): el mismo caso
+  que tenía «Mi vivienda y reservas» en el del inquilino.
 - `app.ts` concentra demasiada lógica (≈2 600 líneas): dividir por funcionalidad.
 - Vulnerabilidades de `npm audit` que requieren evaluar la actualización mayor de Angular CLI.
 - El correo del administrador por defecto (`APP_ADMIN_INITIAL_EMAIL`) es personal; conviene uno genérico.

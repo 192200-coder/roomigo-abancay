@@ -70,6 +70,26 @@ SPA Angular 21 en `frontend/src/app` con 42 componentes standalone. El estado gl
 | `MercadoPagoService` | Crear checkout, redirigir a Mercado Pago y confirmar la vuelta |
 | `NotificationService` | Campana: contador (cada 45 s, solo con la pestaña visible) y lista |
 | `booking-dates.ts` | Suma de meses con el mismo criterio que `LocalDate.plusMonths` |
+| `view-url.ts` | Traduce el estado de navegación a una dirección y viceversa |
+
+### Direcciones y navegación
+
+La vista visible se sigue eligiendo con señales (`activeTab` y la sección de cada panel), pero cada combinación
+tiene su dirección y `App` las mantiene sincronizadas en los dos sentidos: al cambiar de vista se agrega una
+entrada al historial y, con Atrás / Adelante, una recarga o un enlace directo, la dirección vuelve a aplicar la
+vista. `app.routes.ts` acepta cualquier ruta; las inexistentes o sin permiso se corrigen sin agregar historial.
+
+| Dirección | Vista |
+|---|---|
+| `/` · `/buscar` · `/favoritos` · `/ingresar` | Inicio, catálogo, favoritos, inicio de sesión |
+| `/inmueble/:id` | Ficha de la publicación (se carga aunque no esté en el listado: enlace compartido) |
+| `/inquilino` · `/inquilino/reservas` | Resumen (métricas y 3 reservas recientes) · Mi vivienda y todas las reservas |
+| `/inquilino/reservas/confirmadas` · `/en-espera` · `/rechazadas` · `/inquilino/visitas` | Reservas por estado · visitas |
+| `/propietario` · `/solicitudes` · `/ingresos` · `/visitas` | Panel del propietario por sección |
+| `/admin` · `/moderacion` · `/reportes` · `/billeteras` | Panel del administrador por sección |
+
+Vercel ya reescribe toda ruta a `index.html` (`frontend/vercel.json`), así que los enlaces directos funcionan en
+producción.
 
 La URL de la API se resuelve en `api-config.ts`: `http://localhost:8081/api/v1` en local y `/api/v1` en cualquier
 otro dominio (Vercel reenvía `/api/*` a Render; en desarrollo con túnel, `proxy.conf.mjs` reenvía al backend).

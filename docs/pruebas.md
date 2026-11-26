@@ -32,6 +32,13 @@ Con Edge en modo headless (protocolo DevTools) sobre `http://localhost:4200`, en
   (WhatsApp y teléfono visibles); formulario de publicar en alquiler y en venta; carga real de 4 fotos
   (comprimidas a 80–320 KB) con `POST /rooms` 201 y galería guardada con sus categorías. Sin errores de consola
   ni desbordes horizontales.
+- **Rutas e historial (26 de noviembre)** — Playwright con Edge, 1366 px y 375 px, sesión de
+  `kevin.tito@roomix.test` (26/26 comprobaciones): inicio → catálogo → ficha con su dirección `/inmueble/:id`;
+  Atrás y Adelante recorren las tres vistas; enlace directo y recarga de la ficha; publicación inexistente →
+  `/buscar` con aviso; dirección desconocida → `/`; panel sin sesión → `/` sin entrada extra en el historial;
+  «Mis reservas» → `/inquilino/reservas` con «Mi vivienda y reservas» activo y sin métricas; Resumen con
+  métricas y como máximo 3 reservas; visitas y filtros por estado con dirección propia; Atrás dentro del panel;
+  recarga conservando la sección. Sin errores de consola ni desbordes en 375 px.
 
 ## Integración real con Mercado Pago (sandbox)
 
