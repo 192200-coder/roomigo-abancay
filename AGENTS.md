@@ -21,6 +21,10 @@ Este repositorio cuenta con un sistema de diseño de alta fidelidad basado en lo
   - No usar sombras oscuras o pesadas de un solo nivel. Usar sombras multicapa sutiles (luz ambiental + luz directa).
   - Bordes nítidos con opacidad adaptativa (`rgba(0, 0, 0, 0.07)` o `rgba(0, 82, 255, 0.12)`).
   - Resalte superior sutil en tarjetas (highlight inset de 1px).
+- **Modo oscuro (tokens):** todo color neutro o de estado se escribe como `var(--ui-<token>, <color de claro>)`
+  (p. ej. `background: var(--ui-surface, #ffffff)`, `color: var(--ui-text-muted, #64748b)`). Los tokens están en
+  `styles.css` (`html.dark-theme`). No agregar reglas `html.dark-theme .x { … !important }`. Para CSS nuevo con
+  colores fijos: `python frontend/scripts/tokenizar-colores.py frontend/src --report` y luego `--write`.
 
 ## 2. Taste Skill (Criterio Visual y Anti-Patrones)
 - Consultar y aplicar la habilidad `taste-skill` (`.agents/skills/taste-skill/SKILL.md`) antes de crear componentes o rediseñar vistas.

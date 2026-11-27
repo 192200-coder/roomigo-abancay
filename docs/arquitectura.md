@@ -94,6 +94,21 @@ producción.
 La URL de la API se resuelve en `api-config.ts`: `http://localhost:8081/api/v1` en local y `/api/v1` en cualquier
 otro dominio (Vercel reenvía `/api/*` a Render; en desarrollo con túnel, `proxy.conf.mjs` reenvía al backend).
 
+### Temas claro y oscuro
+
+- `ThemeService` (`core/theme.service.ts`) aplica Claro, Oscuro o Sistema (`prefers-color-scheme`) con la clase
+  `dark-theme` en `<html>` y lo recuerda en `localStorage` (`roomix_theme`). `public/theme-init.js` lo aplica antes
+  de que arranque Angular para que no haya destello claro al recargar.
+- Los colores de los componentes usan **tokens semánticos** con el color de claro como respaldo:
+  `color: var(--ui-text-strong, #0f172a)`. Los `--ui-*` solo se definen en `html.dark-theme` (`styles.css`), así que
+  en claro se ve exactamente el color original y en oscuro todo comparte una paleta: superficies (`surface`,
+  `surface-muted`, `surface-sunken`, `surface-strong`), texto (`text-strong`, `text-body`, `text-muted`,
+  `text-subtle`, `accent-text` y de estado), bordes y tintes de estado.
+- `frontend/scripts/tokenizar-colores.py` hizo la migración (≈1 900 colores en 47 hojas) clasificando cada color por
+  propiedad, luminancia, tono y saturación; se puede volver a correr sobre CSS nuevo (`--report` sin `--write`
+  para revisar). Los fondos oscuros a propósito (pie, barra lateral, hero) y el azul de los botones no se tocan.
+- No se escriben reglas sueltas `html.dark-theme .x { … !important }`: si un color nuevo no tiene token, se agrega uno.
+
 ## Seguridad
 
 - Contraseñas con **BCrypt**; sesión **sin estado** con JWT (24 h).
