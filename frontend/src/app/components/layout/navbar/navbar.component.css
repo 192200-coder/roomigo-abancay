@@ -249,6 +249,165 @@
 .rg-nav-user-chip:active {
   transform: scale(0.96);
 }
+
+/* Menú unificado de perfil: avatar, identidad y acciones en un solo control. */
+.rg-profile-menu {
+  position: relative;
+  z-index: 20;
+}
+.rg-nav-user-trigger {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 11px 4px 5px;
+  color: var(--ui-text-strong, #092c61);
+  background: var(--ui-surface, #fff);
+  border: 1px solid var(--ui-border, #dfe6ef);
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  text-align: left;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rg-nav-user-trigger:hover,
+.rg-profile-menu.is-open .rg-nav-user-trigger {
+  border-color: rgba(18, 100, 232, 0.28);
+  background: var(--ui-surface-muted, #f8fbff);
+  box-shadow: 0 5px 14px rgba(18, 100, 232, 0.1);
+}
+.rg-nav-user-trigger:active {
+  transform: scale(0.97);
+}
+.rg-profile-trigger-copy {
+  display: grid;
+  gap: 1px;
+  min-width: 66px;
+}
+.rg-profile-trigger-copy strong {
+  overflow: hidden;
+  color: var(--ui-text-strong, #092c61);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rg-profile-trigger-copy small {
+  color: var(--ui-text-muted, #66768d);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.rg-profile-chevron {
+  color: var(--ui-text-muted, #66768d);
+  font-size: 10px;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rg-profile-menu.is-open .rg-profile-chevron {
+  color: var(--ui-accent-text, #1264e8);
+  transform: rotate(180deg);
+}
+.rg-profile-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 238px;
+  padding: 8px;
+  overflow: hidden;
+  background: var(--ui-surface, #fff);
+  border: 1px solid var(--ui-border, #dfe6ef);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(9, 44, 97, 0.14), 0 3px 9px rgba(9, 44, 97, 0.06), inset 0 1px rgba(255, 255, 255, 0.9);
+  transform-origin: top right;
+}
+.rg-profile-dropdown__intro {
+  display: grid;
+  gap: 3px;
+  padding: 10px 10px 9px;
+}
+.rg-profile-dropdown__intro strong {
+  overflow: hidden;
+  color: var(--ui-text-strong, #092c61);
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rg-profile-dropdown__intro span {
+  overflow: hidden;
+  color: var(--ui-text-muted, #66768d);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rg-profile-dropdown__divider {
+  height: 1px;
+  margin: 3px 2px;
+  background: var(--ui-border, #e8eef5);
+}
+.rg-profile-dropdown > button {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  color: var(--ui-text-strong, #435d7c);
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rg-profile-dropdown > button:hover {
+  color: var(--ui-accent-text, #1264e8);
+  background: var(--ui-surface-sunken, #f1f6fd);
+  transform: translateX(2px);
+}
+.rg-profile-dropdown > button:active {
+  transform: scale(0.98);
+}
+.rg-profile-dropdown > button > i:first-child {
+  width: 17px;
+  color: var(--ui-accent-text, #1264e8);
+  font-size: 14px;
+  text-align: center;
+}
+.rg-profile-menu-arrow {
+  margin-left: auto;
+  color: var(--ui-text-subtle, #a0aec0) !important;
+  font-size: 9px !important;
+}
+.rg-profile-dropdown > button.rg-profile-logout {
+  color: var(--ui-danger-text, #c53a4d);
+}
+.rg-profile-dropdown > button.rg-profile-logout > i:first-child {
+  color: currentColor;
+}
+.rg-profile-dropdown > button.rg-profile-logout:hover {
+  color: var(--ui-danger-text, #c53a4d);
+  background: var(--ui-tint-danger, #fff2f1);
+}
+@media (max-width: 520px) {
+  .rg-profile-trigger-copy {
+    display: none;
+  }
+
+  .rg-nav-user-trigger {
+    width: 42px;
+    justify-content: center;
+    padding: 4px;
+  }
+
+  .rg-profile-dropdown {
+    right: -8px;
+  }
+}
 .rg-favorites-nav {
   gap: 7px;
 }

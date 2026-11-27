@@ -70,6 +70,7 @@ import {
   Property,
   Booking,
   Review,
+  User,
   UserRole,
   AdminStats,
   PaymentStatusResult
@@ -426,10 +427,14 @@ export class App implements OnInit {
   readonly pendingRooms = signal<Room[]>([]);
   readonly adminStats = signal<AdminStats | null>(null);
   readonly adminAllRooms = signal<Room[]>([]);
+  readonly adminUsers = signal<User[]>([]);
+  readonly loadingAdminUsers = signal<boolean>(false);
   readonly loadingAdmin = signal<boolean>(false);
   readonly adminTab = signal<AdminSection>('crud');
   adminSearchKeyword = '';
   adminFilterStatus = 'ALL';
+  adminUserSearchKeyword = '';
+  adminUserFilterRole = 'ALL';
 
   // Admin Edit Room Modal State
   readonly showAdminEditModal = signal<boolean>(false);
@@ -1739,6 +1744,41 @@ export class App implements OnInit {
         }
       }
     });
+
+    this.loadAdminUsers();
+  }
+
+  loadAdminUsers(): void {
+    if (!this.auth.isAdmin()) return;
+    this.loadingAdminUsers.set(true);
+    this.api.getAdminUsers().subscribe({
+      next: res => {
+        if (res.success) this.adminUsers.set(res.data || []);
+        this.loadingAdminUsers.set(false);
+      },
+      error: err => {
+        this.loadingAdminUsers.set(false);
+        this.showToast(err.error?.message || 'No se pudo cargar la lista de usuarios', 'error');
+      }
+    });
+  }
+
+  get filteredAdminUsers(): User[] {
+    const keyword = this.adminUserSearchKeyword.trim().toLowerCase();
+    return this.adminUsers().filter(user => {
+      const fullName = `${user.firstName || ''} ${user.lastName || ''}`.toLowerCase();
+      const matchesKeyword = !keyword || fullName.includes(keyword) || user.email.toLowerCase().includes(keyword);
+      const matchesRole = this.adminUserFilterRole === 'ALL' || user.role === this.adminUserFilterRole;
+      return matchesKeyword && matchesRole;
+    });
+  }
+
+  adminUserRoleLabel(role: string): string {
+    return role === 'ROLE_ADMIN' ? 'Administrador' : role === 'ROLE_OWNER' ? 'Propietario' : 'Inquilino';
+  }
+
+  adminUserStatusLabel(status: string): string {
+    return status === 'ACTIVE' ? 'Activo' : status === 'INACTIVE' ? 'Inactivo' : 'Suspendido';
   }
 
   approveRoom(room: Room): void {

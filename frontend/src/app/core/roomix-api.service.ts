@@ -16,7 +16,8 @@ import {
   AdminStats,
   VisitRequest,
   VisitRequestPayload,
-  VisitRequestStatus
+  VisitRequestStatus,
+  User
 } from './models';
 import { AuthService } from './auth.service';
 import {
@@ -286,6 +287,12 @@ export class RoomixApiService {
         });
       })
     );
+  }
+
+  getAdminUsers(): Observable<ApiResponse<User[]>> {
+    return this.http.get<ApiResponse<User[]>>(`${this.baseUrl}/admin/users`, {
+      headers: this.auth.getAuthHeaders()
+    });
   }
 
   updateRoomLocation(id: number, locationData: { address: string; district: string; city?: string; latitude?: string; longitude?: string }): Observable<ApiResponse<Room>> {
