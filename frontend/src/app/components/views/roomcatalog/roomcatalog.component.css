@@ -1,15 +1,15 @@
 :host {
   display: block;
-  color: #142b49;
+  color: var(--ui-text-strong, #142b49);
   font-family: "Plus Jakarta Sans", sans-serif;
 }
 .rg-catalog {
   min-height: 100%;
-  background: #f5f7fb;
+  background: var(--ui-surface-muted, #f5f7fb);
 }
 .rg-catalog-hero {
-  background: #eaf2ff;
-  border-bottom: 1px solid #e1eaf7;
+  background: var(--ui-tint-accent, #eaf2ff);
+  border-bottom: 1px solid var(--ui-border, #e1eaf7);
 }
 .rg-catalog-hero__inner {
   max-width: 1440px;
@@ -21,7 +21,7 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 24px;
-  color: #71819a;
+  color: var(--ui-text-muted, #71819a);
   font-size: 11px;
 }
 .rg-breadcrumb button {
@@ -32,18 +32,18 @@
   cursor: pointer;
 }
 .rg-breadcrumb button:hover {
-  color: #1264e8;
+  color: var(--ui-accent-text, #1264e8);
 }
 .rg-eyebrow {
   margin: 0 0 8px;
-  color: #55739b;
+  color: var(--ui-text-muted, #55739b);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.1em;
 }
 .rg-catalog-hero h1 {
   margin: 0;
-  color: #142b49;
+  color: var(--ui-text-strong, #142b49);
   font-family: "Outfit", sans-serif;
   font-size: clamp(26px, 3vw, 36px);
   font-weight: 700;
@@ -52,7 +52,7 @@
 }
 .rg-catalog-hero__copy {
   margin: 8px 0 18px;
-  color: #667995;
+  color: var(--ui-text-muted, #667995);
   font-size: 13px;
 }
 .rg-catalog-search {
@@ -62,7 +62,7 @@
 .rg-filter-field > span {
   display: block;
   margin-bottom: 7px;
-  color: #314967;
+  color: var(--ui-text-body, #314967);
   font-size: 11px;
   font-weight: 600;
 }
@@ -77,16 +77,16 @@
   align-items: center;
   gap: 10px;
   padding: 0 13px;
-  background: #fff;
-  border: 1px solid #dfe6ef;
+  background: var(--ui-surface, #fff);
+  border: 1px solid var(--ui-border, #dfe6ef);
   border-radius: 9px;
-  color: #1264e8;
+  color: var(--ui-accent-text, #1264e8);
 }
 .rg-catalog-search__input input {
   width: 100%;
   height: 42px;
   padding: 0;
-  color: #142b49;
+  color: var(--ui-text-strong, #142b49);
   background: transparent;
   border: 0;
   outline: 0;
@@ -140,8 +140,8 @@
   display: grid;
   gap: 16px;
   padding: 20px;
-  background: #fff;
-  border: 1px solid #e1e8f1;
+  background: var(--ui-surface, #fff);
+  border: 1px solid var(--ui-border, #e1e8f1);
   border-radius: 14px;
   box-shadow: 0 1px 2px rgba(20, 43, 73, 0.025), 0 8px 22px rgba(20, 43, 73, 0.035);
 }
@@ -156,7 +156,7 @@
   font-weight: 700;
 }
 .rg-filter-panel__heading i {
-  color: #1264e8;
+  color: var(--ui-accent-text, #1264e8);
   font-size: 13px;
 }
 .rg-filter-field {
@@ -168,9 +168,9 @@
   width: 100%;
   height: 40px;
   padding: 0 11px;
-  color: #314967;
-  background: #fff;
-  border: 1px solid #dfe6ef;
+  color: var(--ui-text-body, #314967);
+  background: var(--ui-surface, #fff);
+  border: 1px solid var(--ui-border, #dfe6ef);
   border-radius: 9px;
   font: inherit;
   font-size: 11px;
@@ -185,13 +185,13 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #657b98;
+  color: var(--ui-text-muted, #657b98);
 }
 .rg-price-input input {
   width: 100%;
   min-width: 0;
   height: 100%;
-  color: #142b49;
+  color: var(--ui-text-strong, #142b49);
   background: transparent;
   border: 0;
   outline: 0;
@@ -207,7 +207,7 @@
 }
 .rg-filter-options legend {
   margin-bottom: 12px;
-  color: #314967;
+  color: var(--ui-text-body, #314967);
   font-size: 11px;
   font-weight: 700;
 }
@@ -215,7 +215,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #526782;
+  color: var(--ui-text-muted, #526782);
   cursor: pointer;
   font-size: 11px;
 }
@@ -232,7 +232,7 @@
 .rg-filter-reset {
   justify-self: center;
   padding: 0;
-  color: #1264e8;
+  color: var(--ui-accent-text, #1264e8);
   background: transparent;
   border: 0;
   cursor: pointer;
@@ -248,7 +248,7 @@
 }
 .rg-results-toolbar h2 {
   margin: 0;
-  color: #142b49;
+  color: var(--ui-text-strong, #142b49);
   font-family: "Outfit", sans-serif;
   font-size: 18px;
   font-weight: 700;
@@ -259,6 +259,6 @@
 }
 .rg-results-toolbar p {
   margin: 4px 0 0;
-  color: #74849c;
+  color: var(--ui-text-muted, #74849c);
   font-size: 10px;
 }

@@ -9,7 +9,7 @@
     width: 100%;
     height: auto;
     border-right: none;
-    border-bottom: 1px solid #dfe6ef;
+    border-bottom: 1px solid var(--ui-border, #dfe6ef);
     padding: 16px;
   }
   app-admin-dashboard .sidebar-buttons-group {

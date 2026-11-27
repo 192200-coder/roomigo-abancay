@@ -19,7 +19,7 @@
 .bm-label {
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--text-muted, #475569);
+  color: var(--text-muted, var(--ui-text-body, #475569));
   line-height: 1.2;
 }
 
@@ -33,9 +33,9 @@
   grid-template-columns: 38px minmax(0, 1fr) 38px;
   align-items: center;
   height: 38px;
-  border: 1.5px solid #cbd5e1;
+  border: 1.5px solid var(--ui-border-strong, #cbd5e1);
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--ui-surface, #ffffff);
   overflow: hidden;
   transition: border-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -53,7 +53,7 @@
   height: 100%;
   border: 0;
   background: transparent;
-  color: var(--primary, #0052ff);
+  color: var(--primary, var(--ui-accent-text, #0052ff));
   font-size: 0.75rem;
   cursor: pointer;
   transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -74,20 +74,20 @@
 }
 
 .bm-step-btn:disabled {
-  color: #94a3b8;
+  color: var(--ui-text-subtle, #94a3b8);
   cursor: not-allowed;
 }
 
 .bm-step-value {
   text-align: center;
   font-size: 0.85rem;
-  color: var(--text-muted, #475569);
+  color: var(--text-muted, var(--ui-text-body, #475569));
   font-feature-settings: 'tnum';
   white-space: nowrap;
 }
 
 .bm-step-value strong {
-  color: var(--text-main, #0f172a);
+  color: var(--text-main, var(--ui-text-strong, #0f172a));
   font-weight: 700;
 }
 
@@ -102,9 +102,9 @@
 .bm-preset {
   padding: 4px 12px;
   border-radius: 9999px;
-  border: 1px solid rgba(0, 0, 0, 0.07);
-  background: #ffffff;
-  color: var(--text-muted, #475569);
+  border: 1px solid var(--ui-border, rgba(0, 0, 0, 0.07));
+  background: var(--ui-surface, #ffffff);
+  color: var(--text-muted, var(--ui-text-body, #475569));
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.6;
@@ -118,7 +118,7 @@
 
 .bm-preset:hover {
   border-color: rgba(0, 82, 255, 0.18);
-  color: var(--primary, #0052ff);
+  color: var(--primary, var(--ui-accent-text, #0052ff));
   transform: translateY(-1px);
 }
 
@@ -134,7 +134,7 @@
 .bm-preset.is-active {
   background: rgba(0, 82, 255, 0.08);
   border-color: rgba(0, 82, 255, 0.18);
-  color: var(--primary, #0052ff);
+  color: var(--primary, var(--ui-accent-text, #0052ff));
 }
 
 /* --- Rango resultante y números -------------------------------------- */
@@ -144,15 +144,15 @@
   gap: 8px;
   margin: 12px 0 0;
   font-size: 0.8rem;
-  color: var(--text-muted, #475569);
+  color: var(--text-muted, var(--ui-text-body, #475569));
 }
 
 .bm-end-date i {
-  color: var(--primary, #0052ff);
+  color: var(--primary, var(--ui-accent-text, #0052ff));
 }
 
 .bm-end-date strong {
-  color: var(--text-main, #0f172a);
+  color: var(--text-main, var(--ui-text-strong, #0f172a));
   font-weight: 600;
   font-feature-settings: 'tnum';
 }
@@ -169,12 +169,12 @@
   margin: 12px 0 0;
   font-size: 0.78rem;
   line-height: 1.45;
-  color: var(--text-dim, #64748b);
+  color: var(--text-dim, var(--ui-text-muted, #64748b));
 }
 
 .bm-note i {
   margin-top: 2px;
-  color: var(--text-dim, #64748b);
+  color: var(--text-dim, var(--ui-text-muted, #64748b));
 }
 
 @media (max-width: 420px) {

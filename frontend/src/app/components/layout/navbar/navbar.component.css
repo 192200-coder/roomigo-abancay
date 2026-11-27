@@ -11,9 +11,9 @@
   width: 100%;
   padding: 0;
   border: 0;
-  border-bottom: 1px solid #dfe6ef;
+  border-bottom: 1px solid var(--ui-border, #dfe6ef);
   border-radius: 0;
-  background: #fff;
+  background: var(--ui-surface, #fff);
   box-shadow: 0 1px 3px rgba(9, 44, 97, 0.04);
 }
 .nav-container {
@@ -51,7 +51,7 @@
   display: block;
 }
 .rg-brand-wordmark {
-  color: #092c61;
+  color: var(--ui-text-strong, #092c61);
   font-family: 'Outfit', sans-serif;
   font-size: 25px;
   font-weight: 800;
@@ -59,7 +59,7 @@
   line-height: 1;
 }
 .rg-brand-wordmark span {
-  color: #1264e8;
+  color: var(--ui-accent-text, #1264e8);
 }
 .rg-brand-wordmark i {
   color: #ffb454;
@@ -75,7 +75,7 @@
   overflow: visible;
 }
 .rg-dashboard-nav-title {
-  color: #142b49;
+  color: var(--ui-text-strong, #142b49);
   font-family: 'Outfit', sans-serif;
   font-size: 15px;
   font-weight: 700;
@@ -87,7 +87,7 @@
   padding: 10px 0;
   border: 0;
   background: transparent;
-  color: #142b49;
+  color: var(--ui-text-strong, #142b49);
   cursor: pointer;
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 12px;
@@ -98,7 +98,7 @@
 }
 .rg-nav-link:hover,
 .rg-nav-link.active {
-  color: #1264e8;
+  color: var(--ui-accent-text, #1264e8);
 }
 .rg-nav-link::after {
   position: absolute;
@@ -129,7 +129,7 @@
   outline-offset: 3px;
 }
 .rg-nav-link--account {
-  color: #1264e8;
+  color: var(--ui-accent-text, #1264e8);
 }
 .nav-actions {
   display: flex;
@@ -153,14 +153,14 @@
   transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .rg-nav-button--outline {
-  border-color: #dfe6ef;
-  background: #fff;
+  border-color: var(--ui-border, #dfe6ef);
+  background: var(--ui-surface, #fff);
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.9), 0 2px 5px rgba(9, 44, 97, 0.04);
-  color: #092c61;
+  color: var(--ui-text-strong, #092c61);
 }
 .rg-nav-button--outline:hover {
   border-color: rgba(18, 100, 232, 0.22);
-  background: #f8fbff;
+  background: var(--ui-surface-muted, #f8fbff);
 }
 /* Indicador de conteo sutil para el enlace Mis Favoritos */
 .rg-favorites-pill {
@@ -173,7 +173,7 @@
   margin-left: 6px;
   border-radius: 999px;
   background: rgba(18, 100, 232, 0.1);
-  color: #1264e8;
+  color: var(--ui-accent-text, #1264e8);
   font-size: 10px;
   font-weight: 700;
   font-feature-settings: "tnum";
@@ -194,9 +194,9 @@
   min-height: 42px !important;
   height: 42px;
   border-radius: 999px !important;
-  background: #fff;
-  border: 1px solid #dfe6ef !important;
-  color: #092c61;
+  background: var(--ui-surface, #fff);
+  border: 1px solid var(--ui-border, #dfe6ef) !important;
+  color: var(--ui-text-strong, #092c61);
   font-weight: 600;
   font-size: 12px;
   cursor: pointer;
@@ -204,14 +204,14 @@
 }
 .rg-nav-user-chip:hover {
   border-color: #1264e8 !important;
-  background: #f8fbff;
+  background: var(--ui-surface-muted, #f8fbff);
   box-shadow: 0 4px 12px rgba(18, 100, 232, 0.12);
 }
 .rg-user-avatar-mini {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #ebf3ff;
+  background: var(--ui-tint-accent, #ebf3ff);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -233,17 +233,17 @@
   flex: 0 0 40px;
   padding: 0;
   border-radius: 12px;
-  border: 1px solid #dfe6ef;
-  background: #fff;
-  color: #64748b;
+  border: 1px solid var(--ui-border, #dfe6ef);
+  background: var(--ui-surface, #fff);
+  color: var(--ui-text-muted, #64748b);
   cursor: pointer;
   font-size: 14px;
   transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .rg-nav-logout-btn:hover {
   border-color: #ef4444;
-  color: #ef4444;
-  background: #fef2f2;
+  color: var(--ui-danger-text, #ef4444);
+  background: var(--ui-tint-danger, #fef2f2);
 }
 .rg-nav-logout-btn:active,
 .rg-nav-user-chip:active {
@@ -253,11 +253,11 @@
   gap: 7px;
 }
 .rg-favorites-nav > i {
-  color: #d82c54;
+  color: var(--ui-danger-text, #d82c54);
   font-size: 13px;
 }
 .rg-favorites-nav.active {
   border-color: rgba(216, 44, 84, 0.22);
-  background: #fff5f7;
-  color: #a51f40;
+  background: var(--ui-tint-danger, #fff5f7);
+  color: var(--ui-danger-text, #a51f40);
 }

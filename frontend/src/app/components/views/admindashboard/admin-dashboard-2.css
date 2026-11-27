@@ -7,8 +7,8 @@ app-admin-dashboard .crud-header-icon {
   width: 42px;
   height: 42px;
   border-radius: 10px;
-  background: #f1f6fd;
-  color: #1264e8;
+  background: var(--ui-surface-sunken, #f1f6fd);
+  color: var(--ui-accent-text, #1264e8);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -19,19 +19,19 @@ app-admin-dashboard .crud-tag-pill {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #1264e8;
+  color: var(--ui-accent-text, #1264e8);
   text-transform: uppercase;
 }
 app-admin-dashboard .crud-title {
   font-family: 'Outfit', sans-serif;
   font-size: 18px;
   font-weight: 700;
-  color: #092c61;
+  color: var(--ui-text-strong, #092c61);
   margin: 3px 0;
 }
 app-admin-dashboard .crud-desc {
   font-size: 12px;
-  color: #66768d;
+  color: var(--ui-text-muted, #66768d);
   margin: 0;
   line-height: 1.45;
 }
@@ -48,8 +48,8 @@ app-admin-dashboard .crud-search-box {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: #f8fafc;
-  border: 1px solid #dfe6ef;
+  background: var(--ui-surface-muted, #f8fafc);
+  border: 1px solid var(--ui-border, #dfe6ef);
   border-radius: 10px;
   padding: 8px 14px;
   flex: 1;
@@ -57,7 +57,7 @@ app-admin-dashboard .crud-search-box {
   max-width: 480px;
 }
 app-admin-dashboard .crud-search-box i {
-  color: #66768d;
+  color: var(--ui-text-muted, #66768d);
   font-size: 14px;
 }
 app-admin-dashboard .crud-search-input {
@@ -65,7 +65,7 @@ app-admin-dashboard .crud-search-input {
   background: transparent;
   width: 100%;
   font-size: 13px;
-  color: #142b49;
+  color: var(--ui-text-strong, #142b49);
   outline: none;
 }
 app-admin-dashboard .crud-filter-group {
@@ -73,15 +73,15 @@ app-admin-dashboard .crud-filter-group {
   align-items: center;
   gap: 10px;
   font-size: 12px;
-  color: #66768d;
+  color: var(--ui-text-muted, #66768d);
   font-weight: 600;
 }
 app-admin-dashboard .crud-select {
   padding: 8px 12px;
   border-radius: 10px;
-  border: 1px solid #dfe6ef;
-  background: #f8fafc;
-  color: #142b49;
+  border: 1px solid var(--ui-border, #dfe6ef);
+  background: var(--ui-surface-muted, #f8fafc);
+  color: var(--ui-text-strong, #142b49);
   font-size: 13px;
   font-weight: 500;
   outline: none;
@@ -97,30 +97,30 @@ app-admin-dashboard .custom-table {
   border-spacing: 0;
 }
 app-admin-dashboard .custom-table th {
-  background: #f8fafc;
-  color: #66768d;
+  background: var(--ui-surface-muted, #f8fafc);
+  color: var(--ui-text-muted, #66768d);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   padding: 12px 14px;
   text-align: left;
-  border-bottom: 1px solid #dfe6ef;
+  border-bottom: 1px solid var(--ui-border, #dfe6ef);
 }
 app-admin-dashboard .custom-table td {
   padding: 12px 14px;
   font-size: 13px;
-  color: #142b49;
-  border-bottom: 1px solid #f1f5f9;
+  color: var(--ui-text-strong, #142b49);
+  border-bottom: 1px solid var(--ui-border-soft, #f1f5f9);
   vertical-align: middle;
 }
 app-admin-dashboard .custom-table tr:hover td {
-  background: #fafcff;
+  background: var(--ui-surface, #fafcff);
 }
 app-admin-dashboard .cell-id {
   font-family: 'Outfit', sans-serif;
   font-weight: 700;
-  color: #1264e8;
+  color: var(--ui-accent-text, #1264e8);
   font-size: 12px;
 }
 app-admin-dashboard .cell-thumb img {
@@ -128,26 +128,26 @@ app-admin-dashboard .cell-thumb img {
   height: 44px;
   border-radius: 8px;
   object-fit: cover;
-  border: 1px solid #dfe6ef;
+  border: 1px solid var(--ui-border, #dfe6ef);
 }
 app-admin-dashboard .room-title-link {
-  color: #092c61;
+  color: var(--ui-text-strong, #092c61);
   cursor: pointer;
   transition: color 180ms ease;
 }
 app-admin-dashboard .room-title-link:hover {
-  color: #1264e8;
+  color: var(--ui-accent-text, #1264e8);
 }
 app-admin-dashboard .cell-sub-owner {
   font-size: 11px;
-  color: #66768d;
+  color: var(--ui-text-muted, #66768d);
   margin-top: 2px;
 }
 app-admin-dashboard .badge-fee-paid {
   font-size: 11px;
   font-weight: 700;
-  color: #047857;
-  background: #ecfdf5;
+  color: var(--ui-success-text, #047857);
+  background: var(--ui-tint-success, #ecfdf5);
   padding: 3px 8px;
   border-radius: 6px;
   display: inline-flex;
@@ -157,8 +157,8 @@ app-admin-dashboard .badge-fee-paid {
 app-admin-dashboard .badge-fee-pending {
   font-size: 11px;
   font-weight: 700;
-  color: #b45309;
-  background: #fffbeb;
+  color: var(--ui-warning-text, #b45309);
+  background: var(--ui-tint-warning, #fffbeb);
   padding: 3px 8px;
   border-radius: 6px;
   display: inline-flex;
@@ -176,28 +176,28 @@ app-admin-dashboard .badge {
   font-weight: 700;
 }
 app-admin-dashboard .badge-available {
-  background: #ecfdf5;
-  color: #047857;
+  background: var(--ui-tint-success, #ecfdf5);
+  color: var(--ui-success-text, #047857);
   border: 1px solid rgba(16, 185, 129, 0.25);
 }
 app-admin-dashboard .badge-pending {
-  background: #fffbeb;
-  color: #b45309;
+  background: var(--ui-tint-warning, #fffbeb);
+  color: var(--ui-warning-text, #b45309);
   border: 1px solid rgba(245, 158, 11, 0.25);
 }
 app-admin-dashboard .badge-rented {
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--ui-surface-sunken, #f1f5f9);
+  color: var(--ui-text-body, #475569);
   border: 1px solid rgba(148, 163, 184, 0.25);
 }
 app-admin-dashboard .badge-rejected {
-  background: #fff1f2;
-  color: #be123c;
+  background: var(--ui-tint-danger, #fff1f2);
+  color: var(--ui-danger-text, #be123c);
   border: 1px solid rgba(244, 63, 94, 0.25);
 }
 app-admin-dashboard .badge-brand {
-  background: #eaf2ff;
-  color: #1264e8;
+  background: var(--ui-tint-accent, #eaf2ff);
+  color: var(--ui-accent-text, #1264e8);
   border: 1px solid rgba(18, 100, 232, 0.2);
 }
 /* Botones */
@@ -225,20 +225,20 @@ app-admin-dashboard .btn-primary:hover {
   background: #0c57cf;
 }
 app-admin-dashboard .btn-secondary {
-  background: #ffffff;
-  color: #142b49;
-  border-color: #dfe6ef;
+  background: var(--ui-surface, #ffffff);
+  color: var(--ui-text-strong, #142b49);
+  border-color: var(--ui-border, #dfe6ef);
 }
 app-admin-dashboard .btn-secondary:hover {
-  background: #f8fafc;
+  background: var(--ui-surface-muted, #f8fafc);
 }
 app-admin-dashboard .btn-danger {
-  background: #fff1f2;
-  color: #be123c;
+  background: var(--ui-tint-danger, #fff1f2);
+  color: var(--ui-danger-text, #be123c);
   border-color: rgba(244, 63, 94, 0.3);
 }
 app-admin-dashboard .btn-danger:hover {
-  background: #ffe4e6;
+  background: var(--ui-tint-danger, #ffe4e6);
 }
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 1080px) {

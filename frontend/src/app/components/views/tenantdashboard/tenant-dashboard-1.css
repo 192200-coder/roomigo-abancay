@@ -1,14 +1,14 @@
 app-tenant-dashboard .sidebar-info-card {
-  background: #f8fafc;
+  background: var(--ui-surface-muted, #f8fafc);
   border-radius: 12px;
-  border: 1px solid #dfe6ef;
+  border: 1px solid var(--ui-border, #dfe6ef);
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 app-tenant-dashboard .sidebar-group-title {
-  color: #092c61;
+  color: var(--ui-text-strong, #092c61);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -24,7 +24,7 @@ app-tenant-dashboard .sidebar-stat-item {
   align-items: center;
   justify-content: space-between;
   font-size: 12px;
-  color: #66768d;
+  color: var(--ui-text-muted, #66768d);
 }
 app-tenant-dashboard .sidebar-stat-item .stat-lbl {
   display: flex;
@@ -36,7 +36,7 @@ app-tenant-dashboard .sidebar-stat-item .stat-val {
   font-family: 'Outfit', sans-serif;
   font-feature-settings: 'tnum';
   font-weight: 700;
-  color: #092c61;
+  color: var(--ui-text-strong, #092c61);
 }
 /* Insignia de soporte */
 app-tenant-dashboard .sidebar-security-badge {
@@ -45,11 +45,11 @@ app-tenant-dashboard .sidebar-security-badge {
   gap: 10px;
   padding: 12px;
   border-radius: 12px;
-  background: #f0fdf4;
+  background: var(--ui-tint-success, #f0fdf4);
   border: 1px solid rgba(16, 185, 129, 0.25);
 }
 app-tenant-dashboard .sidebar-security-badge i {
-  color: #10b981;
+  color: var(--ui-success-text, #10b981);
   font-size: 16px;
   margin-top: 2px;
 }
@@ -57,12 +57,12 @@ app-tenant-dashboard .sidebar-security-badge h5 {
   margin: 0 0 2px 0;
   font-size: 12px;
   font-weight: 700;
-  color: #065f46;
+  color: var(--ui-success-text, #065f46);
 }
 app-tenant-dashboard .sidebar-security-badge p {
   margin: 0;
   font-size: 11px;
-  color: #047857;
+  color: var(--ui-success-text, #047857);
   line-height: 1.4;
 }
 app-tenant-dashboard .sidebar-spacer {
@@ -79,14 +79,14 @@ app-tenant-dashboard .sidebar-logout-btn {
   border-radius: 10px;
   font-size: 13px;
   font-weight: 600;
-  color: #e11d48;
-  background: #fff1f2;
+  color: var(--ui-danger-text, #e11d48);
+  background: var(--ui-tint-danger, #fff1f2);
   border: 1px solid rgba(225, 29, 72, 0.2);
   cursor: pointer;
   transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 app-tenant-dashboard .sidebar-logout-btn:hover {
-  background: #ffe4e6;
+  background: var(--ui-tint-danger, #ffe4e6);
   border-color: rgba(225, 29, 72, 0.35);
   transform: translateY(-1px);
 }
@@ -100,7 +100,7 @@ app-tenant-dashboard .panel-main-stage {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  background: #f8fafc;
+  background: var(--ui-surface-muted, #f8fafc);
   padding: 28px 36px 40px;
   height: 100%;
   overflow-y: auto;
@@ -122,7 +122,7 @@ app-tenant-dashboard .rg-dashboard-overview__header {
 }
 app-tenant-dashboard .rg-dashboard-eyebrow {
   margin: 0 0 6px;
-  color: #1264e8;
+  color: var(--ui-accent-text, #1264e8);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -130,7 +130,7 @@ app-tenant-dashboard .rg-dashboard-eyebrow {
 }
 app-tenant-dashboard .section-title {
   margin: 0;
-  color: #092c61;
+  color: var(--ui-text-strong, #092c61);
   font-family: 'Outfit', sans-serif;
   font-size: clamp(22px, 2.5vw, 28px);
   font-weight: 700;
@@ -139,7 +139,7 @@ app-tenant-dashboard .section-title {
 }
 app-tenant-dashboard .section-desc {
   margin: 6px 0 0;
-  color: #66768d;
+  color: var(--ui-text-muted, #66768d);
   font-size: 13px;
   line-height: 1.45;
 }
@@ -175,15 +175,15 @@ app-tenant-dashboard .btn-primary:hover {
   transform: translateY(-1px);
 }
 app-tenant-dashboard .btn-secondary {
-  background: #ffffff;
-  color: #142b49;
-  border-color: #dfe6ef;
+  background: var(--ui-surface, #ffffff);
+  color: var(--ui-text-strong, #142b49);
+  border-color: var(--ui-border, #dfe6ef);
   box-shadow: 0 1px 3px rgba(9, 44, 97, 0.03);
 }
 app-tenant-dashboard .btn-secondary:hover {
-  background: #f8fafc;
-  border-color: #cbd5e1;
-  color: #092c61;
+  background: var(--ui-surface-muted, #f8fafc);
+  border-color: var(--ui-border-strong, #cbd5e1);
+  color: var(--ui-text-strong, #092c61);
 }
 app-tenant-dashboard .btn-whatsapp {
   background: #25d366;
@@ -195,12 +195,12 @@ app-tenant-dashboard .btn-whatsapp:hover {
   transform: translateY(-1px);
 }
 app-tenant-dashboard .btn-warning {
-  background: #fef3c7;
-  color: #b45309;
+  background: var(--ui-tint-warning, #fef3c7);
+  color: var(--ui-warning-text, #b45309);
   border-color: rgba(245, 158, 11, 0.3);
 }
 app-tenant-dashboard .btn-warning:hover {
-  background: #fde68a;
+  background: var(--ui-tint-warning, #fde68a);
 }
 /* Banner de aviso */
 app-tenant-dashboard .rg-dashboard-notice {
@@ -208,13 +208,13 @@ app-tenant-dashboard .rg-dashboard-notice {
   align-items: flex-start;
   gap: 12px;
   padding: 12px 16px;
-  background: #eaf2ff;
+  background: var(--ui-tint-accent, #eaf2ff);
   border: 1px solid rgba(18, 100, 232, 0.15);
   border-radius: 12px;
-  color: #092c61;
+  color: var(--ui-text-strong, #092c61);
 }
 app-tenant-dashboard .rg-dashboard-notice i {
-  color: #1264e8;
+  color: var(--ui-accent-text, #1264e8);
   font-size: 15px;
   margin-top: 2px;
 }
@@ -222,7 +222,7 @@ app-tenant-dashboard .rg-dashboard-notice p {
   margin: 0;
   font-size: 12px;
   line-height: 1.5;
-  color: #142b49;
+  color: var(--ui-text-strong, #142b49);
 }
 /* Métricas del dashboard */
 app-tenant-dashboard .rg-dashboard-metrics {
@@ -236,8 +236,8 @@ app-tenant-dashboard .rg-dashboard-metric {
   flex-direction: column;
   gap: 6px;
   padding: 18px 20px;
-  background: #ffffff;
-  border: 1px solid #dfe6ef;
+  background: var(--ui-surface, #ffffff);
+  border: 1px solid var(--ui-border, #dfe6ef);
   border-radius: 14px;
   box-shadow: 0 2px 8px rgba(9, 44, 97, 0.02), 0 8px 20px rgba(9, 44, 97, 0.03);
   overflow: hidden;
@@ -245,17 +245,17 @@ app-tenant-dashboard .rg-dashboard-metric {
 app-tenant-dashboard .rg-dashboard-metric > span {
   font-size: 12px;
   font-weight: 600;
-  color: #66768d;
+  color: var(--ui-text-muted, #66768d);
 }
 app-tenant-dashboard .rg-dashboard-metric > strong {
   font-family: 'Outfit', sans-serif;
   font-size: 26px;
   font-weight: 700;
-  color: #092c61;
+  color: var(--ui-text-strong, #092c61);
   font-feature-settings: 'tnum';
   line-height: 1.15;
 }
 app-tenant-dashboard .rg-dashboard-metric > small {
   font-size: 11px;
-  color: #66768d;
+  color: var(--ui-text-muted, #66768d);
 }

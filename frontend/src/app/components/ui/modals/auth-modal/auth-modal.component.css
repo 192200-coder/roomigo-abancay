@@ -22,7 +22,7 @@
 }
 
 .auth-modern-input:focus {
-  background: #fbfdff;
+  background: var(--ui-surface, #fbfdff);
 }
 
 .auth-field-group {

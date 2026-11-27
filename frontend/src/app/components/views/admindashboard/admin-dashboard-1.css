@@ -1,14 +1,14 @@
 app-admin-dashboard .sidebar-info-card {
-  background: #f8fafc;
+  background: var(--ui-surface-muted, #f8fafc);
   border-radius: 12px;
-  border: 1px solid #dfe6ef;
+  border: 1px solid var(--ui-border, #dfe6ef);
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 app-admin-dashboard .sidebar-group-title {
-  color: #092c61;
+  color: var(--ui-text-strong, #092c61);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -24,14 +24,14 @@ app-admin-dashboard .sidebar-stat-item {
   align-items: center;
   justify-content: space-between;
   font-size: 12px;
-  color: #66768d;
+  color: var(--ui-text-muted, #66768d);
 }
 app-admin-dashboard .sidebar-stat-item strong,
 app-admin-dashboard .sidebar-stat-item .stat-val {
   font-family: 'Outfit', sans-serif;
   font-feature-settings: 'tnum';
   font-weight: 700;
-  color: #092c61;
+  color: var(--ui-text-strong, #092c61);
 }
 /* Insignia de soporte */
 app-admin-dashboard .sidebar-security-badge {
@@ -40,11 +40,11 @@ app-admin-dashboard .sidebar-security-badge {
   gap: 10px;
   padding: 12px;
   border-radius: 12px;
-  background: #f0fdf4;
+  background: var(--ui-tint-success, #f0fdf4);
   border: 1px solid rgba(16, 185, 129, 0.25);
 }
 app-admin-dashboard .sidebar-security-badge i {
-  color: #10b981;
+  color: var(--ui-success-text, #10b981);
   font-size: 16px;
   margin-top: 2px;
 }
@@ -52,12 +52,12 @@ app-admin-dashboard .sidebar-security-badge h5 {
   margin: 0 0 2px 0;
   font-size: 12px;
   font-weight: 700;
-  color: #065f46;
+  color: var(--ui-success-text, #065f46);
 }
 app-admin-dashboard .sidebar-security-badge p {
   margin: 0;
   font-size: 11px;
-  color: #047857;
+  color: var(--ui-success-text, #047857);
   line-height: 1.4;
 }
 app-admin-dashboard .sidebar-spacer {
@@ -73,14 +73,14 @@ app-admin-dashboard .sidebar-logout-btn {
   border-radius: 10px;
   font-size: 13px;
   font-weight: 600;
-  color: #e11d48;
-  background: #fff1f2;
+  color: var(--ui-danger-text, #e11d48);
+  background: var(--ui-tint-danger, #fff1f2);
   border: 1px solid rgba(225, 29, 72, 0.2);
   cursor: pointer;
   transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 app-admin-dashboard .sidebar-logout-btn:hover {
-  background: #ffe4e6;
+  background: var(--ui-tint-danger, #ffe4e6);
   border-color: rgba(225, 29, 72, 0.35);
   transform: translateY(-1px);
 }
@@ -94,7 +94,7 @@ app-admin-dashboard .panel-main-stage {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  background: #f8fafc;
+  background: var(--ui-surface-muted, #f8fafc);
   padding: 28px 36px 40px;
   height: 100%;
   overflow-y: auto;
@@ -114,9 +114,9 @@ app-admin-dashboard .admin-header-banner {
   flex-wrap: wrap;
   gap: 16px;
   padding: 18px 24px;
-  background: #ffffff;
+  background: var(--ui-surface, #ffffff);
   border-radius: 16px;
-  border: 1px solid #dfe6ef;
+  border: 1px solid var(--ui-border, #dfe6ef);
   box-shadow: 0 4px 18px rgba(9, 44, 97, 0.03);
 }
 app-admin-dashboard .admin-header-title {
@@ -130,8 +130,8 @@ app-admin-dashboard .admin-shield-icon {
   width: 46px;
   height: 46px;
   border-radius: 12px;
-  background: #eaf2ff;
-  color: #1264e8;
+  background: var(--ui-tint-accent, #eaf2ff);
+  color: var(--ui-accent-text, #1264e8);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -140,7 +140,7 @@ app-admin-dashboard .admin-shield-icon {
 }
 app-admin-dashboard .rg-dashboard-eyebrow {
   margin: 0 0 4px;
-  color: #1264e8;
+  color: var(--ui-accent-text, #1264e8);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -148,7 +148,7 @@ app-admin-dashboard .rg-dashboard-eyebrow {
 }
 app-admin-dashboard .section-title {
   margin: 0;
-  color: #092c61;
+  color: var(--ui-text-strong, #092c61);
   font-family: 'Outfit', sans-serif;
   font-size: clamp(20px, 2.3vw, 26px);
   font-weight: 700;
@@ -157,7 +157,7 @@ app-admin-dashboard .section-title {
 }
 app-admin-dashboard .section-desc {
   margin: 4px 0 0;
-  color: #66768d;
+  color: var(--ui-text-muted, #66768d);
   font-size: 13px;
   line-height: 1.45;
 }
@@ -167,10 +167,10 @@ app-admin-dashboard .admin-header-badge {
   gap: 8px;
   padding: 6px 14px;
   border-radius: 999px;
-  background: #f1f6fd;
-  border: 1px solid #dfe6ef;
+  background: var(--ui-surface-sunken, #f1f6fd);
+  border: 1px solid var(--ui-border, #dfe6ef);
   font-size: 12px;
-  color: #142b49;
+  color: var(--ui-text-strong, #142b49);
 }
 app-admin-dashboard .pulse-dot {
   width: 8px;
@@ -191,8 +191,8 @@ app-admin-dashboard .admin-metric-card {
   align-items: center;
   gap: 14px;
   padding: 18px 20px;
-  background: #ffffff;
-  border: 1px solid #dfe6ef;
+  background: var(--ui-surface, #ffffff);
+  border: 1px solid var(--ui-border, #dfe6ef);
   border-radius: 14px;
   box-shadow: 0 2px 8px rgba(9, 44, 97, 0.02), 0 8px 20px rgba(9, 44, 97, 0.03);
 }
@@ -206,10 +206,10 @@ app-admin-dashboard .metric-icon {
   font-size: 18px;
   flex-shrink: 0;
 }
-app-admin-dashboard .icon-rose { background: #fff1f2; color: #e11d48; }
-app-admin-dashboard .icon-emerald { background: #ecfdf5; color: #059669; }
-app-admin-dashboard .icon-purple { background: #f5f3ff; color: #7c3aed; }
-app-admin-dashboard .icon-cyan { background: #eaf2ff; color: #1264e8; }
+app-admin-dashboard .icon-rose { background: var(--ui-tint-danger, #fff1f2); color: var(--ui-danger-text, #e11d48); }
+app-admin-dashboard .icon-emerald { background: var(--ui-tint-success, #ecfdf5); color: var(--ui-success-text, #059669); }
+app-admin-dashboard .icon-purple { background: var(--ui-surface-sunken, #f5f3ff); color: #7c3aed; }
+app-admin-dashboard .icon-cyan { background: var(--ui-tint-accent, #eaf2ff); color: var(--ui-accent-text, #1264e8); }
 app-admin-dashboard .metric-body {
   flex: 1;
   min-width: 0;
@@ -220,7 +220,7 @@ app-admin-dashboard .metric-body {
 app-admin-dashboard .metric-title {
   font-size: 12px;
   font-weight: 600;
-  color: #66768d;
+  color: var(--ui-text-muted, #66768d);
 }
 app-admin-dashboard .metric-num-wrapper {
   display: flex;
@@ -231,7 +231,7 @@ app-admin-dashboard .metric-num {
   font-family: 'Outfit', sans-serif;
   font-size: 24px;
   font-weight: 700;
-  color: #092c61;
+  color: var(--ui-text-strong, #092c61);
   font-feature-settings: 'tnum';
   line-height: 1.15;
 }
@@ -241,15 +241,15 @@ app-admin-dashboard .kpi-micro-badge {
   padding: 2px 6px;
   border-radius: 4px;
 }
-app-admin-dashboard .kpi-badge-rose { background: #fff1f2; color: #be123c; }
-app-admin-dashboard .kpi-badge-emerald { background: #ecfdf5; color: #047857; }
-app-admin-dashboard .kpi-badge-purple { background: #f5f3ff; color: #6d28d9; }
-app-admin-dashboard .kpi-badge-cyan { background: #eaf2ff; color: #1264e8; }
-app-admin-dashboard .kpi-badge-gray { background: #f1f5f9; color: #475569; }
+app-admin-dashboard .kpi-badge-rose { background: var(--ui-tint-danger, #fff1f2); color: var(--ui-danger-text, #be123c); }
+app-admin-dashboard .kpi-badge-emerald { background: var(--ui-tint-success, #ecfdf5); color: var(--ui-success-text, #047857); }
+app-admin-dashboard .kpi-badge-purple { background: var(--ui-surface-sunken, #f5f3ff); color: #6d28d9; }
+app-admin-dashboard .kpi-badge-cyan { background: var(--ui-tint-accent, #eaf2ff); color: var(--ui-accent-text, #1264e8); }
+app-admin-dashboard .kpi-badge-gray { background: var(--ui-surface-sunken, #f1f5f9); color: var(--ui-text-body, #475569); }
 /* ==================== CRUD BLOCK ==================== */
 app-admin-dashboard .admin-crud-block {
-  background: #ffffff;
-  border: 1px solid #dfe6ef;
+  background: var(--ui-surface, #ffffff);
+  border: 1px solid var(--ui-border, #dfe6ef);
   border-radius: 16px;
   padding: 24px;
   box-shadow: 0 4px 18px rgba(9, 44, 97, 0.03);

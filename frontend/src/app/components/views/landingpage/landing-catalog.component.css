@@ -3,7 +3,7 @@
   overflow: hidden;
   border: 1px solid var(--rg-line);
   border-radius: 18px;
-  background: #fff;
+  background: var(--ui-surface, #fff);
   box-shadow: 0 6px 22px rgba(9, 44, 97, 0.06), inset 0 1px rgba(255, 255, 255, 0.9);
   transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -18,7 +18,7 @@
   position: relative;
   display: block;
   overflow: hidden;
-  background: #e9eef4;
+  background: var(--ui-surface-sunken, #e9eef4);
 }
 
 .rg-room-image {
@@ -50,15 +50,15 @@
   padding: 0;
   border: 1px solid rgba(9, 44, 97, 0.08);
   border-radius: 50%;
-  background: #fff;
+  background: var(--ui-surface, #fff);
   box-shadow: 0 3px 10px rgba(9, 44, 97, 0.1);
-  color: #d82c54;
+  color: var(--ui-danger-text, #d82c54);
   cursor: pointer;
   transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), background 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .rg-room-heart:hover {
-  background: #fff5f7;
+  background: var(--ui-tint-danger, #fff5f7);
   box-shadow: 0 4px 12px rgba(9, 44, 97, 0.14);
   transform: translateY(-1px);
 }
@@ -74,7 +74,7 @@
 
 .rg-room-heart.is-favorite {
   border-color: rgba(216, 44, 84, 0.18);
-  background: #fff1f4;
+  background: var(--ui-tint-danger, #fff1f4);
 }
 
 .rg-room-details {
@@ -116,7 +116,7 @@
   gap: 8px;
   margin-top: auto;
   padding-top: 12px;
-  border-top: 1px solid #edf1f6;
+  border-top: 1px solid var(--ui-border, #edf1f6);
   font-feature-settings: 'tnum';
 }
 
@@ -127,7 +127,7 @@
 }
 
 .rg-room-price-row strong {
-  color: var(--rg-navy);
+  color: var(--ui-text-strong, var(--rg-navy));
   font-family: var(--rg-heading);
   font-size: 23px;
   font-weight: 800;
@@ -146,7 +146,7 @@
   place-items: center;
   border: 1px solid var(--rg-line);
   border-radius: 12px;
-  background: #fff;
+  background: var(--ui-surface, #fff);
   cursor: pointer;
   transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -154,7 +154,7 @@
 .rg-room-open:hover {
   transform: translateY(-1px);
   border-color: rgba(18, 100, 232, 0.28);
-  background: #f8fbff;
+  background: var(--ui-surface-muted, #f8fbff);
 }
 
 .rg-room-open:active {

@@ -52,7 +52,7 @@
   flex: 0 0 34px;
   place-items: center;
   border-radius: 10px;
-  background: #fff;
+  background: var(--ui-surface, #fff);
 }
 
 .rg-footer-logo img {

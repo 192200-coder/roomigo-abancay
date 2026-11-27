@@ -1,6 +1,6 @@
 .rg-neighborhood-section,
 .rg-stories-section {
-  background: #f5f7fb;
+  background: var(--ui-surface-muted, #f5f7fb);
 }
 
 .rg-neighborhood-card {
@@ -9,7 +9,7 @@
   overflow: hidden;
   border: 1px solid var(--rg-line);
   border-radius: 18px;
-  background: #fff;
+  background: var(--ui-surface, #fff);
   box-shadow: 0 4px 14px rgba(9, 44, 97, 0.04), inset 0 1px rgba(255, 255, 255, 0.9);
   color: var(--rg-ink);
   cursor: pointer;
@@ -30,7 +30,7 @@
   position: relative;
   display: block;
   overflow: hidden;
-  background: #e9eef4;
+  background: var(--ui-surface-sunken, #e9eef4);
   height: 180px;
 }
 
@@ -116,7 +116,7 @@
   padding: 6px 12px;
   border: 1px solid rgba(18, 100, 232, 0.16);
   border-radius: 999px;
-  background: #eaf2ff;
+  background: var(--ui-tint-accent, #eaf2ff);
   color: var(--rg-blue);
   cursor: pointer;
   font-size: 12px;
@@ -145,7 +145,7 @@
   overflow: hidden;
   border: 1px solid rgba(9, 44, 97, 0.08);
   border-radius: 18px;
-  background: #eaf0ea;
+  background: var(--ui-surface-sunken, #eaf0ea);
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.75), 0 8px 24px rgba(9, 44, 97, 0.07);
 }
 

@@ -109,6 +109,43 @@ html.dark-theme {
   --shadow-layered-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-layered-md: 0 4px 10px rgba(0, 0, 0, 0.4);
   --shadow-layered-lg: 0 10px 25px rgba(0, 0, 0, 0.5);
+
+  /* ------------------------------------------------------------------------
+     Tokens semánticos del modo oscuro (--ui-*). Los CSS de los componentes los
+     usan como var(--ui-x, <color original>): en claro no están definidos y se
+     ve el color original; aquí toman el valor oscuro. Ver docs/arquitectura.md.
+     ------------------------------------------------------------------------ */
+  color-scheme: dark;
+
+  /* Superficies: página < pozo (muted) < tarjeta < chip (sunken) < fuerte */
+  --ui-surface: #131c2f;
+  --ui-surface-muted: #0f1727;
+  --ui-surface-sunken: #1b263b;
+  --ui-surface-strong: #26324b;
+  --ui-surface-glass: rgba(15, 22, 38, 0.88);
+  --ui-hover: rgba(148, 163, 184, 0.1);
+
+  /* Tintes de estado sobre fondo oscuro */
+  --ui-tint-accent: rgba(77, 140, 255, 0.14);
+  --ui-tint-success: rgba(16, 185, 129, 0.14);
+  --ui-tint-danger: rgba(244, 63, 94, 0.14);
+  --ui-tint-warning: rgba(245, 158, 11, 0.14);
+
+  /* Texto (contraste AA sobre --ui-surface) */
+  --ui-text-strong: #eef2f8;
+  --ui-text-body: #cdd6e3;
+  --ui-text-muted: #a1aec2;
+  --ui-text-subtle: #8492a8;
+  --ui-accent-text: #82abff;
+  --ui-success-text: #4fd1a5;
+  --ui-danger-text: #fb7f97;
+  --ui-warning-text: #f5c04d;
+
+  /* Bordes */
+  --ui-border: rgba(148, 163, 184, 0.2);
+  --ui-border-soft: rgba(148, 163, 184, 0.12);
+  --ui-border-strong: rgba(148, 163, 184, 0.32);
+  --ui-border-accent: rgba(110, 160, 255, 0.38);
 }
 
 /* ==========================================================================
@@ -143,11 +180,17 @@ body {
   line-height: 1.6;
 }
 
+/* Oscuro: fondo liso. La malla azul de arriba se transparenta en las franjas con tinte
+   (p. ej. la de ventajas del inicio) y en oscuro quedaba como una banda azul intensa. */
+html.dark-theme body {
+  background: var(--bg-main);
+}
+
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
   font-weight: 800;
   line-height: 1.2;
-  color: #0f172a;
+  color: var(--ui-text-strong, #0f172a);
 }
 
 a {
@@ -167,7 +210,7 @@ button, input, select, textarea {
   height: 9px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: var(--ui-surface-sunken, #f1f5f9);
 }
 ::-webkit-scrollbar-thumb {
   background: #cbd5e1;
@@ -299,15 +342,15 @@ button, input, select, textarea {
 }
 
 .btn-secondary {
-  background: rgba(255, 255, 255, 0.95);
-  color: #006ce4;
+  background: var(--ui-surface-glass, rgba(255, 255, 255, 0.95));
+  color: var(--ui-accent-text, #006ce4);
   border: 1.5px solid #006ce4;
   box-shadow: 0 2px 8px rgba(0, 108, 228, 0.08);
 }
 
 .btn-secondary:hover {
-  background: #ffffff;
-  color: #004bb0;
+  background: var(--ui-surface, #ffffff);
+  color: var(--ui-accent-text, #004bb0);
   border-color: #004bb0;
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 108, 228, 0.15);
@@ -367,7 +410,7 @@ button, input, select, textarea {
 
 .badge-brand {
   background: rgba(0, 82, 255, 0.12);
-  color: #0052ff;
+  color: var(--ui-accent-text, #0052ff);
   border: 1px solid rgba(0, 82, 255, 0.3);
 }
 

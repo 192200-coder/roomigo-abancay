@@ -61,6 +61,8 @@ export class GoogleAuthService {
   private clientId = '';
   private scriptPromise: Promise<GoogleAccountsId> | null = null;
   private initialized = false;
+  /** Último pedido de dibujo por contenedor: si llegan dos seguidos (tema, activación), gana el último. */
+  private readonly renderSeq = new WeakMap<HTMLElement, number>();
 
   constructor() {
     this.auth.googleConfig().subscribe({
@@ -75,7 +77,10 @@ export class GoogleAuthService {
   /** Dibuja el botón oficial de Google dentro de `parent`. */
   async renderButton(parent: HTMLElement, options: { text: 'signin_with' | 'signup_with' | 'continue_with'; dark: boolean }): Promise<void> {
     if (!this.clientId) return;
+    const seq = (this.renderSeq.get(parent) ?? 0) + 1;
+    this.renderSeq.set(parent, seq);
     const gis = await this.loadScript();
+    if (this.renderSeq.get(parent) !== seq) return; // otro pedido más reciente ya lo dibuja
     if (!this.initialized) {
       gis.initialize({
         client_id: this.clientId,

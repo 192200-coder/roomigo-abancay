@@ -31,12 +31,12 @@
   justify-content: space-between;
   gap: 4px 12px;
   padding-bottom: 8px;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  border-bottom: 1px solid var(--ui-border, rgba(15, 23, 42, 0.06));
   font-size: 13px;
 }
 
 .rg-account-review li > span:first-child {
-  color: #475569;
+  color: var(--ui-text-body, #475569);
   font-weight: 600;
 }
 
@@ -50,11 +50,11 @@
 }
 
 .rg-account-review__values s {
-  color: #64748b;
+  color: var(--ui-text-muted, #64748b);
 }
 
 .rg-account-review__values i {
-  color: #1264e8;
+  color: var(--ui-accent-text, #1264e8);
   font-size: 11px;
 }
 
@@ -96,13 +96,13 @@
 }
 
 .rg-account-btn--ghost {
-  border-color: rgba(15, 23, 42, 0.12);
-  background: #fff;
-  color: #0f172a;
+  border-color: var(--ui-border, rgba(15, 23, 42, 0.12));
+  background: var(--ui-surface, #fff);
+  color: var(--ui-text-strong, #0f172a);
 }
 
 .rg-account-btn--ghost:hover:not(:disabled):not(.is-disabled) {
-  background: #f8fafc;
+  background: var(--ui-surface-muted, #f8fafc);
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
 }
 
@@ -128,7 +128,7 @@
   padding: 4px 0;
   border: 0;
   background: none;
-  color: #b91c1c;
+  color: var(--ui-danger-text, #b91c1c);
   cursor: pointer;
   font: inherit;
   font-size: 13px;

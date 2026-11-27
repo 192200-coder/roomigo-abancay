@@ -3,11 +3,11 @@ app-owner-dashboard .prop-price-number {
   font-weight: 800;
   font-feature-settings: 'tnum';
   font-size: 15px;
-  color: #1264e8;
+  color: var(--ui-accent-text, #1264e8);
 }
 app-owner-dashboard .prop-price-freq {
   font-size: 10px;
-  color: #66768d;
+  color: var(--ui-text-muted, #66768d);
 }
 app-owner-dashboard .prop-room-features-pills {
   display: flex;
@@ -15,16 +15,16 @@ app-owner-dashboard .prop-room-features-pills {
 }
 app-owner-dashboard .prop-feat-pill {
   font-size: 10px;
-  color: #66768d;
-  background: #ffffff;
+  color: var(--ui-text-muted, #66768d);
+  background: var(--ui-surface, #ffffff);
   padding: 2px 6px;
   border-radius: 4px;
-  border: 1px solid #dfe6ef;
+  border: 1px solid var(--ui-border, #dfe6ef);
 }
 app-owner-dashboard .prop-room-footer-actions {
   display: flex;
-  border-top: 1px solid #dfe6ef;
-  background: #ffffff;
+  border-top: 1px solid var(--ui-border, #dfe6ef);
+  background: var(--ui-surface, #ffffff);
 }
 app-owner-dashboard .btn-prop-action {
   flex: 1;
@@ -41,24 +41,24 @@ app-owner-dashboard .btn-prop-action:active {
   transform: scale(0.97);
 }
 app-owner-dashboard .btn-prop-view {
-  color: #1264e8;
+  color: var(--ui-accent-text, #1264e8);
 }
 app-owner-dashboard .btn-prop-view:hover {
-  background: #eaf2ff;
+  background: var(--ui-tint-accent, #eaf2ff);
 }
 app-owner-dashboard .btn-prop-edit {
-  color: #092c61;
-  border-left: 1px solid #dfe6ef;
-  border-right: 1px solid #dfe6ef;
+  color: var(--ui-text-strong, #092c61);
+  border-left: 1px solid var(--ui-border, #dfe6ef);
+  border-right: 1px solid var(--ui-border, #dfe6ef);
 }
 app-owner-dashboard .btn-prop-edit:hover {
-  background: #f1f6fd;
+  background: var(--ui-surface-sunken, #f1f6fd);
 }
 app-owner-dashboard .btn-prop-delete {
-  color: #e11d48;
+  color: var(--ui-danger-text, #e11d48);
 }
 app-owner-dashboard .btn-prop-delete:hover {
-  background: #fff1f2;
+  background: var(--ui-tint-danger, #fff1f2);
 }
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 1080px) {
@@ -77,7 +77,7 @@ app-owner-dashboard .btn-prop-delete:hover {
     width: 100%;
     height: auto;
     border-right: none;
-    border-bottom: 1px solid #dfe6ef;
+    border-bottom: 1px solid var(--ui-border, #dfe6ef);
     padding: 16px;
   }
   app-owner-dashboard .sidebar-buttons-group {

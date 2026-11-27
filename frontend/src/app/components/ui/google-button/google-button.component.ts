@@ -33,6 +33,9 @@ import { ThemeService } from '../../../core/theme.service';
     }
     .google-btn-slot.is-busy { opacity: 0.55; pointer-events: none; }
     .google-btn-host { width: 100%; display: flex; justify-content: center; }
+    /* El iframe de Google es claro: sin esto, con la página en color-scheme oscuro,
+       el navegador le pinta un fondo blanco opaco alrededor del botón. */
+    .google-btn-host ::ng-deep iframe { color-scheme: light; }
     .google-btn-fallback { margin: 0; font-size: 0.8rem; color: #64748b; text-align: center; }
   `]
 })

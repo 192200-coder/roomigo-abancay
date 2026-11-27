@@ -1,7 +1,7 @@
 app-owner-dashboard .sidebar-security-badge p {
   margin: 0;
   font-size: 11px;
-  color: #047857;
+  color: var(--ui-success-text, #047857);
   line-height: 1.4;
 }
 app-owner-dashboard .sidebar-spacer {
@@ -17,14 +17,14 @@ app-owner-dashboard .sidebar-logout-btn {
   border-radius: 10px;
   font-size: 13px;
   font-weight: 600;
-  color: #e11d48;
-  background: #fff1f2;
+  color: var(--ui-danger-text, #e11d48);
+  background: var(--ui-tint-danger, #fff1f2);
   border: 1px solid rgba(225, 29, 72, 0.2);
   cursor: pointer;
   transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 app-owner-dashboard .sidebar-logout-btn:hover {
-  background: #ffe4e6;
+  background: var(--ui-tint-danger, #ffe4e6);
   border-color: rgba(225, 29, 72, 0.35);
   transform: translateY(-1px);
 }
@@ -38,7 +38,7 @@ app-owner-dashboard .panel-main-stage {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  background: #f8fafc;
+  background: var(--ui-surface-muted, #f8fafc);
   padding: 28px 36px 40px;
   height: 100%;
   overflow-y: auto;
@@ -60,7 +60,7 @@ app-owner-dashboard .rg-dashboard-overview__header {
 }
 app-owner-dashboard .rg-dashboard-eyebrow {
   margin: 0 0 6px;
-  color: #1264e8;
+  color: var(--ui-accent-text, #1264e8);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -68,7 +68,7 @@ app-owner-dashboard .rg-dashboard-eyebrow {
 }
 app-owner-dashboard .section-title {
   margin: 0;
-  color: #092c61;
+  color: var(--ui-text-strong, #092c61);
   font-family: 'Outfit', sans-serif;
   font-size: clamp(22px, 2.5vw, 28px);
   font-weight: 700;
@@ -77,7 +77,7 @@ app-owner-dashboard .section-title {
 }
 app-owner-dashboard .section-desc {
   margin: 6px 0 0;
-  color: #66768d;
+  color: var(--ui-text-muted, #66768d);
   font-size: 13px;
   line-height: 1.45;
 }
@@ -113,15 +113,15 @@ app-owner-dashboard .btn-primary:hover {
   transform: translateY(-1px);
 }
 app-owner-dashboard .btn-secondary {
-  background: #ffffff;
-  color: #142b49;
-  border-color: #dfe6ef;
+  background: var(--ui-surface, #ffffff);
+  color: var(--ui-text-strong, #142b49);
+  border-color: var(--ui-border, #dfe6ef);
   box-shadow: 0 1px 3px rgba(9, 44, 97, 0.03);
 }
 app-owner-dashboard .btn-secondary:hover {
-  background: #f8fafc;
-  border-color: #cbd5e1;
-  color: #092c61;
+  background: var(--ui-surface-muted, #f8fafc);
+  border-color: var(--ui-border-strong, #cbd5e1);
+  color: var(--ui-text-strong, #092c61);
 }
 app-owner-dashboard .btn-success {
   background: #10b981;
@@ -131,12 +131,12 @@ app-owner-dashboard .btn-success:hover {
   background: #059669;
 }
 app-owner-dashboard .btn-danger {
-  background: #fff1f2;
-  color: #be123c;
+  background: var(--ui-tint-danger, #fff1f2);
+  color: var(--ui-danger-text, #be123c);
   border-color: rgba(244, 63, 94, 0.3);
 }
 app-owner-dashboard .btn-danger:hover {
-  background: #ffe4e6;
+  background: var(--ui-tint-danger, #ffe4e6);
 }
 app-owner-dashboard .btn-whatsapp {
   background: #25d366;
@@ -151,13 +151,13 @@ app-owner-dashboard .rg-dashboard-notice {
   align-items: flex-start;
   gap: 12px;
   padding: 12px 16px;
-  background: #eaf2ff;
+  background: var(--ui-tint-accent, #eaf2ff);
   border: 1px solid rgba(18, 100, 232, 0.15);
   border-radius: 12px;
-  color: #092c61;
+  color: var(--ui-text-strong, #092c61);
 }
 app-owner-dashboard .rg-dashboard-notice i {
-  color: #1264e8;
+  color: var(--ui-accent-text, #1264e8);
   font-size: 15px;
   margin-top: 2px;
 }
@@ -165,7 +165,7 @@ app-owner-dashboard .rg-dashboard-notice p {
   margin: 0;
   font-size: 12px;
   line-height: 1.5;
-  color: #142b49;
+  color: var(--ui-text-strong, #142b49);
 }
 /* Métricas */
 app-owner-dashboard .rg-dashboard-metrics {
@@ -179,8 +179,8 @@ app-owner-dashboard .rg-dashboard-metric {
   flex-direction: column;
   gap: 6px;
   padding: 18px 20px;
-  background: #ffffff;
-  border: 1px solid #dfe6ef;
+  background: var(--ui-surface, #ffffff);
+  border: 1px solid var(--ui-border, #dfe6ef);
   border-radius: 14px;
   box-shadow: 0 2px 8px rgba(9, 44, 97, 0.02), 0 8px 20px rgba(9, 44, 97, 0.03);
   overflow: hidden;
@@ -188,26 +188,26 @@ app-owner-dashboard .rg-dashboard-metric {
 app-owner-dashboard .rg-dashboard-metric > span {
   font-size: 12px;
   font-weight: 600;
-  color: #66768d;
+  color: var(--ui-text-muted, #66768d);
 }
 app-owner-dashboard .rg-dashboard-metric > strong {
   font-family: 'Outfit', sans-serif;
   font-size: 26px;
   font-weight: 700;
-  color: #092c61;
+  color: var(--ui-text-strong, #092c61);
   font-feature-settings: 'tnum';
   line-height: 1.15;
 }
 app-owner-dashboard .rg-dashboard-metric > small {
   font-size: 11px;
-  color: #66768d;
+  color: var(--ui-text-muted, #66768d);
 }
 app-owner-dashboard .rg-dashboard-metric > i {
   position: absolute;
   top: 18px;
   right: 18px;
   font-size: 16px;
-  color: #1264e8;
+  color: var(--ui-accent-text, #1264e8);
   opacity: 0.85;
 }
 /* ==================== FILTROS Y TABLAS ==================== */
@@ -221,15 +221,15 @@ app-owner-dashboard .panel-filter-pill {
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
-  background: #ffffff;
-  color: #66768d;
-  border: 1px solid #dfe6ef;
+  background: var(--ui-surface, #ffffff);
+  color: var(--ui-text-muted, #66768d);
+  border: 1px solid var(--ui-border, #dfe6ef);
   cursor: pointer;
   transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 app-owner-dashboard .panel-filter-pill:hover {
-  background: #f1f6fd;
-  color: #1264e8;
+  background: var(--ui-surface-sunken, #f1f6fd);
+  color: var(--ui-accent-text, #1264e8);
 }
 app-owner-dashboard .panel-filter-pill:active {
   transform: scale(0.97);
@@ -241,8 +241,8 @@ app-owner-dashboard .panel-filter-pill.active {
   box-shadow: 0 2px 8px rgba(18, 100, 232, 0.25);
 }
 app-owner-dashboard .requests-block {
-  background: #ffffff;
-  border: 1px solid #dfe6ef;
+  background: var(--ui-surface, #ffffff);
+  border: 1px solid var(--ui-border, #dfe6ef);
   border-radius: 16px;
   padding: 24px;
   box-shadow: 0 4px 18px rgba(9, 44, 97, 0.03);
@@ -251,12 +251,12 @@ app-owner-dashboard .block-header h3 {
   font-family: 'Outfit', sans-serif;
   font-size: 18px;
   font-weight: 700;
-  color: #092c61;
+  color: var(--ui-text-strong, #092c61);
   margin: 0 0 4px 0;
 }
 app-owner-dashboard .block-header .sub-text {
   font-size: 13px;
-  color: #66768d;
+  color: var(--ui-text-muted, #66768d);
   margin: 0 0 16px 0;
 }
 app-owner-dashboard .table-responsive {

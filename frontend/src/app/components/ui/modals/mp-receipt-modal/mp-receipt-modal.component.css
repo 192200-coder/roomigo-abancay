@@ -27,25 +27,25 @@
 }
 
 .rc-badge-completed {
-  color: #047857;
+  color: var(--ui-success-text, #047857);
   background: rgba(16, 185, 129, 0.08);
   border-color: rgba(16, 185, 129, 0.2);
 }
 
 .rc-badge-pending {
-  color: #92400e;
+  color: var(--ui-warning-text, #92400e);
   background: rgba(245, 158, 11, 0.1);
   border-color: rgba(245, 158, 11, 0.24);
 }
 
 .rc-badge-failed {
-  color: #be123c;
+  color: var(--ui-danger-text, #be123c);
   background: rgba(244, 63, 94, 0.08);
   border-color: rgba(244, 63, 94, 0.2);
 }
 
 .rc-badge-refunded {
-  color: #475569;
+  color: var(--ui-text-body, #475569);
   background: rgba(100, 116, 139, 0.08);
   border-color: rgba(100, 116, 139, 0.2);
 }
@@ -57,7 +57,7 @@
   margin: 16px 0 0;
   font-size: 0.78rem;
   line-height: 1.45;
-  color: var(--text-dim, #64748b);
+  color: var(--text-dim, var(--ui-text-muted, #64748b));
 }
 
 .rc-note i {

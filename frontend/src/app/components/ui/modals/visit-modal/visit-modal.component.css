@@ -10,7 +10,7 @@
   align-items: center;
   gap: 12px;
   padding: 24px 24px 16px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  border-bottom: 1px solid var(--ui-border, rgba(0, 0, 0, 0.06));
 }
 
 .vm-header__icon {
@@ -18,8 +18,8 @@
   flex: 0 0 40px;
   height: 40px;
   place-items: center;
-  color: #8a4b00;
-  background: #fff5e6;
+  color: var(--ui-warning-text, #8a4b00);
+  background: var(--ui-tint-warning, #fff5e6);
   border: 1px solid rgba(176, 98, 0, 0.14);
   border-radius: 12px;
   font-size: 16px;
@@ -27,7 +27,7 @@
 
 .vm-header h3 {
   margin: 0;
-  color: #142b49;
+  color: var(--ui-text-strong, #142b49);
   font-family: "Outfit", sans-serif;
   font-size: 20px;
   font-weight: 700;
@@ -37,12 +37,12 @@
 
 .vm-header p {
   margin: 4px 0 0;
-  color: #66768d;
+  color: var(--ui-text-muted, #66768d);
   font-size: 13px;
 }
 
 .vm-num {
-  color: #142b49;
+  color: var(--ui-text-strong, #142b49);
   font-weight: 600;
   font-feature-settings: "tnum";
 }
@@ -68,13 +68,13 @@
 }
 
 .vm-field > span {
-  color: #314967;
+  color: var(--ui-text-body, #314967);
   font-size: 12px;
   font-weight: 600;
 }
 
 .vm-field small {
-  color: #7d8ca2;
+  color: var(--ui-text-muted, #7d8ca2);
   font-weight: 500;
 }
 
@@ -86,9 +86,9 @@
 
 .vm-slot {
   height: 36px;
-  color: #314967;
-  background: #fff;
-  border: 1px solid #dfe6ef;
+  color: var(--ui-text-body, #314967);
+  background: var(--ui-surface, #fff);
+  border: 1px solid var(--ui-border, #dfe6ef);
   border-radius: 8px;
   font: inherit;
   font-size: 12px;
@@ -100,7 +100,7 @@
 }
 
 .vm-slot:hover {
-  border-color: #b7d0f7;
+  border-color: var(--ui-border-accent, #b7d0f7);
 }
 
 .vm-slot:active {
@@ -108,8 +108,8 @@
 }
 
 .vm-slot.is-active {
-  color: #0c55c9;
-  background: #f1f6ff;
+  color: var(--ui-accent-text, #0c55c9);
+  background: var(--ui-surface-sunken, #f1f6ff);
   border-color: rgba(0, 82, 255, 0.35);
 }
 
@@ -123,9 +123,9 @@
   gap: 8px;
   margin: 0;
   padding: 12px;
-  color: #526782;
-  background: #f6f8fc;
-  border: 1px solid rgba(0, 0, 0, 0.05);
+  color: var(--ui-text-muted, #526782);
+  background: var(--ui-surface-muted, #f6f8fc);
+  border: 1px solid var(--ui-border, rgba(0, 0, 0, 0.05));
   border-radius: 10px;
   font-size: 12px;
   line-height: 1.5;
@@ -133,7 +133,7 @@
 
 .vm-note i {
   margin-top: 2px;
-  color: #1264e8;
+  color: var(--ui-accent-text, #1264e8);
 }
 
 @media (max-width: 520px) {

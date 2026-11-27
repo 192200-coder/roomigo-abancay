@@ -4,41 +4,41 @@ app-owner-dashboard .custom-table {
   border-spacing: 0;
 }
 app-owner-dashboard .custom-table th {
-  background: #f8fafc;
-  color: #66768d;
+  background: var(--ui-surface-muted, #f8fafc);
+  color: var(--ui-text-muted, #66768d);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   padding: 12px 14px;
   text-align: left;
-  border-bottom: 1px solid #dfe6ef;
+  border-bottom: 1px solid var(--ui-border, #dfe6ef);
 }
 app-owner-dashboard .custom-table td {
   padding: 14px;
   font-size: 13px;
-  color: #142b49;
-  border-bottom: 1px solid #f1f5f9;
+  color: var(--ui-text-strong, #142b49);
+  border-bottom: 1px solid var(--ui-border-soft, #f1f5f9);
   vertical-align: middle;
 }
 app-owner-dashboard .custom-table tr:hover td {
-  background: #fafcff;
+  background: var(--ui-surface, #fafcff);
 }
 app-owner-dashboard .cell-sub-info {
   font-size: 11px;
-  color: #66768d;
+  color: var(--ui-text-muted, #66768d);
   margin-top: 2px;
 }
 app-owner-dashboard .cell-sub-info i {
-  color: #1264e8;
+  color: var(--ui-accent-text, #1264e8);
 }
 app-owner-dashboard .room-title-link {
-  color: #092c61;
+  color: var(--ui-text-strong, #092c61);
   cursor: pointer;
   transition: color 180ms ease;
 }
 app-owner-dashboard .room-title-link:hover {
-  color: #1264e8;
+  color: var(--ui-accent-text, #1264e8);
 }
 app-owner-dashboard .action-btn-group {
   display: inline-flex;
@@ -60,18 +60,18 @@ app-owner-dashboard .badge {
   font-weight: 700;
 }
 app-owner-dashboard .badge-confirmed, app-owner-dashboard .badge-success {
-  background: #ecfdf5;
-  color: #047857;
+  background: var(--ui-tint-success, #ecfdf5);
+  color: var(--ui-success-text, #047857);
   border: 1px solid rgba(16, 185, 129, 0.25);
 }
 app-owner-dashboard .badge-pending, app-owner-dashboard .badge-warning {
-  background: #fffbeb;
-  color: #b45309;
+  background: var(--ui-tint-warning, #fffbeb);
+  color: var(--ui-warning-text, #b45309);
   border: 1px solid rgba(245, 158, 11, 0.25);
 }
 app-owner-dashboard .badge-rejected {
-  background: #fff1f2;
-  color: #be123c;
+  background: var(--ui-tint-danger, #fff1f2);
+  color: var(--ui-danger-text, #be123c);
   border: 1px solid rgba(244, 63, 94, 0.25);
 }
 /* ==================== MÓDULO MIS INMUEBLES ==================== */
@@ -81,8 +81,8 @@ app-owner-dashboard .owner-properties-block {
   gap: 20px;
 }
 app-owner-dashboard .owner-header-box {
-  background: #ffffff;
-  border: 1px solid #dfe6ef;
+  background: var(--ui-surface, #ffffff);
+  border: 1px solid var(--ui-border, #dfe6ef);
   border-radius: 14px;
   padding: 20px;
   box-shadow: 0 2px 8px rgba(9, 44, 97, 0.03);
@@ -96,8 +96,8 @@ app-owner-dashboard .owner-header-icon {
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: #eaf2ff;
-  color: #1264e8;
+  background: var(--ui-tint-accent, #eaf2ff);
+  color: var(--ui-accent-text, #1264e8);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -108,19 +108,19 @@ app-owner-dashboard .owner-tag-pill {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #1264e8;
+  color: var(--ui-accent-text, #1264e8);
   text-transform: uppercase;
 }
 app-owner-dashboard .owner-header-title {
   font-family: 'Outfit', sans-serif;
   font-size: 18px;
   font-weight: 700;
-  color: #092c61;
+  color: var(--ui-text-strong, #092c61);
   margin: 4px 0 4px;
 }
 app-owner-dashboard .owner-header-desc {
   font-size: 12px;
-  color: #66768d;
+  color: var(--ui-text-muted, #66768d);
   margin: 0;
   line-height: 1.45;
 }
@@ -130,8 +130,8 @@ app-owner-dashboard .properties-cards-grid {
   gap: 20px;
 }
 app-owner-dashboard .property-summary-card {
-  background: #ffffff;
-  border: 1px solid #dfe6ef;
+  background: var(--ui-surface, #ffffff);
+  border: 1px solid var(--ui-border, #dfe6ef);
   border-radius: 16px;
   padding: 24px;
   box-shadow: 0 2px 8px rgba(9, 44, 97, 0.03);
@@ -146,8 +146,8 @@ app-owner-dashboard .prop-icon-box {
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  background: #f1f6fd;
-  color: #1264e8;
+  background: var(--ui-surface-sunken, #f1f6fd);
+  color: var(--ui-accent-text, #1264e8);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -157,8 +157,8 @@ app-owner-dashboard .prop-icon-box {
 app-owner-dashboard .prop-id-badge {
   font-size: 10px;
   font-weight: 700;
-  color: #1264e8;
-  background: #eaf2ff;
+  color: var(--ui-accent-text, #1264e8);
+  background: var(--ui-tint-accent, #eaf2ff);
   padding: 2px 6px;
   border-radius: 4px;
 }
@@ -166,27 +166,27 @@ app-owner-dashboard .prop-title {
   font-family: 'Outfit', sans-serif;
   font-size: 17px;
   font-weight: 700;
-  color: #092c61;
+  color: var(--ui-text-strong, #092c61);
   margin: 2px 0;
 }
 app-owner-dashboard .prop-address {
   font-size: 12px;
-  color: #66768d;
+  color: var(--ui-text-muted, #66768d);
   margin: 0;
 }
 app-owner-dashboard .prop-description {
   font-size: 13px;
-  color: #435d7c;
+  color: var(--ui-text-muted, #435d7c);
   margin: 0 0 16px 0;
   line-height: 1.45;
 }
 app-owner-dashboard .prop-rooms-section {
-  border-top: 1px solid #dfe6ef;
+  border-top: 1px solid var(--ui-border, #dfe6ef);
   padding-top: 16px;
 }
 app-owner-dashboard .prop-rooms-stat {
   font-size: 13px;
-  color: #092c61;
+  color: var(--ui-text-strong, #092c61);
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -199,8 +199,8 @@ app-owner-dashboard .prop-rooms-list {
   gap: 16px;
 }
 app-owner-dashboard .prop-room-card {
-  background: #f8fafc;
-  border: 1px solid #dfe6ef;
+  background: var(--ui-surface-muted, #f8fafc);
+  border: 1px solid var(--ui-border, #dfe6ef);
   border-radius: 12px;
   overflow: hidden;
   display: flex;
@@ -250,7 +250,7 @@ app-owner-dashboard .prop-room-title-text {
   font-family: 'Outfit', sans-serif;
   font-size: 14px;
   font-weight: 700;
-  color: #092c61;
+  color: var(--ui-text-strong, #092c61);
   margin: 0;
   line-height: 1.3;
 }

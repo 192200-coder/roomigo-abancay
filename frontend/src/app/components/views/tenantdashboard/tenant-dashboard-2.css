@@ -3,7 +3,7 @@ app-tenant-dashboard .rg-dashboard-metric > i {
   top: 18px;
   right: 18px;
   font-size: 16px;
-  color: #1264e8;
+  color: var(--ui-accent-text, #1264e8);
   opacity: 0.85;
 }
 /* ==================== TARJETAS DE RESERVAS ==================== */
@@ -13,8 +13,8 @@ app-tenant-dashboard .bookings-grid-uniform {
   gap: 18px;
 }
 app-tenant-dashboard .booking-card-uniform {
-  background: #ffffff;
-  border: 1px solid #dfe6ef;
+  background: var(--ui-surface, #ffffff);
+  border: 1px solid var(--ui-border, #dfe6ef);
   border-radius: 14px;
   padding: 20px;
   display: flex;
@@ -36,8 +36,8 @@ app-tenant-dashboard .booking-card-header {
 app-tenant-dashboard .booking-id-tag {
   font-size: 11px;
   font-weight: 700;
-  color: #1264e8;
-  background: #eaf2ff;
+  color: var(--ui-accent-text, #1264e8);
+  background: var(--ui-tint-accent, #eaf2ff);
   padding: 2px 8px;
   border-radius: 6px;
   display: inline-block;
@@ -47,17 +47,17 @@ app-tenant-dashboard .booking-room-title {
   font-family: 'Outfit', sans-serif;
   font-size: 16px;
   font-weight: 700;
-  color: #092c61;
+  color: var(--ui-text-strong, #092c61);
   margin: 0 0 4px 0;
   cursor: pointer;
   transition: color 180ms ease;
 }
 app-tenant-dashboard .booking-room-title:hover {
-  color: #1264e8;
+  color: var(--ui-accent-text, #1264e8);
 }
 app-tenant-dashboard .booking-room-addr {
   font-size: 12px;
-  color: #66768d;
+  color: var(--ui-text-muted, #66768d);
   margin: 0;
 }
 /* Badges de estado */
@@ -71,18 +71,18 @@ app-tenant-dashboard .badge {
   font-weight: 700;
 }
 app-tenant-dashboard .badge-confirmed {
-  background: #ecfdf5;
-  color: #047857;
+  background: var(--ui-tint-success, #ecfdf5);
+  color: var(--ui-success-text, #047857);
   border: 1px solid rgba(16, 185, 129, 0.25);
 }
 app-tenant-dashboard .badge-pending {
-  background: #fffbeb;
-  color: #b45309;
+  background: var(--ui-tint-warning, #fffbeb);
+  color: var(--ui-warning-text, #b45309);
   border: 1px solid rgba(245, 158, 11, 0.25);
 }
 app-tenant-dashboard .badge-rejected {
-  background: #fff1f2;
-  color: #be123c;
+  background: var(--ui-tint-danger, #fff1f2);
+  color: var(--ui-danger-text, #be123c);
   border: 1px solid rgba(244, 63, 94, 0.25);
 }
 app-tenant-dashboard .booking-meta-grid {
@@ -90,8 +90,8 @@ app-tenant-dashboard .booking-meta-grid {
   grid-template-columns: 1fr 1fr;
   gap: 12px;
   padding: 12px;
-  background: #f8fafc;
-  border: 1px solid #dfe6ef;
+  background: var(--ui-surface-muted, #f8fafc);
+  border: 1px solid var(--ui-border, #dfe6ef);
   border-radius: 10px;
 }
 app-tenant-dashboard .meta-col {
@@ -101,22 +101,22 @@ app-tenant-dashboard .meta-col {
 }
 app-tenant-dashboard .meta-col-label {
   font-size: 11px;
-  color: #66768d;
+  color: var(--ui-text-muted, #66768d);
   font-weight: 600;
 }
 app-tenant-dashboard .meta-col-value {
   font-size: 13px;
-  color: #092c61;
+  color: var(--ui-text-strong, #092c61);
   font-weight: 700;
   font-family: 'Outfit', sans-serif;
   font-feature-settings: 'tnum';
 }
 app-tenant-dashboard .meta-col-price strong {
   font-size: 15px;
-  color: #047857;
+  color: var(--ui-success-text, #047857);
 }
 app-tenant-dashboard .booking-notes-uniform-box {
-  background: #f8fafc;
+  background: var(--ui-surface-muted, #f8fafc);
   border-left: 3px solid #1264e8;
   border-radius: 0 8px 8px 0;
   padding: 10px 12px;
@@ -124,13 +124,13 @@ app-tenant-dashboard .booking-notes-uniform-box {
 app-tenant-dashboard .notes-box-header span {
   font-size: 10px;
   font-weight: 700;
-  color: #092c61;
+  color: var(--ui-text-strong, #092c61);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 app-tenant-dashboard .notes-text {
   font-size: 12px;
-  color: #435d7c;
+  color: var(--ui-text-muted, #435d7c);
   margin: 4px 0 0 0;
   line-height: 1.4;
 }
@@ -149,8 +149,8 @@ app-tenant-dashboard .booking-card-footer .btn {
 app-tenant-dashboard .empty-state-card {
   text-align: center;
   padding: 48px 24px;
-  background: #ffffff;
-  border: 1px solid #dfe6ef;
+  background: var(--ui-surface, #ffffff);
+  border: 1px solid var(--ui-border, #dfe6ef);
   border-radius: 16px;
   box-shadow: 0 4px 20px rgba(9, 44, 97, 0.03);
 }
@@ -159,8 +159,8 @@ app-tenant-dashboard .empty-state-icon-box {
   height: 56px;
   margin: 0 auto 16px;
   border-radius: 50%;
-  background: #eaf2ff;
-  color: #1264e8;
+  background: var(--ui-tint-accent, #eaf2ff);
+  color: var(--ui-accent-text, #1264e8);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -170,11 +170,11 @@ app-tenant-dashboard .empty-state-heading {
   font-family: 'Outfit', sans-serif;
   font-size: 20px;
   font-weight: 700;
-  color: #092c61;
+  color: var(--ui-text-strong, #092c61);
   margin: 0 0 8px;
 }
 app-tenant-dashboard .empty-state-text {
-  color: #66768d;
+  color: var(--ui-text-muted, #66768d);
   font-size: 13px;
   max-width: 440px;
   margin: 0 auto 20px;
@@ -202,7 +202,7 @@ app-tenant-dashboard .empty-state-buttons {
     width: 100%;
     height: auto;
     border-right: none;
-    border-bottom: 1px solid #dfe6ef;
+    border-bottom: 1px solid var(--ui-border, #dfe6ef);
     padding: 16px;
   }
   app-tenant-dashboard .sidebar-buttons-group {
