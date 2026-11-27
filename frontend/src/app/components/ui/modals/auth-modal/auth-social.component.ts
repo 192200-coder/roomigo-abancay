@@ -14,19 +14,19 @@ import { UserRole } from '../../../../core/models';
 })
 export class AuthSocialComponent {
   readonly google = inject(GoogleAuthService);
-  readonly role = signal<UserRole | null>(null);
+  /** Inquilino por defecto (lo más común); se cambia en un clic aquí o después en Configuración. */
+  readonly role = signal<UserRole>('ROLE_TENANT');
 
   choose(role: UserRole): void {
     this.role.set(role);
   }
 
   confirm(): void {
-    const role = this.role();
-    if (role) this.google.chooseRole(role);
+    this.google.chooseRole(this.role());
   }
 
   cancel(): void {
-    this.role.set(null);
+    this.role.set('ROLE_TENANT');
     this.google.cancelSignup();
   }
 }

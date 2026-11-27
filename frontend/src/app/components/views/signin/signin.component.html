@@ -7,7 +7,7 @@
       <img class="rg-signin-welcome__image" src="/figma/auth/login-room.jpeg" alt="Sala acogedora en una vivienda de Abancay">
       <p class="rg-signin-welcome__note">
         <img src="/figma/auth/shield-check.svg" alt="">
-        El rol de tu cuenta define tu panel. No eliges permisos al iniciar sesión.
+        Tu modo de uso define tu panel. Puedes cambiarlo cuando quieras en Configuración.
       </p>
     </aside>
 
@@ -15,7 +15,7 @@
       <div class="rg-signin-card__heading">
         <p class="rg-eyebrow">ACCESO A ROOMIGO</p>
         <h2>Qué bueno verte de nuevo.</h2>
-        <p>Inicia sesión con el correo de tu cuenta RoomiGo.</p>
+        <p>Entra con Google o con el correo de tu cuenta RoomiGo.</p>
       </div>
 
       @if (app.authError) {
@@ -29,6 +29,14 @@
         <div class="rg-signin-success" role="status">
           <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
           <span>{{ app.authSuccessMessage }}</span>
+        </div>
+      }
+
+      <!-- Acceso con Google: si es la primera vez, se elige inquilino o propietario en el paso siguiente -->
+      @if (app.googleAuth.enabled()) {
+        <div class="rg-signin-google">
+          <app-google-button text="signin_with"></app-google-button>
+          <div class="rg-signin-divider" role="separator"><span>o con tu correo</span></div>
         </div>
       }
 
@@ -68,8 +76,8 @@
       </button>
 
       <div class="rg-signin-permissions">
-        <strong>Acceso según el rol registrado</strong>
-        <p>Tu cuenta te dirige al panel de inquilino, propietario o administración correspondiente.</p>
+        <strong>Acceso según tu modo de uso</strong>
+        <p>Entras al panel de inquilino o de propietario. Puedes cambiar de modo cuando quieras en Configuración.</p>
       </div>
 
       <p class="rg-signin-register">

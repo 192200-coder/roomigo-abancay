@@ -2765,6 +2765,19 @@ export class App implements OnInit {
   readonly showSettingsModal = signal<boolean>(false);
   readonly notificationsOpen = signal<boolean>(true);
 
+  /** Tras cambiar de modo en Configuración: si estaba en un panel, abre el del modo nuevo. */
+  openPanelForCurrentRole(): void {
+    const tab = this.activeTab();
+    if (tab !== 'owner-panel' && tab !== 'my-bookings') return;
+    if (this.auth.isOwner()) {
+      this.activeTab.set('owner-panel');
+      this.loadOwnerData();
+    } else if (this.auth.isTenant()) {
+      this.activeTab.set('my-bookings');
+      this.loadTenantBookings();
+    }
+  }
+
   openSettingsModal(): void {
     this.showSettingsModal.set(true);
   }

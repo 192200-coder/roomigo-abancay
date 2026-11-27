@@ -2,11 +2,12 @@ import { Component, Inject, forwardRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { App } from '../../../app';
+import { GoogleButtonComponent } from '../../ui/google-button/google-button.component';
 
 @Component({
   selector: 'app-signin',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, GoogleButtonComponent],
   templateUrl: './signin.component.html',
   styleUrls: ['./signin.component.css', './signin-styles-1.css']
 })

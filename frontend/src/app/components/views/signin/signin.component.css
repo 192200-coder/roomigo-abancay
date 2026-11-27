@@ -267,3 +267,27 @@
   max-width: 1240px;
   margin: 28px auto 0;
 }
+
+/* Acceso con Google arriba del formulario, separado por «o con tu correo» */
+.rg-signin-google {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.rg-signin-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.rg-signin-divider::before,
+.rg-signin-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.08);
+}

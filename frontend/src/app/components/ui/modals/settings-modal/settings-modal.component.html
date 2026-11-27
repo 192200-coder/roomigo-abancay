@@ -1,6 +1,6 @@
 <!-- =========================================================================
      MODAL: CONFIGURACIONES (SETTINGS MODAL - INSPIRADO EN IMAGEN DE REFERENCIA)
-     Tema (claro, oscuro o según el sistema) y acceso a las notificaciones.
+     Tema (claro, oscuro o según el sistema), modo de uso (inquilino o propietario) y notificaciones.
      Cada opción se aplica y se guarda al instante: no hay botón de «Guardar».
      ========================================================================= -->
 @if (app.showSettingsModal(); as isOpen) {
@@ -40,7 +40,31 @@
         </div>
       </div>
 
-      <!-- Fila 2: Notificaciones -->
+      <!-- Fila 2: Modo de uso (inquilino ⇄ propietario); no aplica a administración -->
+      @if (app.auth.isTenant() || app.auth.isOwner()) {
+      <div class="settings-option-row">
+        <div class="settings-option-label-wrap">
+          <span class="settings-option-label">Modo de uso</span>
+          <span class="settings-option-hint">Cámbialo cuando quieras. Tus reservas y publicaciones se conservan.</span>
+        </div>
+        <div class="settings-option-action-wrap">
+          <div class="theme-toggle-segmented" role="radiogroup" aria-label="Modo de uso" [attr.aria-busy]="roleSaving()">
+            @for (opt of roleOptions; track opt.value) {
+              <button type="button" class="theme-seg-btn" role="radio"
+                      [class.active]="app.auth.currentUser()?.role === opt.value"
+                      [attr.aria-checked]="app.auth.currentUser()?.role === opt.value"
+                      [disabled]="roleSaving()"
+                      (click)="chooseRole(opt.value)" [title]="opt.title">
+                <i [class]="opt.icon" aria-hidden="true"></i>
+                <span>{{ opt.label }}</span>
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+      }
+
+      <!-- Fila 3: Notificaciones -->
       <div class="settings-option-row">
         <div class="settings-option-label-wrap">
           <span class="settings-option-label">Notificaciones</span>

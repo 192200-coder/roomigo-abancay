@@ -23,7 +23,7 @@
         }
 
         <div class="form-group auth-field-group mb-4" role="radiogroup" aria-label="¿Cómo usarás RoomiGo?">
-          <label class="form-label text-xs uppercase tracking-wider text-slate-500 font-semibold mb-2">¿Cómo usarás RoomiGo?</label>
+          <label class="form-label text-xs uppercase tracking-wider text-slate-500 font-semibold mb-2">¿Cómo usarás RoomiGo primero?</label>
           <div class="role-selector-cards role-selector-2">
             <label class="role-card" [class.selected]="role() === 'ROLE_TENANT'">
               <input type="radio" name="googleRole" value="ROLE_TENANT"
@@ -44,17 +44,18 @@
         </div>
 
         <button type="button" class="btn btn-primary btn-block google-role-confirm"
-          [disabled]="!role() || google.loading()" (click)="confirm()">
+          [disabled]="google.loading()" (click)="confirm()">
           @if (google.loading()) {
             <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Creando tu cuenta…
           } @else {
-            Crear mi cuenta
+            Continuar
           }
         </button>
 
         <div class="google-privacy-footer">
           <p>
-            Google solo compartió tu nombre, correo y foto de perfil. Podrás cambiar tus datos en «Mi cuenta».
+            No es definitivo: puedes cambiar de modo cuando quieras en Configuración.
+            Google solo compartió tu nombre, correo y foto.
           </p>
         </div>
       </div>

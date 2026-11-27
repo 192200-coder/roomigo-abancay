@@ -2,6 +2,7 @@ package com.roomix.api.controller;
 
 import com.roomix.api.dto.common.ApiResponseDto;
 import com.roomix.api.dto.request.ChangePasswordRequestDto;
+import com.roomix.api.dto.request.ChangeRoleRequestDto;
 import com.roomix.api.dto.request.UpdateProfileRequestDto;
 import com.roomix.api.dto.response.AuthResponseDto;
 import com.roomix.api.dto.response.UserResponseDto;
@@ -36,6 +37,15 @@ public class UserController {
             @Valid @RequestBody UpdateProfileRequestDto request, Authentication authentication) {
         return ResponseEntity.ok(ApiResponseDto.success("Perfil actualizado",
                 accountService.updateProfile(authentication.getName(), request)));
+    }
+
+    @PutMapping("/role")
+    @Operation(summary = "Cambiar entre inquilino y propietario",
+            description = "Solo ROLE_TENANT o ROLE_OWNER; no aplica a administradores. El token actual sigue valiendo.")
+    public ResponseEntity<ApiResponseDto<UserResponseDto>> changeRole(
+            @Valid @RequestBody ChangeRoleRequestDto request, Authentication authentication) {
+        return ResponseEntity.ok(ApiResponseDto.success("Modo de uso actualizado",
+                accountService.changeRole(authentication.getName(), request.getRole())));
     }
 
     @PutMapping("/password")

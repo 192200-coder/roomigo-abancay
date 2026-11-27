@@ -11070,6 +11070,27 @@
   gap: 16px;
 }
 
+/* Fila con nota debajo de la etiqueta (modo de uso) */
+.settings-option-label-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.settings-option-hint {
+  font-size: 0.76rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #64748b;
+  max-width: 220px;
+}
+
+.theme-seg-btn:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
 /* Pantallas angostas: el selector de tema ocupa todo el ancho y no se desborda */
 @media (max-width: 480px) {
   .settings-option-row:has(.theme-toggle-segmented) .settings-option-action-wrap,
@@ -11597,6 +11618,10 @@ html.dark-theme .settings-select-val {
 
 html.dark-theme .settings-select-chevron {
   color: #64748b !important;
+}
+
+html.dark-theme .settings-option-hint {
+  color: #94a3b8;
 }
 
 html.dark-theme .settings-autosave-note {

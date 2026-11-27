@@ -28,6 +28,7 @@ Total: **41 endpoints**.
 |---|---|---|---|
 | `GET` | `/api/v1/users/me` | Autenticado | Ver mi perfil |
 | `PUT` | `/api/v1/users/me` | Autenticado | Actualizar nombre, apellido, teléfono y foto; cambiar el teléfono exige `currentPassword` |
+| `PUT` | `/api/v1/users/me/role` | Autenticado | Cambiar entre inquilino y propietario (`role`: `ROLE_TENANT` o `ROLE_OWNER`). No aplica a administradores ni permite volverse administrador; el token actual sigue valiendo |
 | `PUT` | `/api/v1/users/me/password` | Autenticado | Cambiar la contraseña (`currentPassword`, `newPassword`); devuelve un token nuevo |
 
 ## Habitaciones (publicaciones)

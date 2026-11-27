@@ -206,6 +206,40 @@ class AccountIntegrationTest {
         login(NEW_PASSWORD);
     }
 
+    // ------------------------------------------------------------------ modo de uso
+
+    @Test
+    void switchingBetweenTenantAndOwnerKeepsTheSameTokenWorking() throws Exception {
+        String token = login(PASSWORD);
+        call(get("/api/v1/rooms/my-rooms").header("Authorization", "Bearer " + token), null)
+                .andExpect(status().isForbidden());
+
+        role(token, "ROLE_OWNER")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.role").value("ROLE_OWNER"));
+        call(get("/api/v1/rooms/my-rooms").header("Authorization", "Bearer " + token), null)
+                .andExpect(status().isOk());
+
+        role(token, "ROLE_TENANT").andExpect(jsonPath("$.data.role").value("ROLE_TENANT"));
+        call(get("/api/v1/users/me").header("Authorization", "Bearer " + token), null)
+                .andExpect(jsonPath("$.data.role").value("ROLE_TENANT"));
+    }
+
+    @Test
+    void nobodyBecomesAdminAndAdminsDoNotSwitch() throws Exception {
+        String token = login(PASSWORD);
+        role(token, "ROLE_ADMIN").andExpect(status().isBadRequest());
+        role(token, "ROLE_JEFE").andExpect(status().isBadRequest());
+        call(put("/api/v1/users/me/role"), "{\"role\":\"ROLE_OWNER\"}")
+                .andExpect(result -> assertThat(result.getResponse().getStatus()).isIn(401, 403));
+
+        user.setRole(roleRepository.findByName(UserRole.ROLE_ADMIN).orElseThrow());
+        userRepository.save(user);
+        role(token, "ROLE_OWNER").andExpect(status().isBadRequest());
+        assertThat(userRepository.findByEmail(user.getEmail()).orElseThrow().getRole().getName())
+                .isEqualTo(UserRole.ROLE_ADMIN);
+    }
+
     // ------------------------------------------------------------------ auxiliares
 
     /** Cada petición desde una IP distinta, para no tropezar con el límite de peticiones de /auth. */
@@ -213,6 +247,10 @@ class AccountIntegrationTest {
         request.header("X-Forwarded-For", "10.0." + ThreadLocalRandom.current().nextInt(256) + "." + ThreadLocalRandom.current().nextInt(256));
         if (json != null) request.contentType(MediaType.APPLICATION_JSON).content(json);
         return mockMvc.perform(request);
+    }
+
+    private ResultActions role(String token, String role) throws Exception {
+        return call(put("/api/v1/users/me/role").header("Authorization", "Bearer " + token), "{\"role\":\"" + role + "\"}");
     }
 
     private ResultActions profile(String token, String json) throws Exception {

@@ -119,6 +119,13 @@ export class AuthService {
     );
   }
 
+  /** Inquilino ⇄ propietario. El token sigue valiendo: el backend lee el rol en cada petición. */
+  changeRole(role: Extract<UserRole, 'ROLE_TENANT' | 'ROLE_OWNER'>): Observable<ApiResponse<User>> {
+    return this.http.put<ApiResponse<User>>(`${this.accountUrl}/role`, { role }, { headers: this.getAuthHeaders() }).pipe(
+      tap(res => { if (res.success && res.data) this.setCurrentUser(res.data); })
+    );
+  }
+
   /** Cambia la contraseña; el backend devuelve un token nuevo y cierra las demás sesiones. */
   changePassword(currentPassword: string, newPassword: string): Observable<ApiResponse<AuthResponse>> {
     return this.http.put<ApiResponse<AuthResponse>>(`${this.accountUrl}/password`, { currentPassword, newPassword },

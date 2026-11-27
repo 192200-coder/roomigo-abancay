@@ -5,7 +5,7 @@
 Ejecutar: `cd api && .\mvnw.cmd test`. Usan **H2 en memoria** (modo PostgreSQL) y no necesitan base de datos ni
 credenciales; el cliente de Mercado Pago se reemplaza por un mock.
 
-Resultado actual: **62 pruebas aprobadas, 0 fallidas** (2 omitidas: requieren PostgreSQL local y se activan con
+Resultado actual: **64 pruebas aprobadas, 0 fallidas** (2 omitidas: requieren PostgreSQL local y se activan con
 `ROOMIX_TEST_LOCAL_POSTGRES=true`).
 
 | Clase | Pruebas | Qué cubre |
@@ -15,7 +15,7 @@ Resultado actual: **62 pruebas aprobadas, 0 fallidas** (2 omitidas: requieren Po
 | `PaymentFlowIntegrationTest` | 12 | Permisos de pago, monto = primer mes + depósito, conciliación idempotente, intento rechazado tardío, monto distinto, acceso de terceros, firma del webhook (válida e inválida), temas ignorados, tarifa de publicación, `/rooms/my-rooms` |
 | `ListingSaleAndPhotosIntegrationTest` | 9 | Fotos obligatorias (faltantes, máximo 8, formato, rutas locales sin `..`), galería solo en el detalle, edición sin fotos en publicaciones antiguas, venta (precio, cuarto no vendible, sin reserva), filtros por operación, flujo de visitas con avisos y teléfono revelado al confirmar, permisos para editar y borrar publicaciones ajenas |
 | `NotificationFlowIntegrationTest` | 3 | Flujo completo solicitud → aprobación → pago → reseña con los avisos correctos, rechazo y moderación, aislamiento de notificaciones por usuario |
-| `AccountIntegrationTest` | 9 | Recuperación de contraseña (respuesta igual para correos desconocidos, código con hash y de un solo uso, 5 intentos, vencimiento, reenvío limitado, contraseña fuerte), sesiones anteriores cerradas al cambiarla, perfil en el servidor, teléfono con contraseña actual, validación de foto y teléfono |
+| `AccountIntegrationTest` | 11 | Cambio de modo inquilino ⇄ propietario con el mismo token (sin volverse admin ni cambiar a un admin), recuperación de contraseña (respuesta igual para correos desconocidos, código con hash y de un solo uso, 5 intentos, vencimiento, reenvío limitado, contraseña fuerte), sesiones anteriores cerradas al cambiarla, perfil en el servidor, teléfono con contraseña actual, validación de foto y teléfono |
 | `SecurityHeadersIntegrationTest` | 3 | CORS: preflight aceptado solo para orígenes configurados (rechaza `*.vercel.app`, otros puertos de localhost y dominios ajenos); CSP estricta en la API y propia en Swagger UI |
 | `GoogleAuthIntegrationTest` | 7 | Acceso con Google (verificador simulado): configuración para el navegador, primera vez pide el rol sin crear la cuenta, alta con el rol elegido y sesión válida, vínculo con una cuenta existente sin cambiarle el rol, rechazo de admin, correo sin verificar, cuenta suspendida, token inválido y Google desactivado; los endpoints `/auth/social/*` ya no existen |
 | `GoogleIdTokenVerifierTest` | 4 | Verificación del ID token con tokens firmados por una clave de prueba: perfil leído, emisor con y sin `https://`, rechazo de otra audiencia, otro emisor, token vencido, firma ajena y texto que no es JWT |

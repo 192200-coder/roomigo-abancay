@@ -9,11 +9,13 @@ import com.roomix.api.dto.response.AuthResponseDto;
 import com.roomix.api.dto.response.UserResponseDto;
 import com.roomix.api.entity.PasswordResetCode;
 import com.roomix.api.entity.User;
+import com.roomix.api.entity.enums.UserRole;
 import com.roomix.api.entity.enums.UserStatus;
 import com.roomix.api.exception.BadRequestException;
 import com.roomix.api.exception.ResourceNotFoundException;
 import com.roomix.api.mapper.UserMapper;
 import com.roomix.api.repository.PasswordResetCodeRepository;
+import com.roomix.api.repository.RoleRepository;
 import com.roomix.api.repository.UserRepository;
 import com.roomix.api.security.InputSanitizer;
 import com.roomix.api.security.JwtTokenProvider;
@@ -50,6 +52,7 @@ public class AccountServiceImpl implements AccountService {
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
     private final PasswordResetCodeRepository resetCodeRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider tokenProvider;
@@ -64,6 +67,27 @@ public class AccountServiceImpl implements AccountService {
     @Transactional(readOnly = true)
     public UserResponseDto getProfile(String email) {
         return userMapper.toDto(findUser(email));
+    }
+
+    @Override
+    @Transactional
+    public UserResponseDto changeRole(String email, UserRole role) {
+        if (role != UserRole.ROLE_TENANT && role != UserRole.ROLE_OWNER) {
+            throw new BadRequestException("Solo puedes elegir entre inquilino y propietario.");
+        }
+        User user = findUser(email);
+        UserRole current = user.getRole().getName();
+        if (current == UserRole.ROLE_ADMIN) {
+            throw new BadRequestException("Las cuentas de administración no cambian de modo.");
+        }
+        if (current != role) {
+            // El rol se lee de la base en cada petición: el token actual sigue valiendo con el rol nuevo.
+            // Publicaciones y reservas no se tocan; al volver al otro modo siguen ahí.
+            user.setRole(roleRepository.findByName(role)
+                    .orElseThrow(() -> new ResourceNotFoundException("El rol especificado no existe.")));
+            user = userRepository.save(user);
+        }
+        return userMapper.toDto(user);
     }
 
     @Override
