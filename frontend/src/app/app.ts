@@ -29,7 +29,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { apiErrorMessage } from './core/api-errors';
-import { SOCIAL_LOGIN_ENABLED } from './core/features';
+import { GoogleAuthService } from './core/google-auth.service';
 import { passwordWeakness } from './core/password-rules';
 import { AppTab, TenantSection, OwnerSection, AdminSection, ViewState, urlToView, viewToUrl } from './core/view-url';
 import { CommonModule } from '@angular/common';
@@ -114,8 +114,8 @@ import { ViewEncapsulation } from '@angular/core';
 })
 export class App implements OnInit {
   // Navigation & View
-  /** Acceso con Google: oculto hasta que el backend lo habilite (core/features.ts). */
-  readonly socialLoginEnabled = SOCIAL_LOGIN_ENABLED;
+  /** Acceso con Google: el botón aparece solo si el backend tiene GOOGLE_CLIENT_ID. */
+  readonly googleAuth = inject(GoogleAuthService);
   readonly activeTab = signal<AppTab>('explore');
   /** Publicación abierta como página (`/inmueble/:id`); independiente de los modales que usan `selectedRoom`. */
   readonly detailRoomId = signal<number | null>(null);
@@ -166,29 +166,6 @@ export class App implements OnInit {
   authSuccessMessage = '';
   authLoading = false;
   authRememberMe = false;
-  authSocialLoading = false;
-
-  // Real Social Authentication State (Google & Facebook con Verificación de Correo OTP)
-  readonly showSocialModal = signal<boolean>(false);
-  readonly socialProvider = signal<'GOOGLE' | 'FACEBOOK'>('GOOGLE');
-  readonly socialStep = signal<'FORM' | 'OTP'>('FORM');
-  socialEmail = '';
-  socialFirstName = '';
-  socialLastName = '';
-  socialRole: UserRole = 'ROLE_TENANT';
-  socialCode = '';
-  socialLoading = false;
-  socialError = '';
-  socialSuccessMsg = '';
-  socialExpiresIn = 600;
-  socialDevCode = '';
-  private socialTimerInterval: any = null;
-
-  get formattedSocialTime(): string {
-    const mins = Math.floor(this.socialExpiresIn / 60);
-    const secs = this.socialExpiresIn % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-  }
 
   // Password Recovery State
   authResetEmail = '';
@@ -533,6 +510,7 @@ export class App implements OnInit {
     private ngZone: NgZone
   ) {
     this.setupUrlSync();
+    this.setupGoogleSignIn();
   }
 
   // ==========================================
@@ -2492,12 +2470,6 @@ export class App implements OnInit {
     this.authNewPassword = '';
     this.authResetStep = 'REQUEST_CODE';
     this.authResetSuccessMessage = '';
-    this.socialEmail = '';
-    this.socialFirstName = '';
-    this.socialLastName = '';
-    this.socialCode = '';
-    this.socialError = '';
-    this.socialSuccessMsg = '';
     this.authRememberMe = false;
   }
 
@@ -2746,155 +2718,34 @@ export class App implements OnInit {
   }
 
   // ==========================================
-  // AUTENTICACIÓN SOCIAL REAL (GOOGLE Y FACEBOOK CON CÓDIGO OTP POR CORREO)
+  // ACCESO CON GOOGLE (flujo en GoogleAuthService)
   // ==========================================
-  openSocialAuth(provider: 'GOOGLE' | 'FACEBOOK'): void {
-    this.socialProvider.set(provider);
-    this.socialStep.set('FORM');
-    this.socialError = '';
-    this.socialSuccessMsg = '';
-    this.socialCode = '';
-    this.socialDevCode = '';
-    this.socialEmail = this.authEmail.trim();
-    this.socialFirstName = this.authFirstName.trim();
-    this.socialLastName = this.authLastName.trim();
-    this.socialRole = this.authRole || 'ROLE_TENANT';
-    this.showAuthModal.set(false);
-    this.showSocialModal.set(true);
-  }
-
-  closeSocialModal(): void {
-    this.showSocialModal.set(false);
-    this.socialEmail = '';
-    this.socialFirstName = '';
-    this.socialLastName = '';
-    this.socialCode = '';
-    this.socialError = '';
-    this.socialSuccessMsg = '';
-    if (this.socialTimerInterval) {
-      clearInterval(this.socialTimerInterval);
-      this.socialTimerInterval = null;
-    }
-  }
-
-  selectGoogleAccount(email: string, name: string, role?: UserRole): void {
-    this.socialError = 'El acceso con Google aún no está configurado. Usa tu correo y contraseña para registrarte o iniciar sesión.';
-  }
-
-  loginWithGoogle(): void {
-    this.openSocialAuth('GOOGLE');
-  }
-
-  loginWithFacebook(): void {
-    this.openSocialAuth('FACEBOOK');
-  }
-
-  submitSocialSendCode(): void {
-    this.socialError = '';
-    const cleanEmail = this.socialEmail.trim().toLowerCase();
-    if (!cleanEmail || !cleanEmail.includes('@') || !cleanEmail.includes('.')) {
-      this.socialError = 'Por favor ingresa un correo electrónico válido.';
-      return;
-    }
-
-    this.socialLoading = true;
-    this.auth.sendSocialVerificationCode({
-      email: cleanEmail,
-      provider: this.socialProvider(),
-      firstName: this.socialFirstName.trim() || undefined,
-      lastName: this.socialLastName.trim() || undefined,
-      role: this.socialRole
-    }).subscribe({
-      next: res => {
-        this.socialLoading = false;
-        if (res.success) {
-          this.socialStep.set('OTP');
-          this.socialSuccessMsg = `Código de 6 dígitos enviado exitosamente a ${cleanEmail}. Revisa tu bandeja de entrada o spam.`;
-          this.socialDevCode = res.data?.devCode || '';
-          this.startSocialCountdown();
-          this.showToast('Código de verificación enviado a tu correo', 'success');
-        } else {
-          this.socialError = res.message || 'No se pudo enviar el código de verificación.';
-        }
-      },
-      error: err => {
-        this.socialLoading = false;
-        this.socialError = err.error?.message || 'Error al comunicarse con el servidor de correo.';
-      }
-    });
-  }
-
-  startSocialCountdown(): void {
-    this.socialExpiresIn = 600;
-    if (this.socialTimerInterval) clearInterval(this.socialTimerInterval);
-    this.socialTimerInterval = setInterval(() => {
-      if (this.socialExpiresIn > 0) {
-        this.socialExpiresIn--;
+  private setupGoogleSignIn(): void {
+    this.googleAuth.signedIn.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ user, isNew }) => {
+      this.closeAuth();
+      this.showToast(isNew ? `¡Bienvenido a RoomiGo, ${user.firstName}!` : `¡Bienvenido de nuevo, ${user.firstName}!`, 'success');
+      if (this.auth.isAdmin()) {
+        this.activeTab.set('admin-panel');
+        this.loadAdminData();
+      } else if (this.auth.isOwner()) {
+        this.activeTab.set('owner-panel');
+        this.loadOwnerData();
       } else {
-        clearInterval(this.socialTimerInterval);
-        this.socialTimerInterval = null;
-      }
-    }, 1000);
-  }
-
-  resendSocialCode(): void {
-    if (this.socialExpiresIn > 540) {
-      this.showToast('Por favor espera un momento antes de solicitar otro código.', 'info');
-      return;
-    }
-    this.submitSocialSendCode();
-  }
-
-  submitSocialVerify(): void {
-    this.socialError = '';
-    const code = this.socialCode.trim();
-    if (!code || code.length !== 6) {
-      this.socialError = 'Por favor ingresa el código completo de 6 dígitos.';
-      return;
-    }
-
-    this.socialLoading = true;
-    this.auth.verifySocialCode({
-      email: this.socialEmail.trim().toLowerCase(),
-      code,
-      provider: this.socialProvider(),
-      firstName: this.socialFirstName.trim() || undefined,
-      lastName: this.socialLastName.trim() || undefined,
-      role: this.socialRole
-    }).subscribe({
-      next: res => {
-        this.socialLoading = false;
-        if (res.success) {
-          this.closeSocialModal();
-          const providerLabel = this.socialProvider() === 'GOOGLE' ? 'Google' : 'Facebook';
-          this.showToast(`¡Cuenta de ${providerLabel} verificada con éxito! Bienvenido, ${res.data.user.firstName}`, 'success');
-
-          if (this.auth.isAdmin()) {
-            this.activeTab.set('admin-panel');
-            this.loadAdminData();
-          } else if (this.auth.isOwner()) {
-            this.activeTab.set('owner-panel');
-            this.loadOwnerData();
-          } else {
-            this.activeTab.set('my-bookings');
-            this.loadTenantBookings();
-          }
-        } else {
-          this.socialError = res.message || 'Código incorrecto o expirado.';
-        }
-      },
-      error: err => {
-        this.socialLoading = false;
-        const msg = err.error?.message || err.error?.errors?.[0] || 'El código ingresado es incorrecto o ha expirado.';
-        this.socialError = msg;
+        this.activeTab.set('my-bookings');
+        this.loadTenantBookings();
       }
     });
+    this.googleAuth.failures.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(message => {
+      this.authError = message;
+      this.showToast(message, 'error');
+      this.cdr.markForCheck();
+    });
   }
-
 
   logout(): void {
     this.mobileMenuOpen.set(false);
     this.auth.logout();
+    this.googleAuth.forgetAutoSelect();
     this.activeTab.set('explore');
     this.showToast('Has cerrado sesión correctamente', 'info');
   }

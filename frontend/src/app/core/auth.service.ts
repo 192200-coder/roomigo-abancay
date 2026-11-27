@@ -1,7 +1,7 @@
 import { Injectable, signal, computed } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
-import { ApiResponse, AuthResponse, User, UserRole, SocialSendCodeRequest, SocialVerifyCodeRequest, SendCodeResponse } from './models';
+import { ApiResponse, AuthResponse, GoogleConfig, GoogleLoginResponse, User, UserRole } from './models';
 
 export interface ProfileUpdate {
   firstName: string;
@@ -67,22 +67,23 @@ export class AuthService {
   }
 
   // ==========================================
-  // AUTENTICACIÓN SOCIAL (GOOGLE Y FACEBOOK REAL CON VERIFICACIÓN OTP)
+  // ACCESO CON GOOGLE (el flujo y el botón viven en GoogleAuthService)
   // ==========================================
-  sendSocialVerificationCode(data: SocialSendCodeRequest): Observable<ApiResponse<SendCodeResponse>> {
-    return this.http.post<ApiResponse<SendCodeResponse>>(`${this.baseUrl}/social/send-code`, data);
+  googleConfig(): Observable<ApiResponse<GoogleConfig>> {
+    return this.http.get<ApiResponse<GoogleConfig>>(`${this.baseUrl}/google/config`);
   }
 
-  verifySocialCode(data: SocialVerifyCodeRequest): Observable<ApiResponse<AuthResponse>> {
-    return this.http.post<ApiResponse<AuthResponse>>(`${this.baseUrl}/social/verify`, data).pipe(
+  /** Envía el ID token de Google; el rol solo hace falta la primera vez. */
+  googleLogin(credential: string, role: UserRole | null): Observable<ApiResponse<GoogleLoginResponse>> {
+    const body = role ? { credential, role } : { credential };
+    return this.http.post<ApiResponse<GoogleLoginResponse>>(`${this.baseUrl}/google`, body).pipe(
       tap(res => {
-        if (res.success && res.data) {
-          this.setSession(res.data);
+        if (res.success && res.data?.session) {
+          this.setSession(res.data.session);
         }
       })
     );
   }
-
 
   // ==========================================
   // RECUPERACIÓN DE CONTRASEÑA (código de 6 dígitos enviado por correo desde el backend)

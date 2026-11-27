@@ -220,32 +220,19 @@ export interface PageResponse<T> {
   last: boolean;
 }
 
-export interface SocialSendCodeRequest {
-  email: string;
-  provider: 'GOOGLE' | 'FACEBOOK';
-  firstName?: string;
-  lastName?: string;
-  role?: UserRole;
+// ==========================================
+// ACCESO CON GOOGLE (POST /auth/google)
+// ==========================================
+export interface GoogleConfig {
+  enabled: boolean;
+  clientId: string | null;
 }
 
-export interface SocialVerifyCodeRequest {
-  email: string;
-  code: string;
-  provider: 'GOOGLE' | 'FACEBOOK';
-  firstName?: string;
-  lastName?: string;
-  role?: UserRole;
-  phone?: string;
-  avatarUrl?: string;
-}
-
-export interface SendCodeResponse {
-  email: string;
-  provider: string;
-  codeSent: boolean;
-  expiresInSeconds: number;
-  message: string;
-  devCode?: string;
+/** Si roleRequired es true, falta elegir inquilino o propietario (primera vez). */
+export interface GoogleLoginResponse {
+  roleRequired: boolean;
+  session: AuthResponse | null;
+  profile: { email: string; firstName: string; lastName: string; picture: string | null } | null;
 }
 
 // ==========================================
