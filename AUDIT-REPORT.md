@@ -79,7 +79,7 @@ Aplicación Angular con componentes de presentación, servicios de API/autentica
 
 # Funcionalidades Identificadas
 
-- Autenticación local y social con códigos de verificación.
+- Autenticación con correo y contraseña, y con Google (ID token verificado en el backend).
 - Roles `ADMIN`, `OWNER` y `TENANT`.
 - Registro con validación de email, contraseña, teléfono y rol.
 - Gestión de propiedades y cuartos.
@@ -94,7 +94,7 @@ Aplicación Angular con componentes de presentación, servicios de API/autentica
 
 Endpoints principales detectados:
 
-- `/api/v1/auth/register`, `/login`, `/social/send-code`, `/social/verify`.
+- `/api/v1/auth/register`, `/login`, `/google`, `/google/config`, `/password/forgot`, `/password/reset`.
 - `/api/v1/rooms`, `/rooms/search`, `/rooms/{id}`.
 - `/api/v1/properties`, `/properties/my-properties`.
 - `/api/v1/bookings`, `/bookings/my-bookings`, `/bookings/owner-requests`.

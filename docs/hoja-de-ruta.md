@@ -41,7 +41,7 @@ en el código y la propuesta.
 | 1 | En Configuración, el tema cambia sin pasar por «Guardar preferencias»: ¿hace falta el botón? | El tema ya se aplica al instante (`setTheme`); el botón solo cierra el modal. Además, **el tema no se guarda**: al recargar vuelve a claro. | Acción inmediata y sin botón de guardar: cada opción se aplica y se recuerda sola (`localStorage`), con un aviso breve «Guardado». El pie pasa a «Listo» o desaparece. Agregar la opción «Según el sistema» (`prefers-color-scheme`). | ✅ Resuelta: se guarda solo, opción «Sistema», pie con «Listo» |
 | 2 | El modo oscuro rompe el estilo de la interfaz. | Los CSS de los componentes usan **1 428 colores fijos** y solo 91 variables; las 147 reglas oscuras están en `app.css` y no alcanzan a 53 de los 54 archivos de componentes. | Tokens semánticos de color (`--surface`, `--surface-raised`, `--text-strong`, `--text-muted`, `--border`, `--accent`…) definidos para claro y oscuro en `styles.css`; migrar los componentes por tandas (barra y pie → inicio → catálogo y ficha → paneles → modales → cuenta) y quitar las reglas sueltas de `app.css`. Contraste AA y capturas de cada vista en ambos temas con Playwright. Es el punto más grande. | ⏳ Pendiente |
 | 3 | La opción de idioma aparece pero no funciona. | Es un texto fijo («Español (Perú)») sin lógica; no hay infraestructura de traducción y los textos están escritos directamente en ~43 plantillas, en `app.ts` y en los mensajes del backend. | **Decidir antes:** (a) quitar la opción mientras la app sea solo para Abancay, o (b) traducir con un diccionario en tiempo de ejecución (p. ej. Transloco): extraer textos por vista, idiomas es-PE / en (¿quechua?), recordar la elección y traducir también los mensajes del backend. (b) es casi tan grande como el modo oscuro. | ✅ Decidido (a): la opción se quitó; traducir queda para cuando la app salga de Abancay |
-| 4 | Implementar el inicio de sesión con Google. | El flujo actual no usa Google: envía un código por correo y lo devuelve en la respuesta (`devCode`), y está desactivado en el backend. | Google Identity Services real: botón oficial → token de Google (ID token) → `POST /auth/google`, que verifica firma, emisor, audiencia (`GOOGLE_CLIENT_ID`) y `email_verified`; crea o vincula la cuenta por correo y emite el JWT de RoomiGo. La primera vez pide elegir inquilino o propietario. Retirar los endpoints `/auth/social/*`, volver a cargar el script de Google y agregar `accounts.google.com` a la CSP. Pruebas con tokens simulados. **Requiere** crear un *OAuth Client ID* (tipo web) en Google Cloud Console con los orígenes `http://localhost:4200` y el dominio de Vercel (no hace falta secreto). | ⏳ En curso: rol elegido la primera vez; el equipo crea el Client ID |
+| 4 | Implementar el inicio de sesión con Google. | El flujo actual no usa Google: envía un código por correo y lo devuelve en la respuesta (`devCode`), y está desactivado en el backend. | Google Identity Services real: botón oficial → token de Google (ID token) → `POST /auth/google`, que verifica firma, emisor, audiencia (`GOOGLE_CLIENT_ID`) y `email_verified`; crea o vincula la cuenta por correo y emite el JWT de RoomiGo. La primera vez pide elegir inquilino o propietario. Retirar los endpoints `/auth/social/*`, volver a cargar el script de Google y agregar `accounts.google.com` a la CSP. Pruebas con tokens simulados. **Requiere** crear un *OAuth Client ID* (tipo web) en Google Cloud Console con los orígenes `http://localhost:4200` y el dominio de Vercel (no hace falta secreto). | ✅ Resuelta: botón oficial, `POST /auth/google` y elección de rol la primera vez. Falta probarlo con una cuenta real |
 
 Orden acordado: 1 → 3 (se quitó junto con el 1) → 4 → 2.
 Decisiones tomadas: quitar el idioma por ahora; al entrar con Google por primera vez se elige inquilino o
@@ -59,14 +59,18 @@ La Fase 6 quedó hecha el 26 de noviembre. Queda:
 
 Vercel y Render siguen conectados a los repositorios anteriores. Para desplegar desde aquí:
 
-1. **Respaldar Supabase** antes del primer despliegue: Flyway registrará la línea base y aplicará V2–V7.
+1. **Respaldar Supabase** antes del primer despliegue: Flyway registrará la línea base y aplicará V2–V9.
 2. **Render:** nuevo servicio Docker apuntando a este repo, *Root Directory* `api`, health check `/health`
    y las variables de `api/.env.example` (con un `APP_JWT_SECRET` nuevo). Además:
    `APP_CORS_ALLOWED_ORIGINS=https://<dominio-de-vercel>` (sin él, el backend rechaza las peticiones del
-   frontend: Vercel reenvía el `Origin` del sitio), `APP_TRUST_FORWARDED_FOR=true` y las credenciales SMTP.
+   frontend: Vercel reenvía el `Origin` del sitio), `APP_TRUST_FORWARDED_FOR=true`, las credenciales SMTP y
+   `GOOGLE_CLIENT_ID` (el mismo de `api/.env`).
 3. **Vercel:** importar este repo con *Root Directory* `frontend`; revisar en `frontend/vercel.json` que la URL de
    Render sea la correcta.
-4. **Mercado Pago:** crear una aplicación propia de RoomiGo (separada de la de práctica) y configurar su webhook de
+4. **Google Cloud Console:** en el cliente OAuth web de RoomiGo, agregar el dominio de Vercel
+   (`https://<dominio>.vercel.app`) a *Orígenes de JavaScript autorizados*; sin él, el botón de Google
+   no funciona en producción. La CSP de `vercel.json` ya permite `accounts.google.com/gsi`.
+5. **Mercado Pago:** crear una aplicación propia de RoomiGo (separada de la de práctica) y configurar su webhook de
    producción.
 
 ## 🧹 Deuda técnica menor
@@ -74,9 +78,6 @@ Vercel y Render siguen conectados a los repositorios anteriores. Para desplegar 
 - Las fotos se guardan en base64 dentro de la base (`room_images.image_url`): conviene moverlas a un
   almacenamiento de archivos (Supabase Storage o similar) antes de producción.
 - La operación (alquiler/venta) no se cambia al editar: hay que crear otra publicación.
-- El acceso con Google está oculto (`frontend/src/app/core/features.ts`) porque el backend lo tiene desactivado.
-  Para activarlo: configurar OAuth y SMTP, habilitarlo en `AuthServiceImpl`, volver a cargar el script de Google
-  Identity en `index.html` y agregar `accounts.google.com` a la CSP de `vercel.json`.
 - `mock-data.ts` y algunos *fallbacks* del frontend todavía ocultan errores del backend (ya no al editar una
   publicación: `updateRoom` muestra el error real).
 - En el panel del propietario, «Resumen» y «Mis inmuebles» muestran la misma vista (`/propietario`): el mismo caso

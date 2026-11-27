@@ -17,8 +17,8 @@ Total: **41 endpoints**.
 |---|---|---|---|
 | `POST` | `/api/v1/auth/login` | Público | Inicio de sesión |
 | `POST` | `/api/v1/auth/register` | Público | Registro de usuario |
-| `POST` | `/api/v1/auth/social/send-code` | Público | Enviar código de verificación para Google/Facebook |
-| `POST` | `/api/v1/auth/social/verify` | Público | Verificar código e iniciar sesión con Google/Facebook |
+| `GET` | `/api/v1/auth/google/config` | Público | Si el acceso con Google está activo y el Client ID para el botón (`enabled`, `clientId`) |
+| `POST` | `/api/v1/auth/google` | Público | Iniciar sesión con Google: recibe el ID token (`credential`) y, solo la primera vez, el `role` (`ROLE_TENANT` u `ROLE_OWNER`). Sin rol y sin cuenta responde `roleRequired: true` con nombre, correo y foto |
 | `POST` | `/api/v1/auth/password/forgot` | Público | Enviar un código de 6 dígitos para restablecer la contraseña (misma respuesta exista o no la cuenta) |
 | `POST` | `/api/v1/auth/password/reset` | Público | Restablecer la contraseña con el código (`email`, `code`, `newPassword`) |
 
@@ -140,7 +140,11 @@ propia publicación.
 - Los endpoints de pago verifican que el usuario sea el dueño de la reserva o del cuarto (403 en caso contrario).
 - Cada usuario solo puede leer y marcar sus propias notificaciones (404 si la notificación es de otro).
 - `RateLimitingFilter` limita peticiones por IP y `LoginAttemptService` bloquea intentos de fuerza bruta en el login.
-  `/auth/password/forgot` tiene el mismo límite estricto que el envío de códigos sociales (6 por minuto).
+  `/auth/password/forgot` tiene un límite más estricto (6 por minuto).
+- Acceso con Google: el backend verifica el ID token con las claves públicas de Google (firma RS256, emisor
+  `accounts.google.com`, audiencia = `GOOGLE_CLIENT_ID`, vigencia) y exige `email_verified`. Vincula la cuenta por
+  correo; rechaza cuentas suspendidas o inactivas y no permite crear administradores. Sin `GOOGLE_CLIENT_ID`,
+  `POST /auth/google` responde 400 y el botón no aparece.
 - Recuperación de contraseña: el código se guarda con hash (BCrypt), vence a los 15 minutos, admite 5 intentos y se
   envía como máximo uno por minuto a cada usuario. Sin SMTP configurado, el código solo aparece en el log del
   servidor (desarrollo); nunca se devuelve en la respuesta.
