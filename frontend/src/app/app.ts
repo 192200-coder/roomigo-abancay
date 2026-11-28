@@ -692,7 +692,10 @@ export class App implements OnInit {
       },
       error: () => {
         this.loadingRooms.set(false);
-        this.showToast('Error al cargar habitaciones del servidor', 'error');
+        // El catálogo vacío es un estado válido mientras aún no existan publicaciones.
+        // No interrumpir la navegación con un toast global si la API está fría o temporalmente
+        // indisponible: la vista ya muestra el estado vacío de forma contextual.
+        this.rooms.set([]);
       }
     });
   }
@@ -1030,12 +1033,12 @@ export class App implements OnInit {
     if (this.auth.isOwner()) {
       this.api.getOwnerVisitRequests().subscribe({
         next: res => { if (res.success) this.ownerVisits.set(res.data || []); },
-        error: () => this.showToast('No se pudieron cargar los pedidos de visita.', 'error')
+        error: () => this.ownerVisits.set([])
       });
     } else if (!this.auth.isAdmin()) {
       this.api.getMyVisitRequests().subscribe({
         next: res => { if (res.success) this.tenantVisits.set(res.data || []); },
-        error: () => this.showToast('No se pudieron cargar tus visitas.', 'error')
+        error: () => this.tenantVisits.set([])
       });
     }
   }
