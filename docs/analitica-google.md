@@ -5,9 +5,9 @@ visitas. Todo es gratuito y ninguna herramienta pide tarjeta (no actives factura
 
 | Herramienta | Para qué | Estado en RoomiGo |
 |---|---|---|
-| **PageSpeed Insights** | Velocidad, accesibilidad, buenas prácticas y SEO por página (móvil y ordenador) | Mejoras aplicadas y medidas antes/después: [`auditoria/lighthouse-local.md`](auditoria/lighthouse-local.md). Falta medir el dominio publicado |
-| **Search Console** | Indexación en Google, búsquedas, sitemap, Core Web Vitals, seguridad | `robots.txt`, sitemap, títulos y `noindex` listos. Falta registrar el sitio |
-| **Google Analytics 4** | Visitantes, páginas vistas, acciones (búsquedas, reservas, visitas) y velocidad real | Código listo y desactivado. Falta crear la propiedad y pegar el ID |
+| **PageSpeed Insights** | Velocidad, accesibilidad, buenas prácticas y SEO por página (móvil y ordenador) | ✅ Medido antes y después en el sitio publicado: [`auditoria/pagespeed-comparacion.md`](auditoria/pagespeed-comparacion.md) |
+| **Search Console** | Indexación en Google, búsquedas, sitemap, Core Web Vitals, seguridad | ✅ Archivo de verificación y `sitemap.xml` publicados. Falta pulsar **Verificar** y enviar el sitemap |
+| **Google Analytics 4** | Visitantes, páginas vistas, acciones (búsquedas, reservas, visitas) y velocidad real | ✅ Activo (`G-BFCD3G3GD4`) y comprobado en el sitio publicado |
 | **Looker Studio** (opcional) | Un tablero para mostrar todo al docente | Se arma con GA4 + Search Console |
 
 Requisito para todo: el frontend publicado en Vercel ([`despliegue-vercel.md`](despliegue-vercel.md)). En los pasos,

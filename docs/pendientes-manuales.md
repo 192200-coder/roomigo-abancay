@@ -51,13 +51,12 @@ de abajo evitan cualquier cobro. Actualizado el 27 de noviembre de 2026.
 - [ ] Más adelante: crear una aplicación propia de RoomiGo (separada de la de práctica).
 
 ### Google: calidad, SEO y visitas — guía en [`analitica-google.md`](analitica-google.md)
-- [ ] **PageSpeed Insights:** medir el dominio publicado antes y después de subir las mejoras. Si la API responde
-  429, crear una **clave de API** gratis (Google Cloud → «PageSpeed Insights API»; sin facturación).
-- [ ] **Search Console:** propiedad «Prefijo de URL» con el dominio de Vercel, verificar con el **archivo HTML**,
-  generar y enviar `sitemap.xml`, solicitar indexación de inicio, búsqueda y fichas.
-- [ ] **Google Analytics 4:** crear la propiedad (zona Perú, moneda PEN), flujo web con el dominio y pasar el
-  **ID de medición** `G-…` para `frontend/src/app/core/analytics.config.ts`; marcar `generate_lead` y `sign_up` como
-  eventos clave; vincular Search Console.
+- [x] **PageSpeed Insights:** medido antes y después el 28/11 (`docs/auditoria/pagespeed-comparacion.md`).
+- [ ] **Search Console:** el archivo de verificación y `sitemap.xml` ya están publicados. Falta pulsar **Verificar**,
+  enviar `sitemap.xml` y solicitar indexación de inicio, búsqueda y fichas.
+- [x] **Google Analytics 4:** activo con `G-BFCD3G3GD4` y comprobado el 28/11.
+- [ ] En GA4: marcar `generate_lead` y `sign_up` como **eventos clave** y vincular Search Console (cuando esté
+  verificado).
 - [ ] Opcional: tablero en **Looker Studio** con GA4 + Search Console para la presentación.
 
 ### Opcional: que el backend no se duerma
