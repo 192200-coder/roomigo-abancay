@@ -10,3 +10,5 @@ Disallow: /admin
 Disallow: /cuenta
 Disallow: /favoritos
 Disallow: /ingresar
+
+Sitemap: https://roomigo-abancay-4u1s.vercel.app/sitemap.xml
