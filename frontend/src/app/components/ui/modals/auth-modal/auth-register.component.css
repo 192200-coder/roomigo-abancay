@@ -181,3 +181,35 @@
     gap: 5px;
   }
 }
+.auth-phone-control {
+  position: relative;
+  width: 100%;
+}
+
+.auth-phone-prefix {
+  position: absolute;
+  inset-inline-start: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ui-text, #0f172a);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-feature-settings: 'tnum';
+  pointer-events: none;
+}
+
+.auth-phone-flag {
+  width: 24px;
+  height: 16px;
+  border-radius: 2px;
+}
+
+.auth-phone-control .form-input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding-inline-start: 96px;
+}

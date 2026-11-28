@@ -73,15 +73,18 @@
           <label class="form-label" for="register-phone">
             <span>Teléfono móvil</span>
           </label>
+          <div class="auth-phone-control">
+          <span class="auth-phone-prefix" aria-label="Perú, código de país +51"><svg class="auth-phone-flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#d91023" d="M0 0h24v16H0z"/><path fill="#fff" d="M8 0h8v16H8z"/></svg><span>+51</span></span>
           <input type="tel" class="form-input auth-modern-input" [class.auth-input-error]="app.authFieldErrors.phone" [(ngModel)]="app.authPhone"
             (ngModelChange)="app.authPhone = app.sanitizeAuthPhone($event); app.clearAuthFieldError('phone')" id="register-phone" name="phone"
-            autocomplete="tel" inputmode="numeric" maxlength="9" pattern="[0-9]{9}" placeholder="987 654 321">
+            autocomplete="tel-national" inputmode="numeric" maxlength="9" pattern="[0-9]{9}" placeholder="987 654 321">
+          </div>
           <span class="auth-field-hint">9 dígitos · solo números</span>
         </div>
 
         <div class="form-group auth-field-group" id="register-email">
           <label class="form-label" for="register-email">
-            <span>Correo Electrónico</span>
+            <span>Correo electrónico válido</span>
           </label>
           <input type="email" class="form-input auth-modern-input" [(ngModel)]="app.authEmail"
             id="register-email" name="registerEmail" maxlength="254"
@@ -91,6 +94,9 @@
             (ngModelChange)="app.clearAuthFieldError('email')">
           @if (app.authEmailVerifiedByGoogle) {
           <span class="auth-field-hint text-emerald-600"><i class="fa-solid fa-circle-check"></i> Correo verificado con Google</span>
+          }
+          @if (!app.authEmailVerifiedByGoogle) {
+          <span class="auth-field-hint">Te enviaremos un código de confirmación a este correo.</span>
           }
           @if (app.authFieldErrors.email) { <span class="auth-field-error">{{ app.authFieldErrors.email }}</span> }
         </div>
