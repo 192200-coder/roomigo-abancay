@@ -70,6 +70,13 @@ Queda para después:
 2. **Mercado Pago:** crear una aplicación propia de RoomiGo (separada de la de práctica) y configurar su webhook de
    producción.
 
+## 📈 Calidad, SEO y analítica (laboratorio de PageSpeed y Search Console)
+
+Hecho el 27/11: mejoras de rendimiento, accesibilidad y SEO medidas con Lighthouse
+([`auditoria/lighthouse-local.md`](auditoria/lighthouse-local.md)) y Google Analytics 4 con consentimiento, listo para
+activar. Guía de PageSpeed Insights, Search Console y GA4: [`analitica-google.md`](analitica-google.md).
+Pendiente de diseño: LCP del inicio en móvil (la primera foto del carrusel llega de la API).
+
 ## 🧹 Deuda técnica menor
 
 - Las fotos se guardan en base64 dentro de la base (`room_images.image_url`): conviene moverlas a un
