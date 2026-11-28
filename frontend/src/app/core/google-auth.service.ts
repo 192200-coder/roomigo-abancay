@@ -38,6 +38,8 @@ export interface PendingGoogleSignup {
   phone: string;
 }
 
+export type GoogleAuthIntent = 'login' | 'register';
+
 /**
  * Inicio de sesión con Google: el botón oficial entrega un ID token firmado por Google,
  * el backend lo verifica (POST /auth/google) y devuelve la sesión de RoomiGo.
@@ -58,10 +60,13 @@ export class GoogleAuthService {
   readonly signedIn = new Subject<{ user: User; isNew: boolean }>();
   /** Errores fuera del paso de rol (token rechazado, cuenta suspendida, sin conexión). */
   readonly failures = new Subject<string>();
+  /** Perfil verificado para precargar el formulario de registro sin crear aún la cuenta. */
+  readonly registrationPrefill = new Subject<PendingGoogleSignup>();
 
   private clientId = '';
   private scriptPromise: Promise<GoogleAccountsId> | null = null;
   private initialized = false;
+  private currentIntent: GoogleAuthIntent = 'login';
   /** Último pedido de dibujo por contenedor: si llegan dos seguidos (tema, activación), gana el último. */
   private readonly renderSeq = new WeakMap<HTMLElement, number>();
 
@@ -76,16 +81,19 @@ export class GoogleAuthService {
   }
 
   /** Dibuja el botón oficial de Google dentro de `parent`. */
-  async renderButton(parent: HTMLElement, options: { text: 'signin_with' | 'signup_with' | 'continue_with'; dark: boolean }): Promise<void> {
+  async renderButton(parent: HTMLElement, options: {
+    text: 'signin_with' | 'signup_with' | 'continue_with'; dark: boolean; intent?: GoogleAuthIntent;
+  }): Promise<void> {
     if (!this.clientId) return;
     const seq = (this.renderSeq.get(parent) ?? 0) + 1;
     this.renderSeq.set(parent, seq);
     const gis = await this.loadScript();
     if (this.renderSeq.get(parent) !== seq) return; // otro pedido más reciente ya lo dibuja
+    this.currentIntent = options.intent ?? 'login';
     if (!this.initialized) {
       gis.initialize({
         client_id: this.clientId,
-        callback: response => this.zone.run(() => this.submit(response.credential, null)),
+        callback: response => this.zone.run(() => this.submit(response.credential, null, undefined, this.currentIntent)),
         ux_mode: 'popup',
         auto_select: false,
         cancel_on_tap_outside: true,
@@ -126,13 +134,13 @@ export class GoogleAuthService {
 
   private submit(credential: string, role: UserRole | null, profile?: {
     firstName: string; lastName: string; phone: string;
-  }): void {
+  }, intent: GoogleAuthIntent = 'login'): void {
     this.loading.set(true);
     this.pendingError.set('');
     this.auth.googleLogin(credential, role, profile).subscribe({
       next: res => {
         this.loading.set(false);
-        this.handleResponse(credential, res.data, role !== null);
+        this.handleResponse(credential, res.data, role !== null, intent);
       },
       error: (err: HttpErrorResponse) => {
         this.loading.set(false);
@@ -147,8 +155,12 @@ export class GoogleAuthService {
     });
   }
 
-  private handleResponse(credential: string, data: GoogleLoginResponse, isNew: boolean): void {
+  private handleResponse(credential: string, data: GoogleLoginResponse, isNew: boolean, intent: GoogleAuthIntent): void {
     if (data.roleRequired && data.profile) {
+      if (intent === 'register') {
+        this.registrationPrefill.next({ credential, ...data.profile, phone: '' });
+        return;
+      }
       this.pending.set({ credential, ...data.profile, phone: '' });
       return;
     }

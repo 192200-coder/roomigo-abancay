@@ -156,6 +156,7 @@ export class App implements OnInit {
 
   // Auth Form State
   authEmail = '';
+  authEmailVerifiedByGoogle = false;
   authPassword = '';
   authConfirmPassword = '';
   readonly showAuthPassword = signal<boolean>(false);
@@ -2499,6 +2500,7 @@ export class App implements OnInit {
 
   resetAuthForm(): void {
     this.authEmail = '';
+    this.authEmailVerifiedByGoogle = false;
     this.authPassword = '';
     this.authConfirmPassword = '';
     this.showAuthPassword.set(false);
@@ -2792,6 +2794,18 @@ export class App implements OnInit {
   // ACCESO CON GOOGLE (flujo en GoogleAuthService)
   // ==========================================
   private setupGoogleSignIn(): void {
+    this.googleAuth.registrationPrefill.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(profile => {
+      this.authMode.set('register');
+      this.authEmail = profile.email;
+      this.authFirstName = profile.firstName;
+      this.authLastName = profile.lastName;
+      this.authPhone = profile.phone;
+      this.authEmailVerifiedByGoogle = true;
+      this.authError = '';
+      this.authSuccessMessage = 'Correo verificado con Google. Completa los demás campos para crear tu cuenta.';
+      this.showAuthModal.set(true);
+      this.cdr.markForCheck();
+    });
     this.googleAuth.signedIn.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ user, isNew }) => {
       this.closeAuth();
       this.showToast(isNew ? `¡Bienvenido a RoomiGo, ${user.firstName}!` : `¡Bienvenido de nuevo, ${user.firstName}!`, 'success');

@@ -2,7 +2,7 @@
         <!-- Social Register Shortcut (Solo Google) -->
         @if (app.googleAuth.enabled()) {
         <div class="social-auth-container animate-fade-in">
-          <app-google-button text="signup_with"></app-google-button>
+          <app-google-button text="signup_with" intent="register"></app-google-button>
 
           <div class="social-separator">
             <span class="social-separator-line"></span>
@@ -85,7 +85,11 @@
           <input type="email" class="form-input auth-modern-input" [(ngModel)]="app.authEmail"
             id="register-email" name="registerEmail" maxlength="254"
             pattern="[^\\s@]+@(gmail|hotmail|outlook)\\.com"
-            required autocomplete="email" placeholder="correo@ejemplo.com">
+            required autocomplete="email" placeholder="correo@ejemplo.com"
+            [readonly]="app.authEmailVerifiedByGoogle">
+          @if (app.authEmailVerifiedByGoogle) {
+          <span class="auth-field-hint text-emerald-600"><i class="fa-solid fa-circle-check"></i> Correo verificado con Google</span>
+          }
         </div>
 
         <div class="form-group auth-field-group">

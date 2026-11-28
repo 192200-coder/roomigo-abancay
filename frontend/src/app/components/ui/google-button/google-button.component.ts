@@ -1,5 +1,5 @@
 import { Component, ElementRef, effect, inject, input, signal, viewChild } from '@angular/core';
-import { GoogleAuthService } from '../../../core/google-auth.service';
+import { GoogleAuthIntent, GoogleAuthService } from '../../../core/google-auth.service';
 import { ThemeService } from '../../../core/theme.service';
 
 /**
@@ -43,6 +43,7 @@ export class GoogleButtonComponent {
   readonly google = inject(GoogleAuthService);
   private readonly theme = inject(ThemeService);
   readonly text = input<'signin_with' | 'signup_with' | 'continue_with'>('continue_with');
+  readonly intent = input<GoogleAuthIntent>('login');
   readonly loadFailed = signal(false);
 
   private readonly slot = viewChild<ElementRef<HTMLDivElement>>('slot');
@@ -52,7 +53,7 @@ export class GoogleButtonComponent {
       const host = this.slot()?.nativeElement;
       if (!host || !this.google.enabled()) return;
       const dark = this.theme.isDark(); // se vuelve a dibujar si cambia el tema
-      this.google.renderButton(host, { text: this.text(), dark })
+      this.google.renderButton(host, { text: this.text(), dark, intent: this.intent() })
         .then(() => this.loadFailed.set(false))
         .catch(() => this.loadFailed.set(true));
     });
