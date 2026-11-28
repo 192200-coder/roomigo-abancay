@@ -51,3 +51,26 @@ drop trigger if exists profiles_set_updated_at on public.profiles;
 create trigger profiles_set_updated_at
 before update on public.profiles
 for each row execute function public.set_profiles_updated_at();
+
+-- Recupera perfiles de cuentas que ya existían en RoomiGo antes de activar
+-- Supabase Auth. La relación se hace por correo verificado, nunca por ID.
+insert into public.profiles (id, email, first_name, last_name, role, phone)
+select
+  au.id,
+  lower(au.email),
+  ru.first_name,
+  ru.last_name,
+  rr.name,
+  regexp_replace(ru.phone, '[^0-9]', '', 'g')
+from auth.users au
+join public.users ru on lower(ru.email) = lower(au.email)
+join public.roles rr on rr.id = ru.role_id
+where rr.name in ('ROLE_TENANT', 'ROLE_OWNER')
+  and regexp_replace(coalesce(ru.phone, ''), '[^0-9]', '', 'g') ~ '^[0-9]{9}$'
+on conflict (id) do update set
+  email = excluded.email,
+  first_name = excluded.first_name,
+  last_name = excluded.last_name,
+  role = excluded.role,
+  phone = excluded.phone,
+  updated_at = now();

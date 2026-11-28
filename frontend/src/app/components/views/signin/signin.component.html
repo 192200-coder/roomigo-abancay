@@ -15,7 +15,7 @@
       <div class="rg-signin-card__heading">
         <p class="rg-eyebrow">ACCESO A ROOMIGO</p>
         <h2>Qué bueno verte de nuevo.</h2>
-        <p>Entra con Google o con el correo de tu cuenta RoomiGo.</p>
+        <p>Ingresa con el correo y la contraseña de tu cuenta RoomiGo.</p>
       </div>
 
       @if (app.authError) {
@@ -29,14 +29,6 @@
         <div class="rg-signin-success" role="status">
           <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
           <span>{{ app.authSuccessMessage }}</span>
-        </div>
-      }
-
-      <!-- Acceso con Google: si es la primera vez, se elige inquilino o propietario en el paso siguiente -->
-      @if (app.googleAuth.enabled()) {
-        <div class="rg-signin-google">
-          <app-google-button text="signin_with"></app-google-button>
-          <div class="rg-signin-divider" role="separator"><span>o con tu correo</span></div>
         </div>
       }
 

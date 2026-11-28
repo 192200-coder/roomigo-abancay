@@ -10,6 +10,7 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
@@ -29,6 +30,7 @@ public class SupabaseTokenVerifier {
         } else {
             NimbusJwtDecoder configured = NimbusJwtDecoder
                     .withJwkSetUri(issuer + "/.well-known/jwks.json")
+                    .jwsAlgorithm(SignatureAlgorithm.ES256)
                     .build();
             configured.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
                     new JwtTimestampValidator(),

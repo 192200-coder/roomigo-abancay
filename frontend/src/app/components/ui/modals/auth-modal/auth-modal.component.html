@@ -90,19 +90,6 @@
 
         <!-- ==================== MODO 1: LOGIN ==================== -->
         @if (app.authMode() === 'login') {
-        <!-- Social Authentication (Solo Google) -->
-        @if (app.googleAuth.enabled()) {
-        <div class="social-auth-container auth-google-panel animate-fade-in">
-          <app-google-button text="signin_with"></app-google-button>
-
-          <div class="social-separator auth-google-separator">
-            <span class="social-separator-line"></span>
-            <span class="social-separator-text">o con tu correo electrónico</span>
-            <span class="social-separator-line"></span>
-          </div>
-        </div>
-        }
-
         <div class="form-group auth-field-group">
           <label class="form-label">
             <span>Correo Electrónico</span>

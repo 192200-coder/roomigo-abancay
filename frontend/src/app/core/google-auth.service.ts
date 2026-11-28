@@ -42,7 +42,11 @@ export class GoogleAuthService {
     this.loading.set(true);
     this.pendingError.set('');
     const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google', options: { redirectTo: window.location.origin }
+      provider: 'google',
+      options: {
+        redirectTo: window.location.origin,
+        queryParams: { prompt: 'select_account', access_type: 'offline' }
+      }
     });
     if (error) {
       this.loading.set(false);
