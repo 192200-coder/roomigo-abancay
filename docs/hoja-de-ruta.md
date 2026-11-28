@@ -59,13 +59,14 @@ La Fase 6 quedó hecha el 26 de noviembre. Queda:
 
 El backend se publica en Render con una base **Supabase nueva y propia**: guía paso a paso en
 [`despliegue-render.md`](despliegue-render.md) y configuración en [`render.yaml`](../render.yaml) (Blueprint).
-El despliegue anterior (Render y Vercel del compañero) sigue apuntando a sus repositorios y no se toca.
+Backend publicado el 27 de noviembre en `https://roomigo-api.onrender.com`. El despliegue anterior (Render y Vercel
+del compañero) sigue apuntando a sus repositorios y no se toca. Lo que solo puede hacer el dueño de las cuentas,
+con las reglas para no pagar nunca: [`pendientes-manuales.md`](pendientes-manuales.md).
 
 Queda para después:
 
-1. **Frontend:** Vercel (o sitio estático) con *Root Directory* `frontend`; actualizar en `frontend/vercel.json` la
-   URL del backend nuevo, agregar el dominio en `APP_CORS_ALLOWED_ORIGINS`, `MP_BACK_URL_BASE` y en los orígenes
-   autorizados de Google Cloud Console.
+1. **Frontend:** Vercel Hobby, plan en [`despliegue-vercel.md`](despliegue-vercel.md) (`vercel.json` ya apunta a
+   `roomigo-api.onrender.com`).
 2. **Mercado Pago:** crear una aplicación propia de RoomiGo (separada de la de práctica) y configurar su webhook de
    producción.
 

@@ -1,8 +1,13 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "angular",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist/frontend/browser",
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- .",
   "rewrites": [
     {
       "source": "/api/v1/:path*",
-      "destination": "https://backendroomigo.onrender.com/api/v1/:path*"
+      "destination": "https://roomigo-api.onrender.com/api/v1/:path*"
     },
     {
       "source": "/(.*)",
