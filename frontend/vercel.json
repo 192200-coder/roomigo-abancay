@@ -3,7 +3,7 @@
   "framework": "angular",
   "buildCommand": "npm run build",
   "outputDirectory": "dist/frontend/browser",
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- .",
+  "ignoreCommand": "[ -n \"$VERCEL_GIT_PREVIOUS_SHA\" ] && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- .",
   "rewrites": [
     {
       "source": "/api/v1/:path*",

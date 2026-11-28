@@ -97,6 +97,7 @@ Si la primera carga muestra «No se pudieron cargar…», el backend estaba dorm
 | Errores 502/504 o `ROUTER_EXTERNAL_TARGET_ERROR` en `/api/v1` | El backend estaba despertando (Vercel espera 120 s). Abre `/health`, espera a que diga `UP` y recarga |
 | Google dice «origin_mismatch» o el botón no aparece | El dominio no está en los orígenes autorizados (paso 5) o Google aún no lo aplicó |
 | Google dice «Acceso bloqueado: la app no completó la verificación» | La cuenta no está en los usuarios de prueba: agrégala o publica la app (paso 5) |
+| «The deployment was canceled because the Ignored Build Step command returned exit code 0» | No hubo cambios en `frontend/` desde el último despliegue publicado, así que no hacía falta construir. Para forzarlo: **Deployments → ⋯ → Redeploy** |
 | Al recargar una ruta como `/buscar` sale 404 | Falta la reescritura a `index.html`: revisa que `vercel.json` esté en `frontend/` |
 
 ## Lo que hay que saber del plan gratis
@@ -109,4 +110,5 @@ Si la primera carga muestra «No se pudieron cargar…», el backend estaba dorm
 - Límites de Hobby que nos importan: 100 GB de transferencia y 100 despliegues por día; un proyecto académico
   queda muy lejos.
 - Cada push a `main` que toque `frontend/` vuelve a desplegar el frontend. Los cambios solo en `api/` o `docs/`
-  no gastan despliegues: `ignoreCommand` en `vercel.json` salta la construcción si `frontend/` no cambió.
+  no gastan despliegues: `ignoreCommand` en `vercel.json` compara con el último despliegue publicado
+  (`VERCEL_GIT_PREVIOUS_SHA`) y salta la construcción si `frontend/` no cambió. Sin despliegue previo, siempre construye.
