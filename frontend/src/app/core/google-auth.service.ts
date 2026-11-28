@@ -29,7 +29,7 @@ declare global {
 const GSI_SRC = 'https://accounts.google.com/gsi/client';
 // El client ID web de Google no es un secreto. Se deja como respaldo para que
 // el botón siga visible durante el arranque o suspensión temporal de Render.
-const PUBLIC_GOOGLE_CLIENT_ID = '951464227762-4c201pmn5q221dj9j75elfp186498crd.apps.googleusercontent.com';
+const PUBLIC_GOOGLE_CLIENT_ID = '951464227762-enh3d2tcg052s62fgqlm9vui0t8ltffs.apps.googleusercontent.com';
 
 /** Paso intermedio de la primera vez: Google ya validó a la persona, falta el rol. */
 export interface PendingGoogleSignup {
