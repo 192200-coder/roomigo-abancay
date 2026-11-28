@@ -4,4 +4,4 @@
  * Vacío = Analytics desactivado (no se muestra el aviso ni se carga nada de Google).
  * Guía: docs/analitica-google.md
  */
-export const GA_MEASUREMENT_ID = '';
+export const GA_MEASUREMENT_ID = 'G-BFCD3G3GD4';
