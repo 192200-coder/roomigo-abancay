@@ -38,17 +38,14 @@
       <div class="auth-segmented-nav" role="tablist">
         <button type="button" class="auth-segment-tab" [class.active]="app.authMode() === 'login'"
           (click)="app.switchAuthMode('login')">
-          <i class="fa-solid fa-arrow-right-to-bracket"></i>
           <span>Iniciar Sesión</span>
         </button>
         <button type="button" class="auth-segment-tab" [class.active]="app.authMode() === 'register'"
           (click)="app.switchAuthMode('register')">
-          <i class="fa-solid fa-user-plus"></i>
           <span>Crear Cuenta</span>
         </button>
         @if (app.authMode() === 'forgot') {
         <button type="button" class="auth-segment-tab active" (click)="app.switchAuthMode('forgot')">
-          <i class="fa-solid fa-key"></i>
           <span>Recuperar</span>
         </button>
         }
@@ -108,7 +105,6 @@
 
         <div class="form-group auth-field-group">
           <label class="form-label">
-            <i class="fa-regular fa-envelope field-icon"></i>
             <span>Correo Electrónico</span>
           </label>
           <input type="email" class="form-input auth-modern-input" [(ngModel)]="app.authEmail"
@@ -118,7 +114,6 @@
         <div class="form-group auth-field-group">
           <div class="label-with-hint">
             <label class="form-label">
-              <i class="fa-solid fa-lock field-icon"></i>
               <span>Contraseña</span>
             </label>
           </div>

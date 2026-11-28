@@ -84,8 +84,71 @@
 }
 
 .auth-register-form .role-card {
-  min-height: 92px;
-  border-radius: 14px;
+  position: relative;
+  display: grid;
+  min-height: 68px;
+  grid-template-columns: 32px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-content: center;
+  padding: 12px 32px 12px 12px;
+  border: 1px solid var(--ui-border, rgba(15, 23, 42, 0.12));
+  border-radius: 12px;
+  text-align: left;
+  background: var(--ui-surface, #ffffff);
+  transition: border-color 160ms cubic-bezier(0.16, 1, 0.3, 1), background 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1), transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.auth-register-form .role-card:hover {
+  border-color: var(--ui-border-strong, #cbd5e1);
+  background: var(--ui-surface-muted, #f8fafc);
+}
+
+.auth-register-form .role-card.selected {
+  border-color: var(--ui-accent, #2563eb);
+  background: var(--ui-accent-soft, rgba(37, 99, 235, 0.06));
+  box-shadow: inset 0 0 0 1px var(--ui-accent, #2563eb);
+}
+
+.auth-register-form .role-card-icon-wrap {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  grid-row: 1 / span 2;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--ui-accent, #2563eb);
+  background: var(--ui-accent-soft, rgba(37, 99, 235, 0.1));
+}
+
+.auth-register-form .role-card-title,
+.auth-register-form .role-card-sub {
+  text-align: left;
+}
+
+.auth-register-form .role-card-title {
+  color: var(--ui-text, #0f172a);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.auth-register-form .role-card-sub {
+  color: var(--ui-text-muted, #64748b);
+  font-size: 11px;
+}
+
+.role-card-check {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--ui-on-accent, #ffffff);
+  background: var(--ui-accent, #2563eb);
+  font-size: 10px;
 }
 
 .auth-register-form .role-card:active,

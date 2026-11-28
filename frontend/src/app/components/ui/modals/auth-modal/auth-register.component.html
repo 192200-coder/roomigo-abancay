@@ -13,15 +13,9 @@
         }
 
         <form class="auth-register-form" (ngSubmit)="app.submitAuth()">
-          <div class="auth-register-intro">
-            <span class="auth-register-step">01 <span>·</span> Tu perfil</span>
-            <h3>Empieza por lo esencial</h3>
-            <p>Completa tus datos para acceder a tu espacio RoomiGo.</p>
-          </div>
           <div class="form-row auth-names-grid">
           <div class="form-group auth-field-group">
             <label class="form-label" for="register-first-name">
-              <i class="fa-regular fa-user field-icon"></i>
               <span>Nombre</span>
             </label>
             <input type="text" class="form-input auth-modern-input" [(ngModel)]="app.authFirstName"
@@ -30,7 +24,6 @@
           </div>
           <div class="form-group auth-field-group">
             <label class="form-label" for="register-last-name">
-              <i class="fa-regular fa-user field-icon"></i>
               <span>Apellido</span>
             </label>
             <input type="text" class="form-input auth-modern-input" [(ngModel)]="app.authLastName"
@@ -41,7 +34,6 @@
 
         <div class="form-group auth-field-group">
           <label class="form-label">
-            <i class="fa-solid fa-users-gear field-icon"></i>
             <span>¿Cómo usarás RoomiGo?</span>
           </label>
           <div class="role-selector-cards role-selector-2">
@@ -52,6 +44,9 @@
               </div>
               <span class="role-card-title">Inquilino</span>
               <small class="role-card-sub">Busco Cuarto</small>
+              @if (app.authRole === 'ROLE_TENANT') {
+              <span class="role-card-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+              }
             </label>
 
             <label class="role-card" [class.selected]="app.authRole === 'ROLE_OWNER'">
@@ -61,6 +56,9 @@
               </div>
               <span class="role-card-title">Propietario</span>
               <small class="role-card-sub">Tengo Cuartos</small>
+              @if (app.authRole === 'ROLE_OWNER') {
+              <span class="role-card-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+              }
             </label>
 
           </div>
@@ -68,7 +66,6 @@
 
         <div class="form-group auth-field-group">
           <label class="form-label" for="register-phone">
-            <i class="fa-brands fa-whatsapp field-icon text-emerald"></i>
             <span>Teléfono móvil (opcional)</span>
           </label>
           <input type="tel" class="form-input auth-modern-input" [(ngModel)]="app.authPhone"
@@ -79,7 +76,6 @@
 
         <div class="form-group auth-field-group">
           <label class="form-label" for="register-email">
-            <i class="fa-regular fa-envelope field-icon"></i>
             <span>Correo Electrónico</span>
           </label>
           <input type="email" class="form-input auth-modern-input" [(ngModel)]="app.authEmail"
@@ -95,7 +91,6 @@
         <div class="form-group auth-field-group">
           <div class="label-with-hint">
             <label class="form-label" for="register-password">
-              <i class="fa-solid fa-lock field-icon"></i>
               <span>Contraseña</span>
             </label>
             <span class="field-hint">Mínimo 8 caracteres</span>
@@ -140,7 +135,6 @@
         <div class="form-group auth-field-group">
           <div class="label-with-hint">
             <label class="form-label" for="register-confirm-password">
-              <i class="fa-solid fa-shield-halved field-icon text-indigo"></i>
               <span>Confirmar Contraseña</span>
             </label>
             @if (app.authConfirmPassword && app.authPassword !== app.authConfirmPassword) {
