@@ -20,6 +20,7 @@ import com.roomix.api.dto.request.GoogleLoginRequestDto;
 import com.roomix.api.dto.response.GoogleConfigResponseDto;
 import com.roomix.api.dto.response.GoogleLoginResponseDto;
 import com.roomix.api.service.GoogleAuthService;
+import com.roomix.api.security.supabase.SupabaseTokenVerifier;
 
 @RestController
 @RequestMapping({"/api/v1/auth", "/api/auth"})
@@ -30,6 +31,7 @@ public class AuthController {
     private final AuthService authService;
     private final AccountService accountService;
     private final GoogleAuthService googleAuthService;
+    private final SupabaseTokenVerifier supabaseTokenVerifier;
 
     @PostMapping("/register")
     @Operation(summary = "Registro de usuario", description = "Registra un nuevo Propietario o Inquilino en el sistema.")
@@ -89,6 +91,17 @@ public class AuthController {
     public ResponseEntity<ApiResponseDto<GoogleLoginResponseDto>> google(@Valid @RequestBody GoogleLoginRequestDto request) {
         GoogleLoginResponseDto response = googleAuthService.login(request);
         String message = response.isRoleRequired() ? "Elige cómo usarás RoomiGo" : "Inicio de sesión con Google exitoso";
+        return ResponseEntity.ok(ApiResponseDto.success(message, response));
+    }
+
+    @PostMapping("/supabase")
+    @Operation(summary = "Intercambiar sesión de Supabase por una sesión de RoomiGo",
+            description = "Verifica el JWT firmado por Supabase y entrega el JWT propio del backend.")
+    public ResponseEntity<ApiResponseDto<GoogleLoginResponseDto>> supabase(
+            @Valid @RequestBody GoogleLoginRequestDto request) {
+        GoogleLoginResponseDto response = googleAuthService.loginVerified(
+                supabaseTokenVerifier.verify(request.getCredential()), request);
+        String message = response.isRoleRequired() ? "Completa tu registro" : "Inicio de sesión con Google exitoso";
         return ResponseEntity.ok(ApiResponseDto.success(message, response));
     }
 }

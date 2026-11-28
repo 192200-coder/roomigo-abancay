@@ -35,7 +35,8 @@ public class RegisterRequestDto {
     @Pattern(regexp = PasswordRules.PATTERN, message = PasswordRules.PATTERN_MESSAGE)
     private String password;
 
-    @Pattern(regexp = PasswordRules.PHONE_PATTERN, message = PasswordRules.PHONE_MESSAGE)
+    @NotBlank(message = "El teléfono móvil es obligatorio")
+    @Pattern(regexp = "^9\\d{8}$", message = "El teléfono debe contener exactamente 9 dígitos")
     private String phone;
 
     @NotNull(message = "El rol es obligatorio")

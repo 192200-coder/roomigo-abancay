@@ -56,6 +56,12 @@ public class GoogleAuthService {
             throw new BadRequestException("El acceso con Google no está disponible. Usa correo y contraseña.");
         }
         GoogleIdentity identity = verifier.verify(request.getCredential());
+        return loginVerified(identity, request);
+    }
+
+    /** Crea o enlaza la cuenta a partir de una identidad ya verificada por un proveedor confiable. */
+    @Transactional
+    public GoogleLoginResponseDto loginVerified(GoogleIdentity identity, GoogleLoginRequestDto request) {
         if (!identity.emailVerified() || isBlank(identity.email())) {
             throw new UnauthorizedException("Tu cuenta de Google no tiene un correo verificado.");
         }
@@ -78,7 +84,7 @@ public class GoogleAuthService {
             if (firstName.length() < 2 || lastName.length() < 2) {
                 throw new BadRequestException("Completa tu nombre y apellido para crear tu cuenta.");
             }
-            if (!inputSanitizer.isValidPhone(request.getPhone())) {
+            if (request.getPhone() == null || !request.getPhone().matches("9\\d{8}")) {
                 throw new BadRequestException("Ingresa un teléfono peruano válido o déjalo vacío.");
             }
             user = createUser(identity, email, request.getRole(), firstName, lastName, request.getPhone());

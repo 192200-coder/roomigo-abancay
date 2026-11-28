@@ -76,6 +76,16 @@ import {
   PaymentStatusResult
 } from './core/models';
 
+interface AuthFieldErrors {
+  firstName?: string;
+  lastName?: string;
+  role?: string;
+  phone?: string;
+  email?: string;
+  password?: string;
+  confirmPassword?: string;
+}
+
 import { ViewEncapsulation } from '@angular/core';
 @Component({
   selector: 'app-root',
@@ -164,7 +174,8 @@ export class App implements OnInit {
   authFirstName = '';
   authLastName = '';
   authPhone = '';
-  authRole: UserRole = 'ROLE_TENANT';
+  authRole: UserRole | '' = '';
+  authFieldErrors: AuthFieldErrors = {};
   authError = '';
   authSuccessMessage = '';
   authLoading = false;
@@ -2508,7 +2519,8 @@ export class App implements OnInit {
     this.authFirstName = '';
     this.authLastName = '';
     this.authPhone = '';
-    this.authRole = 'ROLE_TENANT';
+    this.authRole = '';
+    this.authFieldErrors = {};
     this.authError = '';
     this.authSuccessMessage = '';
     this.authOtpCode = '';
@@ -2522,6 +2534,22 @@ export class App implements OnInit {
 
   sanitizeAuthPhone(value: string): string {
     return (value || '').replace(/\D/g, '').slice(0, 9);
+  }
+
+  clearAuthFieldError(field: keyof AuthFieldErrors): void {
+    if (this.authFieldErrors[field]) {
+      const { [field]: _removed, ...remaining } = this.authFieldErrors;
+      this.authFieldErrors = remaining;
+    }
+  }
+
+  private showFirstAuthFieldError(errors: AuthFieldErrors): void {
+    this.authFieldErrors = errors;
+    const firstField = Object.keys(errors)[0];
+    if (!firstField) return;
+    window.setTimeout(() => {
+      document.getElementById(`register-${firstField}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
   }
 
   authPasswordHasMinLength(): boolean {
@@ -2562,6 +2590,33 @@ export class App implements OnInit {
     const emailVal = this.authEmail.trim();
     const passwordVal = this.authPassword;
     const isRegister = this.authMode() === 'register';
+
+    if (isRegister) {
+      const firstName = this.authFirstName.trim();
+      const lastName = this.authLastName.trim();
+      const phone = this.sanitizeAuthPhone(this.authPhone);
+      const errors: AuthFieldErrors = {};
+
+      if (!firstName || firstName.length < 2 || firstName.length > 50) errors.firstName = 'Por favor, ingresa tu nombre.';
+      if (!lastName || lastName.length < 2 || lastName.length > 50) errors.lastName = 'Por favor, ingresa tu apellido.';
+      if (!this.authRole) errors.role = 'Selecciona si buscas cuarto o tienes cuartos.';
+      if (!/^\d{9}$/.test(phone)) errors.phone = 'Ingresa tu número de celular de 9 dígitos.';
+      if (!this.isAllowedEmail(emailVal)) errors.email = 'Ingresa un correo electrónico válido.';
+      if (!this.authPasswordIsValid()) errors.password = 'La contraseña debe cumplir con los 4 requisitos de seguridad.';
+      if (!this.authConfirmPassword) errors.confirmPassword = 'Confirma tu contraseña.';
+      else if (passwordVal !== this.authConfirmPassword) errors.confirmPassword = 'Las contraseñas no coinciden';
+
+      if (errors.phone) errors.phone = 'Ingresa tu n\u00famero de celular de 9 d\u00edgitos.';
+      if (errors.email) errors.email = 'Ingresa un correo electr\u00f3nico v\u00e1lido.';
+      if (errors.password) errors.password = 'La contrase\u00f1a debe cumplir con los 4 requisitos de seguridad.';
+      if (errors.confirmPassword && !this.authConfirmPassword) errors.confirmPassword = 'Confirma tu contrase\u00f1a.';
+
+      if (Object.keys(errors).length) {
+        this.showFirstAuthFieldError(errors);
+        return;
+      }
+      this.authFieldErrors = {};
+    }
 
     // Validación rápida e instantánea de campos requeridos
     if (!emailVal && !passwordVal) {
@@ -2612,10 +2667,6 @@ export class App implements OnInit {
         this.authError = 'La contraseña debe tener 8 caracteres e incluir una mayúscula, un número y un símbolo.';
         return;
       }
-      if (this.authPhone && this.sanitizeAuthPhone(this.authPhone).length !== 9) {
-        this.authError = 'El celular debe contener exactamente 9 dígitos de Perú.';
-        return;
-      }
       if (!this.authConfirmPassword) {
         this.authError = 'Por favor confirma tu contraseña.';
         return;
@@ -2659,8 +2710,8 @@ export class App implements OnInit {
         lastName: this.authLastName.trim(),
         email: emailVal,
         password: passwordVal,
-        phone: this.authPhone.trim() || undefined,
-        role: this.authRole
+        phone: this.authPhone.trim(),
+        role: this.authRole as UserRole
       }).subscribe({
         next: res => {
           this.authLoading = false;

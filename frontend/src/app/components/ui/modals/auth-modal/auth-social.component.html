@@ -1,19 +1,21 @@
 @if (google.pending(); as person) {
-  <div class="modal-backdrop">
+  <div class="modal-backdrop google-onboarding-backdrop">
     <div class="modal-dialog modal-auth-dialog modal-google-dialog animate-scale-up" role="dialog"
       aria-modal="true" aria-labelledby="google-role-title" (click)="$event.stopPropagation()">
-      <button type="button" class="modal-close" (click)="cancel()" aria-label="Cancelar"><i class="fa-solid fa-xmark"></i></button>
+      <button type="button" class="modal-close" (click)="cancel()" aria-label="Cancelar registro" title="Cancelar">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
 
-      <!-- Saludo con los datos que compartió Google -->
-      <div class="google-auth-header">
+      <header class="google-auth-header">
         @if (person.picture) {
-          <img class="google-role-avatar" [src]="person.picture" alt="" referrerpolicy="no-referrer" width="56" height="56">
+          <img class="google-role-avatar" [src]="person.picture" alt="" referrerpolicy="no-referrer" width="64" height="64">
         } @else {
           <div class="google-role-avatar google-role-avatar--initial" aria-hidden="true">{{ person.firstName.charAt(0) }}</div>
         }
-        <h3 class="google-auth-title" id="google-role-title">Completa tu perfil</h3>
-        <p class="google-auth-subtitle">Google verificó <strong>{{ person.email }}</strong>. Solo falta completar tus datos.</p>
-      </div>
+        <span class="google-onboarding-kicker"><i class="fa-solid fa-wand-magic-sparkles"></i> Un último paso</span>
+        <h3 class="google-auth-title" id="google-role-title">Completa tu registro</h3>
+        <p class="google-auth-subtitle">Tu cuenta de Google ya está verificada. Solo necesitamos dos datos para personalizar RoomiGo.</p>
+      </header>
 
       <div class="modal-body google-modal-body">
         @if (google.pendingError()) {
@@ -22,57 +24,68 @@
           </div>
         }
 
-        <div class="google-profile-fields">
-          <label class="auth-field-group">
-            <span class="form-label">Nombre</span>
-            <input class="form-control" name="googleFirstName" [(ngModel)]="firstName" autocomplete="given-name" maxlength="50">
-          </label>
-          <label class="auth-field-group">
-            <span class="form-label">Apellido</span>
-            <input class="form-control" name="googleLastName" [(ngModel)]="lastName" autocomplete="family-name" maxlength="50">
-          </label>
-          <label class="auth-field-group google-phone-field">
-            <span class="form-label">Teléfono <small>(opcional)</small></span>
-            <input class="form-control" name="googlePhone" [(ngModel)]="phone" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="999 999 999">
-          </label>
-        </div>
-
-        <div class="form-group auth-field-group mb-4" role="radiogroup" aria-label="¿Cómo usarás RoomiGo?">
-          <label class="form-label text-xs uppercase tracking-wider text-slate-500 font-semibold mb-2">¿Cómo usarás RoomiGo primero?</label>
-          <div class="role-selector-cards role-selector-2">
-            <label class="role-card" [class.selected]="role() === 'ROLE_TENANT'">
-              <input type="radio" name="googleRole" value="ROLE_TENANT"
-                [checked]="role() === 'ROLE_TENANT'" (change)="choose('ROLE_TENANT')">
-              <i class="fa-solid fa-person-shelter"></i>
-              <span>Inquilino</span>
-              <small>Busco dónde vivir</small>
+        <section class="google-profile-card" aria-label="Datos de tu cuenta de Google">
+          <div class="google-profile-card__heading">
+            <span class="google-profile-card__icon"><i class="fa-brands fa-google"></i></span>
+            <div><strong>Datos de Google</strong><span>Se completan automáticamente</span></div>
+            <i class="fa-solid fa-lock google-profile-card__lock" aria-hidden="true"></i>
+          </div>
+          <div class="google-profile-fields">
+            <label class="auth-field-group">
+              <span class="form-label">Nombre</span>
+              <input class="form-control google-readonly-input" name="googleFirstName" [ngModel]="person.firstName" readonly autocomplete="given-name">
             </label>
-
-            <label class="role-card" [class.selected]="role() === 'ROLE_OWNER'">
-              <input type="radio" name="googleRole" value="ROLE_OWNER"
-                [checked]="role() === 'ROLE_OWNER'" (change)="choose('ROLE_OWNER')">
-              <i class="fa-solid fa-key"></i>
-              <span>Propietario</span>
-              <small>Publico inmuebles</small>
+            <label class="auth-field-group">
+              <span class="form-label">Apellido</span>
+              <input class="form-control google-readonly-input" name="googleLastName" [ngModel]="person.lastName" readonly autocomplete="family-name">
+            </label>
+            <label class="auth-field-group google-email-field">
+              <span class="form-label">Correo electrónico</span>
+              <input class="form-control google-readonly-input" name="googleEmail" [ngModel]="person.email" readonly autocomplete="email">
             </label>
           </div>
-        </div>
+        </section>
 
-        <button type="button" class="btn btn-primary btn-block google-role-confirm"
-          [disabled]="google.loading()" (click)="confirm()">
-          @if (google.loading()) {
-            <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Creando tu cuenta…
-          } @else {
-            Continuar
-          }
+        <section class="google-required-section" aria-label="Datos requeridos para RoomiGo">
+          <div class="google-section-heading">
+            <div><span class="google-section-eyebrow">Para continuar</span><h4>Cuéntanos cómo usarás RoomiGo</h4></div>
+            <span class="google-required-badge">Obligatorio</span>
+          </div>
+
+          <label class="auth-field-group google-phone-field" id="google-phone">
+            <span class="form-label">Teléfono móvil</span>
+            <input class="form-control google-editable-input" name="googlePhone" [(ngModel)]="phone" inputmode="numeric"
+              autocomplete="tel" maxlength="9" placeholder="987 654 321" [class.auth-input-error]="fieldErrors.phone"
+              (ngModelChange)="phone = ($event || '').replace(/\D/g, '').slice(0, 9); clearFieldError('phone')">
+            <span class="google-input-hint">9 dígitos · solo números</span>
+            @if (fieldErrors.phone) { <span class="auth-field-error">{{ fieldErrors.phone }}</span> }
+          </label>
+
+          <div class="form-group auth-field-group google-role-field" id="google-role" role="radiogroup" aria-label="¿Cómo usarás RoomiGo?">
+            <span class="form-label">¿Cómo usarás RoomiGo?</span>
+            <div class="role-selector-cards role-selector-2">
+              <label class="role-card google-role-card" [class.selected]="role() === 'ROLE_TENANT'">
+                <input type="radio" name="googleRole" value="ROLE_TENANT" [checked]="role() === 'ROLE_TENANT'" (change)="choose('ROLE_TENANT')">
+                <span class="google-role-card__icon"><i class="fa-solid fa-person-shelter"></i></span>
+                <span class="role-card-title">Inquilino</span><small>Busco dónde vivir</small>
+                @if (role() === 'ROLE_TENANT') { <span class="role-card-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span> }
+              </label>
+              <label class="role-card google-role-card" [class.selected]="role() === 'ROLE_OWNER'">
+                <input type="radio" name="googleRole" value="ROLE_OWNER" [checked]="role() === 'ROLE_OWNER'" (change)="choose('ROLE_OWNER')">
+                <span class="google-role-card__icon"><i class="fa-solid fa-key"></i></span>
+                <span class="role-card-title">Propietario</span><small>Publico inmuebles</small>
+                @if (role() === 'ROLE_OWNER') { <span class="role-card-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span> }
+              </label>
+            </div>
+            @if (fieldErrors.role) { <span class="auth-field-error">{{ fieldErrors.role }}</span> }
+          </div>
+        </section>
+
+        <button type="button" class="btn btn-primary btn-block google-role-confirm" [disabled]="google.loading()" (click)="confirm()">
+          @if (google.loading()) { <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Guardando… }
+          @else { Continuar a RoomiGo <i class="fa-solid fa-arrow-right" aria-hidden="true"></i> }
         </button>
-
-        <div class="google-privacy-footer">
-          <p>
-            No es definitivo: puedes cambiar de modo cuando quieras en Configuración.
-            Google solo compartió tu nombre, correo y foto.
-          </p>
-        </div>
+        <p class="google-privacy-footer"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Puedes cambiar tu modo de uso más adelante desde Configuración.</p>
       </div>
     </div>
   </div>

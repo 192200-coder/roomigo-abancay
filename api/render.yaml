@@ -1,10 +1,12 @@
 services:
   - type: web
     name: backendroomigo
-    env: docker
+    runtime: docker
     plan: free
-    dockerfilePath: Dockerfile
+    dockerfilePath: ./Dockerfile
     healthCheckPath: /health
     envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
       - key: PORT
-        value: 10000
+        value: "10000"

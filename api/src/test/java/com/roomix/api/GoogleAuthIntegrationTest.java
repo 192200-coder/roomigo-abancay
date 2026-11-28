@@ -170,7 +170,7 @@ class GoogleAuthIntegrationTest {
     private ResultActions google(String role) throws Exception {
         String body = role == null
                 ? "{\"credential\":\"" + TOKEN + "\"}"
-                : "{\"credential\":\"" + TOKEN + "\",\"role\":\"" + role + "\"}";
+                : "{\"credential\":\"" + TOKEN + "\",\"role\":\"" + role + "\",\"firstName\":\"Ana\",\"lastName\":\"Quispe\",\"phone\":\"987654321\"}";
         return mockMvc.perform(post("/api/v1/auth/google").contentType(MediaType.APPLICATION_JSON).content(body));
     }
 

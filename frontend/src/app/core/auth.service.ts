@@ -82,6 +82,18 @@ export class AuthService {
     );
   }
 
+  /** Intercambia el JWT verificado de Supabase por el JWT propio de RoomiGo. */
+  supabaseLogin(credential: string, role: UserRole | null, profile?: {
+    firstName: string; lastName: string; phone: string;
+  }): Observable<ApiResponse<GoogleLoginResponse>> {
+    const body = { credential, ...(role ? { role } : {}), ...(profile ?? {}) };
+    return this.http.post<ApiResponse<GoogleLoginResponse>>(`${this.baseUrl}/supabase`, body).pipe(
+      tap(res => {
+        if (res.success && res.data?.session) this.setSession(res.data.session);
+      })
+    );
+  }
+
   // ==========================================
   // RECUPERACIÓN DE CONTRASEÑA (código de 6 dígitos enviado por correo desde el backend)
   // ==========================================
@@ -134,6 +146,11 @@ export class AuthService {
   private setCurrentUser(user: User): void {
     localStorage.setItem(this.USER_KEY, JSON.stringify(user));
     this.currentUser.set(user);
+  }
+
+  /** Adapta una sesión externa (por ejemplo Supabase) al estado de RoomiGo. */
+  setExternalSession(user: User, accessToken: string): void {
+    this.setSession({ accessToken, tokenType: 'Bearer', user });
   }
 
   logout(): void {
