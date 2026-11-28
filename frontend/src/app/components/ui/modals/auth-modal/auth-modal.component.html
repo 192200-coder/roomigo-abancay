@@ -92,10 +92,10 @@
         @if (app.authMode() === 'login') {
         <!-- Social Authentication (Solo Google) -->
         @if (app.googleAuth.enabled()) {
-        <div class="social-auth-container animate-fade-in">
+        <div class="social-auth-container auth-google-panel animate-fade-in">
           <app-google-button text="signin_with"></app-google-button>
 
-          <div class="social-separator">
+          <div class="social-separator auth-google-separator">
             <span class="social-separator-line"></span>
             <span class="social-separator-text">o con tu correo electrónico</span>
             <span class="social-separator-line"></span>

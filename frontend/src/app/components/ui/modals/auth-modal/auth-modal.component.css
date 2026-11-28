@@ -232,6 +232,29 @@
   transform: scale(0.97);
 }
 
+.auth-google-panel {
+  margin: 0 0 16px;
+  padding: 12px;
+  border: 1px solid var(--ui-border, rgba(15, 23, 42, 0.1));
+  border-radius: 14px;
+  background: var(--ui-surface-muted, #f8fafc);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.auth-google-panel app-google-button {
+  display: block;
+  min-height: 44px;
+}
+
+.auth-google-panel .google-btn-host {
+  min-height: 44px;
+  align-items: center;
+}
+
+.auth-google-separator {
+  margin: 12px 0 0 !important;
+}
+
 .auth-field-group {
   gap: 6px;
 }

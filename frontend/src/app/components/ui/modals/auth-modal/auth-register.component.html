@@ -1,10 +1,10 @@
 @if (app.authMode() === 'register') {
         <!-- Social Register Shortcut (Solo Google) -->
         @if (app.googleAuth.enabled()) {
-        <div class="social-auth-container animate-fade-in">
+        <div class="social-auth-container auth-google-panel animate-fade-in">
           <app-google-button text="signup_with" intent="register"></app-google-button>
 
-          <div class="social-separator">
+          <div class="social-separator auth-google-separator">
             <span class="social-separator-line"></span>
             <span class="social-separator-text">o completa tus datos</span>
             <span class="social-separator-line"></span>
