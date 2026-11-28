@@ -1,6 +1,6 @@
 <!-- ==================== MODAL: EMITIR RESEÑA ==================== -->
 @if (app.showReviewModal(); as isOpen) {
-<div class="modal-backdrop" (click)="app.closeReviewModal()">
+<div class="modal-backdrop">
   <div class="modal-dialog animate-scale-up" (click)="$event.stopPropagation()">
     <button class="modal-close" (click)="app.closeReviewModal()"><i class="fa-solid fa-xmark"></i></button>
 

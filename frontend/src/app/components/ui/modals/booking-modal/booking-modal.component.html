@@ -3,7 +3,7 @@
      ========================================================================= -->
 @if (app.showBookingModal(); as isOpen) {
 @if (app.selectedRoom(); as r) {
-<div class="modal-backdrop" (click)="app.closeBookingModal()">
+<div class="modal-backdrop">
   <div class="modal-dialog modal-booking-dialog animate-scale-up" (click)="$event.stopPropagation()">
     <button class="modal-close" (click)="app.closeBookingModal()"><i class="fa-solid fa-xmark"></i></button>
 

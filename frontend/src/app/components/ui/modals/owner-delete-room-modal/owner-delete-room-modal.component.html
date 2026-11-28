@@ -3,7 +3,7 @@
      ========================================================================= -->
 @if (app.showOwnerDeleteModal(); as isOpen) {
 @if (app.ownerDeletingRoom; as room) {
-<div class="modal-backdrop" (click)="app.closeOwnerDeleteRoomModal()">
+<div class="modal-backdrop">
   <div class="modal-dialog modal-sm animate-scale-up" (click)="$event.stopPropagation()">
     <button class="modal-close" (click)="app.closeOwnerDeleteRoomModal()"><i class="fa-solid fa-xmark"></i></button>
 

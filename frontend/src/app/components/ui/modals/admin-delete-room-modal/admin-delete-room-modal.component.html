@@ -1,7 +1,7 @@
 <!-- Modal de confirmación para eliminar un anuncio desde administración. -->
 @if (app.showAdminDeleteModal(); as isOpen) {
 @if (app.adminDeletingRoom; as room) {
-<div class="modal-backdrop admin-delete-backdrop" role="presentation" (click)="app.closeAdminDeleteModal()">
+<div class="modal-backdrop admin-delete-backdrop" role="presentation">
   <div class="modal-dialog modal-sm admin-delete-dialog animate-scale-up" role="dialog" aria-modal="true"
     aria-labelledby="admin-delete-title" aria-describedby="admin-delete-description" (click)="$event.stopPropagation()">
     <div class="admin-delete-accent" aria-hidden="true"></div>

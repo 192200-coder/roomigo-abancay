@@ -1,6 +1,6 @@
 <!-- ==================== MODAL: AUTENTICACIÓN ==================== -->
   @if (app.showAuthModal(); as isOpen) {
-  <div class="modal-backdrop" (click)="app.closeAuth()">
+  <div class="modal-backdrop">
     <div class="modal-dialog modal-auth-dialog modern-auth-card" (click)="$event.stopPropagation()">
 
       <!-- Header Superior con Botón Cerrar limpio y profesional -->

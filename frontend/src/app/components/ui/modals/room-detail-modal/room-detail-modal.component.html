@@ -1,7 +1,7 @@
 <!-- ==================== MODAL: DETALLES DE HABITACIÓN ==================== -->
 @if (app.showDetailModal(); as isOpen) {
 @if (app.selectedRoom(); as r) {
-<div class="modal-backdrop" (click)="app.closeRoomDetails()">
+<div class="modal-backdrop">
   <div class="modal-dialog modal-detail-dialog animate-scale-up" (click)="$event.stopPropagation()">
     <button class="modal-close" (click)="app.closeRoomDetails()"><i class="fa-solid fa-xmark"></i></button>
 

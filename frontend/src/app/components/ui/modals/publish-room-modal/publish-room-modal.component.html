@@ -2,7 +2,7 @@
      MODAL: PUBLICAR INMUEBLE (alquiler o venta, fotos obligatorias)
      ========================================================================= -->
 @if (app.showNewRoomModal(); as isOpen) {
-<div class="modal-backdrop" (click)="app.closeNewRoomModal()">
+<div class="modal-backdrop">
   <div class="modal-dialog modal-lg animate-scale-up" (click)="$event.stopPropagation()">
     <button class="modal-close" (click)="app.closeNewRoomModal()"><i class="fa-solid fa-xmark"></i></button>
 

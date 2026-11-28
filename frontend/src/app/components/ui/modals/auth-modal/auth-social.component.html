@@ -1,5 +1,5 @@
 @if (google.pending(); as person) {
-  <div class="modal-backdrop" (click)="cancel()">
+  <div class="modal-backdrop">
     <div class="modal-dialog modal-auth-dialog modal-google-dialog animate-scale-up" role="dialog"
       aria-modal="true" aria-labelledby="google-role-title" (click)="$event.stopPropagation()">
       <button type="button" class="modal-close" (click)="cancel()" aria-label="Cancelar"><i class="fa-solid fa-xmark"></i></button>

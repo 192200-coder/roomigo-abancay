@@ -4,7 +4,7 @@
      Cada opción se aplica y se guarda al instante: no hay botón de «Guardar».
      ========================================================================= -->
 @if (app.showSettingsModal(); as isOpen) {
-<div class="modal-backdrop" (click)="app.closeSettingsModal()">
+<div class="modal-backdrop">
   <div class="modal-dialog settings-modal-card animate-scale-up" (click)="$event.stopPropagation()">
 
     <!-- Header Superior: Configuraciones + Cerrar (X) -->
