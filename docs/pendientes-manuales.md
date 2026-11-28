@@ -20,7 +20,7 @@ de abajo evitan cualquier cobro. Actualizado el 27 de noviembre de 2026.
 
 ## Estado y pendientes por servicio
 
-### Supabase (base de datos) — ✅ creado
+### Supabase (base de datos) — ✅ creado, con los datos demo cargados el 27/11 (26 publicaciones, cuentas `@roomix.test` / `Demo12345!`)
 - [ ] Si pasan **7 días sin uso**, Supabase pausa el proyecto: en su panel, **Restore project**.
 - [ ] Opcional: **Project Settings → Data API** → desactivar la API pública (RoomiGo no la usa; la migración V10
   ya bloquea las tablas).
