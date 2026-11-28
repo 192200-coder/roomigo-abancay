@@ -39,21 +39,16 @@ export class AuthService {
 
   constructor(private http: HttpClient) {}
 
-  register(data: {
-    firstName: string;
-    lastName: string;
-    email: string;
-    password: string;
-    phone?: string;
-    role: UserRole;
-  }, autoLogin: boolean = false): Observable<ApiResponse<AuthResponse>> {
-    return this.http.post<ApiResponse<AuthResponse>>(`${this.baseUrl}/register`, data).pipe(
-      tap(res => {
-        if (autoLogin && res.success && res.data) {
-          this.setSession(res.data);
-        }
-      })
-    );
+  register(data: { firstName: string; lastName: string; email: string; password: string; phone?: string; role: UserRole }): Observable<ApiResponse<null>> {
+    return this.http.post<ApiResponse<null>>(this.baseUrl + '/register', data);
+  }
+
+  verifyOtp(email: string, code: string): Observable<ApiResponse<null>> {
+    return this.http.post<ApiResponse<null>>(this.baseUrl + '/verify-otp', { email, code });
+  }
+
+  resendOtp(email: string): Observable<ApiResponse<null>> {
+    return this.http.post<ApiResponse<null>>(this.baseUrl + '/resend-otp', { email });
   }
 
   login(credentials: { email: string; password: string }): Observable<ApiResponse<AuthResponse>> {

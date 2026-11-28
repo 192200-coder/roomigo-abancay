@@ -147,7 +147,8 @@ export class App implements OnInit {
 
   // Modals Visibility
   readonly showAuthModal = signal<boolean>(false);
-  readonly authMode = signal<'login' | 'register' | 'forgot'>('login');
+  authOtpCode = '';
+  readonly authMode = signal<'login' | 'register' | 'forgot' | 'verify'>('login');
   readonly showDetailModal = signal<boolean>(false);
   readonly showBookingModal = signal<boolean>(false);
   readonly showNewRoomModal = signal<boolean>(false);
@@ -2505,6 +2506,7 @@ export class App implements OnInit {
     this.authRole = 'ROLE_TENANT';
     this.authError = '';
     this.authSuccessMessage = '';
+    this.authOtpCode = '';
     this.authResetEmail = '';
     this.authResetCode = '';
     this.authNewPassword = '';
@@ -2544,6 +2546,11 @@ export class App implements OnInit {
     return Boolean(this.authConfirmPassword) && this.authPassword === this.authConfirmPassword;
   }
 
+  isAllowedEmail(value: string): boolean {
+    const email = (value || '').trim().toLowerCase();
+    return /^[^\s@]+@(gmail|hotmail|outlook)\.com$/.test(email);
+  }
+
   submitAuth(): void {
     this.authError = '';
     this.authSuccessMessage = '';
@@ -2566,6 +2573,10 @@ export class App implements OnInit {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(emailVal)) {
       this.authError = 'El formato del correo electrónico no es válido.';
+      return;
+    }
+    if (!this.isAllowedEmail(emailVal)) {
+      this.authError = 'Solo se permiten correos @gmail.com, @hotmail.com u @outlook.com.';
       return;
     }
     if (!passwordVal) {
@@ -2645,19 +2656,15 @@ export class App implements OnInit {
         password: passwordVal,
         phone: this.authPhone.trim() || undefined,
         role: this.authRole
-      }, true).subscribe({
+      }).subscribe({
         next: res => {
           this.authLoading = false;
-          if (res.success && res.data) {
-            this.closeAuth();
-            this.showToast(`¡Bienvenido a RoomiGo, ${res.data.user.firstName}!`, 'success');
-            if (this.auth.isOwner()) {
-              this.activeTab.set('owner-panel');
-              this.loadOwnerData();
-            } else {
-              this.activeTab.set('my-bookings');
-              this.loadTenantBookings();
-            }
+          if (res.success) {
+            this.authPassword = '';
+            this.authConfirmPassword = '';
+            this.authOtpCode = '';
+            this.authMode.set('verify');
+            this.authSuccessMessage = 'Te enviamos un código de 6 dígitos. Revisa también spam.';
           } else {
             this.authError = res.message || 'No se pudo completar el registro. Inténtalo nuevamente.';
           }
@@ -2676,6 +2683,27 @@ export class App implements OnInit {
   // ==========================================
   // RECUPERACIÓN DE CONTRASEÑAS FUNCIONAL
   // ==========================================
+  verifyRegistrationOtp(): void {
+    this.authError = '';
+    this.authSuccessMessage = '';
+    if (!/^[0-9]{6}$/.test(this.authOtpCode)) { this.authError = 'Ingresa los 6 dígitos del código.'; return; }
+    this.authLoading = true;
+    this.auth.verifyOtp(this.authEmail.trim(), this.authOtpCode).subscribe({
+      next: () => { this.authLoading = false; this.authOtpCode = ''; this.authMode.set('login'); this.authSuccessMessage = 'Correo verificado. Ya puedes iniciar sesión.'; },
+      error: err => { this.authLoading = false; this.authError = err.error?.message || 'No se pudo verificar el código.'; }
+    });
+  }
+
+  resendRegistrationOtp(): void {
+    this.authError = '';
+    this.authSuccessMessage = '';
+    this.authLoading = true;
+    this.auth.resendOtp(this.authEmail.trim()).subscribe({
+      next: () => { this.authLoading = false; this.authSuccessMessage = 'Si tu cuenta está pendiente, enviamos un código nuevo.'; },
+      error: err => { this.authLoading = false; this.authError = err.error?.message || 'No se pudo reenviar el código.'; }
+    });
+  }
+
   openForgotPassword(): void {
     this.authError = '';
     this.authResetSuccessMessage = '';

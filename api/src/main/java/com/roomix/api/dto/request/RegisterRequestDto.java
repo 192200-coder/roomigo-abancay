@@ -1,6 +1,7 @@
 package com.roomix.api.dto.request;
 
 import com.roomix.api.entity.enums.UserRole;
+import com.roomix.api.validation.ValidEmailDomain;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -25,6 +26,8 @@ public class RegisterRequestDto {
 
     @NotBlank(message = "El correo electrónico es obligatorio")
     @Email(message = "Debe proporcionar un correo electrónico válido")
+    @Size(max = 254, message = "El correo no puede superar los 254 caracteres")
+    @ValidEmailDomain
     private String email;
 
     @NotBlank(message = "La contraseña es obligatoria")

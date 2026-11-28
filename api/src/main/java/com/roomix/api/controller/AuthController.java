@@ -22,7 +22,7 @@ import com.roomix.api.dto.response.GoogleLoginResponseDto;
 import com.roomix.api.service.GoogleAuthService;
 
 @RestController
-@RequestMapping("/api/v1/auth")
+@RequestMapping({"/api/v1/auth", "/api/auth"})
 @RequiredArgsConstructor
 @Tag(name = "Autenticación", description = "Endpoints de Login y Registro de Usuarios")
 public class AuthController {
@@ -33,9 +33,21 @@ public class AuthController {
 
     @PostMapping("/register")
     @Operation(summary = "Registro de usuario", description = "Registra un nuevo Propietario o Inquilino en el sistema.")
-    public ResponseEntity<ApiResponseDto<AuthResponseDto>> register(@Valid @RequestBody RegisterRequestDto request) {
-        AuthResponseDto response = authService.register(request);
-        return new ResponseEntity<>(ApiResponseDto.success("Usuario registrado exitosamente", response), HttpStatus.CREATED);
+    public ResponseEntity<ApiResponseDto<Void>> register(@Valid @RequestBody RegisterRequestDto request) {
+        authService.register(request);
+        return new ResponseEntity<>(ApiResponseDto.success("Revisa tu correo para verificar tu cuenta.", null), HttpStatus.CREATED);
+    }
+
+    @PostMapping("/verify-otp")
+    public ResponseEntity<ApiResponseDto<Void>> verifyOtp(@Valid @RequestBody com.roomix.api.dto.request.VerifyOtpRequestDto request) {
+        authService.verifyOtp(request.getEmail(), request.getCode());
+        return ResponseEntity.ok(ApiResponseDto.success("Correo verificado. Ya puedes iniciar sesi?n.", null));
+    }
+
+    @PostMapping("/resend-otp")
+    public ResponseEntity<ApiResponseDto<Void>> resendOtp(@Valid @RequestBody ForgotPasswordRequestDto request) {
+        authService.resendOtp(request.getEmail());
+        return ResponseEntity.ok(ApiResponseDto.success("Si la cuenta est? pendiente de verificaci?n, enviamos un c?digo nuevo.", null));
     }
 
     @PostMapping("/login")

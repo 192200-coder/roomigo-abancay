@@ -83,7 +83,9 @@
             <span>Correo Electrónico</span>
           </label>
           <input type="email" class="form-input auth-modern-input" [(ngModel)]="app.authEmail"
-            id="register-email" name="registerEmail" required autocomplete="email" placeholder="correo@ejemplo.com">
+            id="register-email" name="registerEmail" maxlength="254"
+            pattern="[^\\s@]+@(gmail|hotmail|outlook)\\.com"
+            required autocomplete="email" placeholder="correo@ejemplo.com">
         </div>
 
         <div class="form-group auth-field-group">

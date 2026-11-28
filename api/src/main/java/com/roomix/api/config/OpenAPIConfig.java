@@ -8,9 +8,13 @@ import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.beans.factory.annotation.Value;
 
 @Configuration
 public class OpenAPIConfig {
+
+    @Value("${APP_SUPPORT_EMAIL:}")
+    private String supportEmail;
 
     @Bean
     public OpenAPI customOpenAPI() {
@@ -22,7 +26,7 @@ public class OpenAPIConfig {
                         .description("Documentación oficial de APIs para la plataforma de alquiler de habitaciones ROOMIX.")
                         .contact(new Contact()
                                 .name("Equipo de Desarrollo ROOMIX")
-                                .email("soporte@roomix.com")))
+                                .email(supportEmail)))
                 .addSecurityItem(new SecurityRequirement().addList(securitySchemeName))
                 .components(new Components()
                         .addSecuritySchemes(securitySchemeName,

@@ -81,6 +81,12 @@ public class GoogleAuthService {
             user = userRepository.save(user);
         }
 
+        // Google ha confirmado la propiedad del correo.
+        if (!user.isEmailVerified()) {
+            user.setEmailVerified(true);
+            user.setOtpCode(null);
+            user.setOtpExpiresAt(null);
+        }
         AuthResponseDto session = AuthResponseDto.builder()
                 .accessToken(tokenProvider.generateToken(user.getEmail()))
                 .user(userMapper.toDto(user))

@@ -5,6 +5,8 @@ import com.roomix.api.dto.request.RegisterRequestDto;
 import com.roomix.api.dto.response.AuthResponseDto;
 
 public interface AuthService {
-    AuthResponseDto register(RegisterRequestDto request);
+    void register(RegisterRequestDto request);
+    void verifyOtp(String email, String code);
+    void resendOtp(String email);
     AuthResponseDto login(LoginRequestDto request);
 }

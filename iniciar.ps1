@@ -117,7 +117,7 @@ if (Puerto-Ocupado 4200) {
 } else {
     $instalar = if (Test-Path (Join-Path $front 'node_modules')) { '' } else { 'npm install; ' }
     Start-Process powershell -WorkingDirectory $front -ArgumentList '-NoExit', '-Command',
-        "`$Host.UI.RawUI.WindowTitle = 'RoomiGo - Frontend'; ${instalar}npm start"
+        "`$Host.UI.RawUI.WindowTitle = 'RoomiGo - Frontend'; ${instalar}npm.cmd start"
     Aviso 'Se abrió la ventana "RoomiGo - Frontend".'
 }
 
@@ -150,9 +150,6 @@ Write-Host "  Aplicación:   http://localhost:4200"
 Write-Host "  API:          http://localhost:8081/api/v1"
 Write-Host "  Swagger:      http://localhost:8081/swagger-ui.html"
 if ($urlPublica) { Write-Host "  Pública:      $urlPublica   (compártela; pulsar 'Visit Site')" -ForegroundColor Green }
-Write-Host ''
-Write-Host '  Cuentas demo (contraseña Demo12345!):'
-Write-Host '    inquilina.demo@roomix.test · propietario.demo@roomix.test'
 Write-Host ''
 Write-Host '  Para apagar todo:  .\detener.ps1' -ForegroundColor Cyan
 if (-not ($backOk -and $frontOk)) { exit 1 }

@@ -54,11 +54,9 @@ Con los requisitos instalados y `api/.env` creado (paso 1), un solo comando leva
 ```powershell
 .\iniciar.ps1            # base de datos + backend + frontend → http://localhost:4200
 .\iniciar.ps1 -Tunel     # además abre ngrok para compartir la app por internet
-node scripts/datos-demo.mjs   # (opcional) carga ~30 publicaciones demo de Abancay
 .\detener.ps1            # apaga todo (los datos de la base se conservan)
 ```
 Si PowerShell bloquea los scripts: `powershell -ExecutionPolicy Bypass -File .\iniciar.ps1`.
-Las cuentas demo usan correos `@roomix.test` y la contraseña `Demo12345!`.
 
 Los pasos manuales equivalentes están a continuación.
 
@@ -151,5 +149,5 @@ base existente sin historial (Supabase) Flyway la registra como *baseline* sin e
 ---
 
 ## 👥 Roles y Credenciales
-* **Administrador:** se crea al primer arranque con `APP_ADMIN_INITIAL_EMAIL` (por defecto `roger@gmail.com`) y `APP_ADMIN_INITIAL_PASSWORD`, definidos en `api/.env`.
-* **Propietario / Inquilino:** se registran desde la aplicación. Los usuarios de prueba antiguos (`propietario@roomix.com`, `inquilino@roomix.com`) se eliminan al arrancar.
+* **Administrador:** se crea al primer arranque con `APP_ADMIN_INITIAL_EMAIL` y `APP_ADMIN_INITIAL_PASSWORD`, definidos obligatoriamente en `api/.env` o en el entorno de despliegue.
+* **Propietario / Inquilino:** se registran desde la aplicación.

@@ -59,3 +59,11 @@ _archivo/
 .env
 .env.*
 !.env.example
+
+# Private credentials and certificates
+*.pem
+*.key
+*.p12
+*.jks
+credentials*.json
+secrets*.json

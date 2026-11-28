@@ -11,7 +11,7 @@ Estado al 26 de noviembre de 2026. Qué está hecho, qué sigue y en qué orden.
 | 3. Mercado Pago | Checkout Pro real: pago inicial (1.er mes + depósito) y tarifa de publicación; webhook firmado; verificado en sandbox |
 | 4. Notificaciones | Avisos por eventos y campana en el navbar; se corrigió el aviso de error repetido (`/rooms/my-rooms` no existía) |
 | Documentación | `docs/` técnico + entregables en Word/PDF (informe y manual de usuario) |
-| Publicación | Repo propio, scripts `iniciar.ps1` / `detener.ps1` y datos demo (`scripts/datos-demo.mjs`) |
+| Publicación | Repo propio, scripts `iniciar.ps1` / `detener.ps1` y configuración por entorno |
 | 5. Casas, venta y segmentación | Tipos por público (Cuarto · Minidepartamento · Departamento · Casa entera), alquiler o venta, pedidos de visita en lugar de reserva, filtros e insignias (V5–V7) |
 | Fotos obligatorias | Fachada + habitación + baño validadas en backend y frontend (máx. 8, comprimidas en el navegador), galería en la ficha |
 | Perfil y recuperación de contraseña | Página `/cuenta` con datos en el servidor (`/users/me`), revisión antes de guardar y contraseña para cambiar el teléfono; recuperación por código desde el backend (V8); al cambiar la contraseña se cierran las demás sesiones (observación 1 y Fase 6.1) |
@@ -21,7 +21,7 @@ Estado al 26 de noviembre de 2026. Qué está hecho, qué sigue y en qué orden.
 
 ## 📝 Observaciones de la revisión del 20 de noviembre
 
-Anotadas por el equipo al probar la Fase 5 con `kevin.tito@roomix.test`. Todas quedaron resueltas el 26 de
+Anotadas por el equipo al probar la Fase 5 con una cuenta aislada de pruebas. Todas quedaron resueltas el 26 de
 noviembre: la 1 con la página de cuenta y las demás con las rutas reales.
 
 | # | Observación | Causa probable | Estado |
@@ -78,7 +78,7 @@ Vercel y Render siguen conectados a los repositorios anteriores. Para desplegar 
 - Las fotos se guardan en base64 dentro de la base (`room_images.image_url`): conviene moverlas a un
   almacenamiento de archivos (Supabase Storage o similar) antes de producción.
 - La operación (alquiler/venta) no se cambia al editar: hay que crear otra publicación.
-- `mock-data.ts` y algunos *fallbacks* del frontend todavía ocultan errores del backend (ya no al editar una
+- Los fallbacks del frontend todavía ocultan errores del backend (ya no al editar una
   publicación: `updateRoom` muestra el error real).
 - En el panel del propietario, «Resumen» y «Mis inmuebles» muestran la misma vista (`/propietario`): el mismo caso
   que tenía «Mi vivienda y reservas» en el del inquilino.

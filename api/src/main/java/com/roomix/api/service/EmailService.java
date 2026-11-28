@@ -1,5 +1,6 @@
 package com.roomix.api.service;
 
+import com.roomix.api.exception.EmailServiceUnavailableException;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.extern.slf4j.Slf4j;
@@ -16,15 +17,28 @@ public class EmailService {
     @Autowired(required = false)
     private JavaMailSender mailSender;
 
-    @Value("${spring.mail.username:codearcadia.roomix@gmail.com}")
+    @Value("${SPRING_MAIL_USERNAME:}")
     private String fromEmail;
 
     @Value("${spring.mail.password:}")
     private String mailPassword;
 
+    @Value("${app.mail.smtp-auth-required:false}")
+    private boolean smtpAuthRequired;
+
+    @Value("${app.mail.from:no-reply@roomigo.local}")
+    private String fromAddress;
+
     /** ¿Hay credenciales SMTP? Sin ellas los correos no salen (desarrollo local). */
     public boolean isSmtpConfigured() {
-        return mailSender != null && mailPassword != null && !mailPassword.trim().isEmpty();
+        if (mailSender == null) {
+            return false;
+        }
+        if (!smtpAuthRequired) {
+            return true;
+        }
+        return mailPassword != null && !mailPassword.trim().isEmpty()
+                && fromEmail != null && !fromEmail.trim().isEmpty();
     }
 
     /**
@@ -33,8 +47,7 @@ public class EmailService {
      */
     public void sendPasswordResetCode(String toEmail, String firstName, String code, int validMinutes) {
         if (!isSmtpConfigured()) {
-            log.info("[EMAIL SERVICE] SMTP sin configurar. Código de recuperación para {}: {} (vence en {} min)",
-                    toEmail, code, validMinutes);
+            log.info("[EMAIL SERVICE] SMTP sin configurar; no se envió el código de recuperación (vence en {} min)", validMinutes);
             return;
         }
         String name = org.springframework.web.util.HtmlUtils.htmlEscape(
@@ -43,7 +56,7 @@ public class EmailService {
             try {
                 MimeMessage message = mailSender.createMimeMessage();
                 MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-                helper.setFrom(fromEmail, "RoomiGo Abancay");
+                helper.setFrom(resolveFromAddress(), "RoomiGo Abancay");
                 helper.setTo(toEmail);
                 helper.setSubject(code + " es tu código para restablecer la contraseña de RoomiGo");
                 helper.setText("<!DOCTYPE html><html><head><meta charset='UTF-8'></head>"
@@ -61,6 +74,32 @@ public class EmailService {
                 log.warn("[EMAIL SERVICE] No se pudo enviar el código de recuperación a {} ({})", toEmail, ex.getClass().getSimpleName());
             }
         });
+    }
+
+    public void sendVerificationCode(String toEmail, String firstName, String code) {
+        if (!isSmtpConfigured()) {
+            log.warn("[EMAIL SERVICE] SMTP sin configurar: no se puede enviar el c?digo de verificaci?n a {}", toEmail);
+            throw new EmailServiceUnavailableException("El servicio de correo no esta configurado. Completa SPRING_MAIL_USERNAME y SPRING_MAIL_PASSWORD.");
+        }
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            helper.setFrom(resolveFromAddress(), "RoomiGo Abancay");
+            helper.setTo(toEmail);
+            helper.setSubject("Verifica tu correo de RoomiGo");
+            helper.setText("Hola " + (firstName == null ? "" : firstName) + ",\n\nTu c?digo de verificaci?n es: " + code
+                    + "\nVence en 10 minutos. Si no creaste una cuenta, ignora este correo.");
+            mailSender.send(message);
+        } catch (Exception ex) {
+            log.warn("[EMAIL SERVICE] No se pudo enviar el c?digo de verificaci?n a {}", toEmail);
+            throw new EmailServiceUnavailableException("No se pudo enviar el correo de verificacion. Intentalo mas tarde.", ex);
+        }
+    }
+
+    private String resolveFromAddress() {
+        return fromAddress != null && !fromAddress.isBlank()
+                ? fromAddress.trim()
+                : (fromEmail == null || fromEmail.isBlank() ? "no-reply@roomigo.local" : fromEmail.trim());
     }
 
     private String buildHtmlEmailTemplate(String displayName, String code, String providerName) {

@@ -26,6 +26,8 @@
           Ingresa tus credenciales para gestionar tus cuartos o reservas.
           } @else if (app.authMode() === 'register') {
           Únete a RoomiGo y encuentra o publica tu cuarto ideal en Abancay.
+          } @else if (app.authMode() === 'verify') {
+          Confirma tu correo para terminar de crear tu cuenta.
           } @else {
           Te ayudamos a restablecer el acceso a tu cuenta con total seguridad.
           }
@@ -62,6 +64,30 @@
         @if (app.authError) {
         <div class="auth-error-box animate-fade-in" role="alert" aria-live="assertive">
           <i class="fa-solid fa-triangle-exclamation"></i> {{ app.authError }}
+        </div>
+        }
+
+        @if (app.authMode() === 'verify') {
+        <div class="auth-verify-panel">
+          <div class="auth-verify-icon" aria-hidden="true"><i class="fa-solid fa-envelope-circle-check"></i></div>
+          <div class="auth-verify-copy">
+            <span class="auth-eyebrow">VERIFICACIÓN DE CORREO</span>
+            <h3>Un último paso</h3>
+            <p>Enviamos un código de 6 dígitos a <strong>{{ app.authEmail }}</strong>. Caduca en 10 minutos.</p>
+          </div>
+        </div>
+
+        <div class="form-group auth-field-group auth-otp-group">
+          <label class="form-label" for="registration-otp">Código de verificación</label>
+          <input id="registration-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+            class="form-input code-input font-mono auth-otp-input" [(ngModel)]="app.authOtpCode" placeholder="000000" aria-describedby="registration-otp-help">
+          <span id="registration-otp-help" class="auth-field-help">Escribe los 6 números que recibiste por correo.</span>
+        </div>
+        <div class="auth-submit-wrapper">
+          <button type="button" class="btn btn-primary btn-block btn-auth-submit" [disabled]="app.authLoading" (click)="app.verifyRegistrationOtp()">Verificar correo</button>
+        </div>
+        <div class="auth-back-to-login">
+          <button type="button" class="btn-text-link" [disabled]="app.authLoading" (click)="app.resendRegistrationOtp()">Reenviar código</button>
         </div>
         }
 

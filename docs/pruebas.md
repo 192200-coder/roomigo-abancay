@@ -38,7 +38,7 @@ Con Edge en modo headless (protocolo DevTools) sobre `http://localhost:4200`, en
   (comprimidas a 80–320 KB) con `POST /rooms` 201 y galería guardada con sus categorías. Sin errores de consola
   ni desbordes horizontales.
 - **Rutas e historial (26 de noviembre)** — Playwright con Edge, 1366 px y 375 px, sesión de
-  `kevin.tito@roomix.test` (26/26 comprobaciones): inicio → catálogo → ficha con su dirección `/inmueble/:id`;
+  usuario de pruebas configurado en el entorno (26/26 comprobaciones): inicio → catálogo → ficha con su dirección `/inmueble/:id`;
   Atrás y Adelante recorren las tres vistas; enlace directo y recarga de la ficha; publicación inexistente →
   `/buscar` con aviso; dirección desconocida → `/`; panel sin sesión → `/` sin entrada extra en el historial;
   «Mis reservas» → `/inquilino/reservas` con «Mi vivienda y reservas» activo y sin métricas; Resumen con
@@ -50,12 +50,12 @@ Con Edge en modo headless (protocolo DevTools) sobre `http://localhost:4200`, en
   rechaza sin cerrar la sesión) y se guarda normalizado; foto comprimida (< 400 KB) visible en el navbar; cambio
   de contraseña con token anterior rechazado; `/cuenta` sin sesión pide iniciar sesión; «Olvidé mi contraseña»
   con mensaje genérico, código solo en el log del servidor, código incorrecto rechazado y restablecimiento real.
-  375 px sin desbordes. Los datos demo quedan como estaban.
-- **Fotos al editar (26 de noviembre)** — Playwright con la cuenta de un propietario demo (17/17, tres corridas):
+  375 px sin desbordes. Los datos de prueba se generan de forma aislada durante la ejecución.
+- **Fotos al editar (26 de noviembre)** — Playwright con una cuenta de propietario creada para la prueba (17/17, tres corridas):
   la galería se carga en «Editar»; quitar el baño muestra el aviso y bloquea el guardado; la foto nueva toma la
   categoría que falta; «Usar de portada» la mueve al inicio; se guarda en el servidor con la portada como imagen
   del catálogo; guardar sin tocar las fotos las conserva; el backend rechaza fotos incompletas (400) y el error ya
-  no se muestra como éxito; 375 px sin desbordes. Las fotos demo se restauran. Sin botón de Google ni su script.
+  no se muestra como éxito; 375 px sin desbordes. Sin botón de Google ni su script.
 - **CSP del frontend (26 de noviembre)** — build de producción servido con las mismas cabeceras que
   `frontend/vercel.json` y `/api` reenviado al backend (15/15): íconos y fuentes de sus CDN, catálogo, ficha,
   mapa de Google, login por el proxy, panel, cuenta y acceso **sin violaciones de CSP** ni errores de consola;

@@ -55,6 +55,13 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(error, HttpStatus.SERVICE_UNAVAILABLE);
     }
 
+    @ExceptionHandler(EmailServiceUnavailableException.class)
+    public ResponseEntity<ErrorDetailDto> handleEmailServiceUnavailable(EmailServiceUnavailableException ex) {
+        ErrorDetailDto error = ErrorDetailDto.of(ex.getMessage(),
+                List.of("Configura las credenciales SMTP antes de registrar usuarios."));
+        return new ResponseEntity<>(error, HttpStatus.SERVICE_UNAVAILABLE);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorDetailDto> handleValidationExceptions(MethodArgumentNotValidException ex) {
         List<String> errors = new ArrayList<>();
