@@ -1,0 +1,58 @@
+# Blueprint de Render para RoomiGo (backend). Guía paso a paso: docs/despliegue-render.md
+#
+# Render lee este archivo al crear el Blueprint (New > Blueprint). Las variables con `sync: false`
+# las pide el panel la primera vez (no se guardan en git); `generateValue` crea un secreto aleatorio.
+# Por ahora solo el backend: el frontend se agregará cuando haya dominio (Vercel o sitio estático).
+services:
+  - type: web
+    name: roomigo-api
+    runtime: docker
+    plan: free
+    # Misma región que el proyecto de Supabase (East US / North Virginia): la base responde más rápido.
+    region: virginia
+    rootDir: api                 # solo los cambios dentro de api/ vuelven a desplegar el backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true             # cada push a main despliega
+    envVars:
+      # --- Base de datos: Supabase propio, conexión "Session pooler" (IPv4, puerto 5432) ---
+      - key: SPRING_DATASOURCE_URL       # jdbc:postgresql://aws-…pooler.supabase.com:5432/postgres?sslmode=require
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME  # postgres.<id-del-proyecto>
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: SPRING_FLYWAY_BASELINE_ON_MIGRATE  # base nueva: Flyway crea todo desde V1
+        value: "false"
+
+      # --- Seguridad ---
+      - key: APP_JWT_SECRET              # Base64 de 256 bits, generado por Render
+        generateValue: true
+      - key: APP_ADMIN_INITIAL_EMAIL
+        sync: false
+      - key: APP_ADMIN_INITIAL_PASSWORD  # 8+ caracteres, mayúscula, número y símbolo
+        sync: false
+      - key: APP_TRUST_FORWARDED_FOR     # detrás del proxy de Render: IP real para el límite de peticiones
+        value: "true"
+      - key: APP_CORS_ALLOWED_ORIGINS    # mientras no haya frontend publicado: http://localhost:4200
+        sync: false
+
+      # --- Acceso con Google (ID de cliente web; no es secreto) ---
+      - key: GOOGLE_CLIENT_ID
+        value: 19100404967-fias8armgqa1dfbulno9fmmljbkgs1b2.apps.googleusercontent.com
+
+      # --- Mercado Pago (opcional: sin MP_ACCESS_TOKEN los pagos responden 503) ---
+      - key: MP_ACCESS_TOKEN
+        sync: false
+      - key: MP_WEBHOOK_SECRET
+        sync: false
+      - key: MP_BACK_URL_BASE            # URL del frontend; por ahora http://localhost:4200
+        sync: false
+      - key: MP_WEBHOOK_URL              # https://<este-servicio>.onrender.com/api/v1/payments/mercadopago/webhook
+        sync: false
+
+      # --- Correo (opcional: sin él, el código de recuperación solo sale en el log) ---
+      - key: SPRING_MAIL_USERNAME
+        sync: false
+      - key: SPRING_MAIL_PASSWORD        # contraseña de aplicación de Gmail, no la de la cuenta
+        sync: false

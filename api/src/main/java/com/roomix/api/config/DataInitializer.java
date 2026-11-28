@@ -45,9 +45,6 @@ public class DataInitializer implements CommandLineRunner {
     @Value("${ROOMIX_PURGE_MOCK_DATA:false}")
     private boolean purgeMockData;
 
-    @Value("${APP_SUPABASE_RLS_ENABLED:false}")
-    private boolean supabaseRlsEnabled;
-
     @Override
     public void run(String... args) {
         log.info("[SISTEMA] Verificando roles del sistema...");
@@ -116,46 +113,8 @@ public class DataInitializer implements CommandLineRunner {
             log.info("[SISTEMA] Limpieza mock omitida; habilitar ROOMIX_PURGE_MOCK_DATA solo durante una migracion controlada.");
         }
 
-        // 3. Aplicar Row Level Security (RLS) únicamente cuando Supabase está habilitado.
-        java.util.List<String> tables = java.util.List.of(
-                "users", "roles", "verification_codes", "properties", "rooms",
-                "room_images", "amenities", "room_amenities", "reservations",
-                "payments", "reviews", "favorites", "notifications", "flyway_schema_history"
-        );
-
-        if (supabaseRlsEnabled) {
-            log.info("[SEGURIDAD SUPABASE] Habilitando Row Level Security (RLS) en todas las tablas públicas...");
-            for (String table : tables) {
-                try {
-                    jdbcTemplate.execute("ALTER TABLE IF EXISTS public." + table + " ENABLE ROW LEVEL SECURITY;");
-                } catch (Exception ex) {
-                    log.warn("[SEGURIDAD SUPABASE] Aviso habilitando RLS en {}: {}", table, ex.getMessage());
-                }
-            }
-
-            try {
-                jdbcTemplate.execute("""
-                DO $$
-                BEGIN
-                    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
-                        REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon;
-                        REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM anon;
-                        REVOKE ALL ON ALL ROUTINES IN SCHEMA public FROM anon;
-                    END IF;
-                    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
-                        REVOKE ALL ON ALL TABLES IN SCHEMA public FROM authenticated;
-                        REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM authenticated;
-                        REVOKE ALL ON ALL ROUTINES IN SCHEMA public FROM authenticated;
-                    END IF;
-                END $$;
-                """);
-                log.info("[SEGURIDAD SUPABASE] Permisos directos de PostgREST revocados. Columnas sensibles protegidas.");
-            } catch (Exception ex) {
-                log.warn("[SEGURIDAD SUPABASE] Aviso al revocar permisos públicos: {}", ex.getMessage());
-            }
-        } else {
-            log.info("[SISTEMA] Configuración de RLS de Supabase omitida; las políticas existentes no se modifican.");
-        }
+        // La protección de las tablas en Supabase (RLS y permisos de anon/authenticated) vive en la
+        // migración V10__proteger_tablas_en_supabase.sql.
 
         log.info("[SISTEMA] Base de datos lista para operar.");
     }

@@ -72,8 +72,9 @@ Los pasos manuales equivalentes están a continuación.
 git clone https://github.com/192200-coder/roomigo-abancay.git
 cd roomigo-abancay
 ```
-El repositorio contiene backend (`api/`) y frontend (`frontend/`). En Render se configura
-*Root Directory* = `api` y en Vercel *Root Directory* = `frontend`.
+El repositorio contiene backend (`api/`) y frontend (`frontend/`). El backend se despliega en Render con el
+Blueprint `render.yaml` (guía: [`docs/despliegue-render.md`](docs/despliegue-render.md)); el frontend, en Vercel
+con *Root Directory* = `frontend`.
 
 ### 1. Variables locales
 ```powershell

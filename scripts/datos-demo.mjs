@@ -15,7 +15,10 @@ const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const API = process.env.ROOMIGO_API || 'http://localhost:8081/api/v1';
 const CLAVE = 'Demo12345!';
 
-const env = Object.fromEntries(fs.readFileSync(path.join(RAIZ, 'api', '.env'), 'utf8').split(/\r?\n/)
+// Contra Render: ROOMIGO_API=https://<backend>.onrender.com/api/v1 y la cuenta de administración de producción
+// en ROOMIGO_ADMIN_EMAIL / ROOMIGO_ADMIN_PASSWORD (si no están, se leen de api/.env).
+const envFile = path.join(RAIZ, 'api', '.env');
+const env = Object.fromEntries((fs.existsSync(envFile) ? fs.readFileSync(envFile, 'utf8') : '').split(/\r?\n/)
   .filter(l => /^[A-Z_]+=/.test(l)).map(l => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim()]));
 
 const resumen = { cuentasNuevas: 0, inmuebles: 0, publicaciones: 0, fotosCompletadas: 0, aprobadas: 0, reservas: 0, resenas: 0, visitas: 0 };
@@ -147,8 +150,9 @@ const VISITAS = [
 ];
 
 // ------------------------------------------------------------------ carga
-const admin = await entrar(env.APP_ADMIN_INITIAL_EMAIL, env.APP_ADMIN_INITIAL_PASSWORD).catch(() => {
-  throw new Error('No se pudo entrar como administrador: revisa APP_ADMIN_INITIAL_EMAIL / _PASSWORD en api/.env');
+const admin = await entrar(process.env.ROOMIGO_ADMIN_EMAIL || env.APP_ADMIN_INITIAL_EMAIL,
+  process.env.ROOMIGO_ADMIN_PASSWORD || env.APP_ADMIN_INITIAL_PASSWORD).catch(() => {
+  throw new Error('No se pudo entrar como administrador: revisa ROOMIGO_ADMIN_EMAIL / _PASSWORD o APP_ADMIN_INITIAL_* en api/.env');
 });
 
 const cuartos = new Map(); // título -> { id, token del propietario }

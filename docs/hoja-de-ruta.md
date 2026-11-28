@@ -57,20 +57,16 @@ La Fase 6 quedó hecha el 26 de noviembre. Queda:
 
 ## 🚀 Despliegue desde este repositorio
 
-Vercel y Render siguen conectados a los repositorios anteriores. Para desplegar desde aquí:
+El backend se publica en Render con una base **Supabase nueva y propia**: guía paso a paso en
+[`despliegue-render.md`](despliegue-render.md) y configuración en [`render.yaml`](../render.yaml) (Blueprint).
+El despliegue anterior (Render y Vercel del compañero) sigue apuntando a sus repositorios y no se toca.
 
-1. **Respaldar Supabase** antes del primer despliegue: Flyway registrará la línea base y aplicará V2–V9.
-2. **Render:** nuevo servicio Docker apuntando a este repo, *Root Directory* `api`, health check `/health`
-   y las variables de `api/.env.example` (con un `APP_JWT_SECRET` nuevo). Además:
-   `APP_CORS_ALLOWED_ORIGINS=https://<dominio-de-vercel>` (sin él, el backend rechaza las peticiones del
-   frontend: Vercel reenvía el `Origin` del sitio), `APP_TRUST_FORWARDED_FOR=true`, las credenciales SMTP y
-   `GOOGLE_CLIENT_ID` (el mismo de `api/.env`).
-3. **Vercel:** importar este repo con *Root Directory* `frontend`; revisar en `frontend/vercel.json` que la URL de
-   Render sea la correcta.
-4. **Google Cloud Console:** en el cliente OAuth web de RoomiGo, agregar el dominio de Vercel
-   (`https://<dominio>.vercel.app`) a *Orígenes de JavaScript autorizados*; sin él, el botón de Google
-   no funciona en producción. La CSP de `vercel.json` ya permite `accounts.google.com/gsi`.
-5. **Mercado Pago:** crear una aplicación propia de RoomiGo (separada de la de práctica) y configurar su webhook de
+Queda para después:
+
+1. **Frontend:** Vercel (o sitio estático) con *Root Directory* `frontend`; actualizar en `frontend/vercel.json` la
+   URL del backend nuevo, agregar el dominio en `APP_CORS_ALLOWED_ORIGINS`, `MP_BACK_URL_BASE` y en los orígenes
+   autorizados de Google Cloud Console.
+2. **Mercado Pago:** crear una aplicación propia de RoomiGo (separada de la de práctica) y configurar su webhook de
    producción.
 
 ## 🧹 Deuda técnica menor

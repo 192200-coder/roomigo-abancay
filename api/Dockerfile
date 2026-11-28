@@ -26,9 +26,14 @@ USER spring:spring
 # Copiar el artefacto empaquetado desde la etapa de construcción
 COPY --from=builder /build/target/*.jar app.jar
 
-# Render asigna dinámicamente la variable de entorno PORT (por defecto 10000 o 8081)
+# Render asigna la variable PORT (10000); en local se usa 8081
 ENV PORT=8081
 EXPOSE 8081 10000
 
-# Flags de JVM: zona horaria de Perú (fechas de notificaciones/pagos), contenedores e IPv4 para Supabase Pooler
-ENTRYPOINT ["sh", "-c", "java -Duser.timezone=America/Lima -Djava.net.preferIPv4Stack=true -XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -jar app.jar"]
+# Flags de JVM pensados para el plan gratis de Render (512 MB, 0,1 CPU):
+# - heap al 60 % (el resto lo usan metaspace, hilos y buffers; en el ensayo con 512 MB usó ~245 MB en total)
+# - SerialGC y pilas de 512 KB: menos memoria fija que G1 con una sola CPU
+# - TieredStopAtLevel=1: arranque bastante más rápido con poca CPU
+# - zona horaria de Perú (fechas de avisos y pagos) e IPv4 para el pooler de Supabase
+ENV JAVA_TOOL_OPTIONS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=60.0 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1 -Duser.timezone=America/Lima -Djava.net.preferIPv4Stack=true"
+ENTRYPOINT ["java", "-jar", "app.jar"]
