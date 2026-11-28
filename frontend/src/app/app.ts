@@ -39,6 +39,9 @@ import { RoomixApiService } from './core/roomix-api.service';
 import { BOOKING_MAX_MONTHS, BOOKING_MIN_MONTHS, addMonthsIso, clampBookingMonths, tomorrowIsoDate } from './core/booking-dates';
 import { AuthService } from './core/auth.service';
 import { ThemeService } from './core/theme.service';
+import { SeoService } from './core/seo.service';
+import { AnalyticsItem, AnalyticsService } from './core/analytics.service';
+import { ConsentBannerComponent } from './shared/components/consent-banner/consent-banner.component';
 import { MercadoPagoService } from './core/mercado-pago.service';
 import { FavoritesService } from './core/favorites.service';
 import { MapSectionComponent } from './components/ui/map-section/map-section.component';
@@ -80,6 +83,7 @@ import { ViewEncapsulation } from '@angular/core';
   selector: 'app-root',
   standalone: true,
   imports: [
+    ConsentBannerComponent,
     CommonModule,
     FormsModule,
     ToastComponent,
@@ -520,6 +524,12 @@ export class App implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   // Se crea al arrancar para aplicar el tema guardado y seguir al sistema
   private readonly theme = inject(ThemeService);
+  private readonly seo = inject(SeoService);
+  /** Google Analytics 4 (solo con consentimiento; ver core/analytics.config.ts). */
+  readonly analytics = inject(AnalyticsService);
+  private lastViewedItem: number | null = null;
+  /** true cuando el router ya aplicó la primera dirección: evita una página vista falsa de «/» al entrar por otra URL. */
+  private readonly routeReady = signal(false);
   /** Última dirección escrita o aplicada; `null` hasta que termina la navegación inicial. */
   private lastSyncedUrl: string | null = null;
 
@@ -540,6 +550,23 @@ export class App implements OnInit {
    * - Atrás / Adelante, recarga o enlace directo → la dirección vuelve a aplicar la vista.
    */
   private setupUrlSync(): void {
+    // Título, descripción, canonical y robots de cada vista (SEO / Search Console)
+    effect(() => {
+      const tab = this.activeTab();
+      const room = tab === 'room-detail' ? this.selectedRoom() : null;
+      const path = viewToUrl(this.currentView());
+      const ready = this.routeReady();
+      untracked(() => {
+        this.seo.apply(tab, path, room);
+        if (!ready) return;
+        this.analytics.pageView(path, document.title);
+        if (room && room.id !== this.lastViewedItem) {
+          this.lastViewedItem = room.id;
+          this.analytics.itemEvent('view_item', this.analyticsItem(room));
+        }
+      });
+    });
+
     effect(() => {
       const url = viewToUrl(this.currentView());
       if (this.lastSyncedUrl === null || url === this.lastSyncedUrl) return;
@@ -583,6 +610,7 @@ export class App implements OnInit {
     // Dirección inexistente o sin permiso (p. ej. un panel sin sesión): se corrige sin agregar historial.
     const canonical = viewToUrl(this.currentView());
     this.lastSyncedUrl = canonical;
+    this.routeReady.set(true);
     if (canonical !== url.split(/[?#]/)[0]) {
       this.router.navigateByUrl(canonical, { replaceUrl: true });
     }
@@ -812,6 +840,7 @@ export class App implements OnInit {
       return;
     }
     this.showToast(wasFavorite ? 'Habitación eliminada de favoritos' : 'Habitación guardada en favoritos', 'success');
+    if (!wasFavorite) this.analytics.itemEvent('add_to_wishlist', this.analyticsItem(room));
   }
 
   getRoomStatusName(status?: string): string {
@@ -990,6 +1019,7 @@ export class App implements OnInit {
         }
         this.closeBookingModal();
         this.showToast('Solicitud enviada. Espera la respuesta del propietario.', 'success');
+        this.analytics.itemEvent('generate_lead', this.analyticsItem(room), { lead_source: 'reserva', months: this.bookingMonths });
         this.activeTab.set('my-bookings');
         this.loadTenantBookings();
       },
@@ -1099,6 +1129,7 @@ export class App implements OnInit {
           this.showToast(res.message || 'No se pudo enviar el pedido.', 'error');
           return;
         }
+        this.analytics.itemEvent('generate_lead', this.analyticsItem(room), { lead_source: 'visita' });
         this.closeVisitModal();
         this.showToast('Pedido enviado. El propietario confirmará la visita.', 'success');
         this.activeTab.set('my-bookings');
@@ -1513,6 +1544,7 @@ export class App implements OnInit {
   payBooking(booking: Booking): void {
     if (this.payingTargetId || !this.canPayBooking(booking)) return;
     this.payingTargetId = `booking-${booking.id}`;
+    this.analytics.itemEvent('begin_checkout', this.analyticsItem(booking.room), { value: booking.initialPayment ?? undefined });
     this.mpService.startBookingCheckout(booking.id).subscribe({
       next: session => this.mpService.redirectToCheckout(session),
       error: err => {
@@ -2579,6 +2611,7 @@ export class App implements OnInit {
             // Limpieza estricta de formularios y seguridad (no guardar correos ni claves en memoria de formulario)
             this.closeAuth();
             this.showToast(`¡Bienvenido de nuevo, ${res.data.user.firstName}!`, 'success');
+            this.analytics.event('login', { method: 'email' });
             if (this.auth.isAdmin()) {
               this.activeTab.set('admin-panel');
               this.loadAdminData();
@@ -2611,6 +2644,7 @@ export class App implements OnInit {
           if (res.success && res.data) {
             this.closeAuth();
             this.showToast(`¡Bienvenido a RoomiGo, ${res.data.user.firstName}!`, 'success');
+            this.analytics.event('sign_up', { method: 'email' });
             if (this.auth.isOwner()) {
               this.activeTab.set('owner-panel');
               this.loadOwnerData();
@@ -2724,6 +2758,7 @@ export class App implements OnInit {
     this.googleAuth.signedIn.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ user, isNew }) => {
       this.closeAuth();
       this.showToast(isNew ? `¡Bienvenido a RoomiGo, ${user.firstName}!` : `¡Bienvenido de nuevo, ${user.firstName}!`, 'success');
+      this.analytics.event(isNew ? 'sign_up' : 'login', { method: 'google' });
       if (this.auth.isAdmin()) {
         this.activeTab.set('admin-panel');
         this.loadAdminData();
@@ -2776,6 +2811,11 @@ export class App implements OnInit {
       this.activeTab.set('my-bookings');
       this.loadTenantBookings();
     }
+  }
+
+  private analyticsItem(room: Room): AnalyticsItem {
+    return { id: room.id, name: room.title, price: this.isForSale(room) ? room.salePrice : room.pricePerMonth,
+      category: room.roomType, district: room.propertyDistrict || null };
   }
 
   openSettingsModal(): void {
@@ -2876,6 +2916,10 @@ export class App implements OnInit {
   }
 
   submitLandingSearch(): void {
+    this.analytics.event('search', {
+      search_term: [this.selectedDistrict || 'Todo Abancay', this.selectedRoomType || 'cualquier tipo'].join(' · '),
+      zona: this.selectedDistrict || 'todas', tipo: this.selectedRoomType || 'todos'
+    });
     this.loadRooms();
     this.onSearchRoomsClick();
   }

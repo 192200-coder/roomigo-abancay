@@ -1,0 +1,12 @@
+# RoomiGo Abancay — reglas para buscadores.
+# Las vistas privadas (paneles, cuenta, favoritos) también llevan <meta name="robots" content="noindex">.
+# La línea "Sitemap:" la agrega scripts/generar-sitemap.mjs con el dominio publicado.
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /inquilino
+Disallow: /propietario
+Disallow: /admin
+Disallow: /cuenta
+Disallow: /favoritos
+Disallow: /ingresar
