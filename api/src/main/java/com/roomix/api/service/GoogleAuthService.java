@@ -73,7 +73,15 @@ public class GoogleAuthService {
                                 lastName(identity), httpsOrNull(identity.picture())))
                         .build();
             }
-            user = createUser(identity, email, request.getRole());
+            String firstName = clean(request.getFirstName());
+            String lastName = clean(request.getLastName());
+            if (firstName.length() < 2 || lastName.length() < 2) {
+                throw new BadRequestException("Completa tu nombre y apellido para crear tu cuenta.");
+            }
+            if (!inputSanitizer.isValidPhone(request.getPhone())) {
+                throw new BadRequestException("Ingresa un teléfono peruano válido o déjalo vacío.");
+            }
+            user = createUser(identity, email, request.getRole(), firstName, lastName, request.getPhone());
         } else if (user.getStatus() != UserStatus.ACTIVE) {
             throw new UnauthorizedException("Tu cuenta está inactiva o suspendida. Escríbenos para revisarla.");
         } else if (isBlank(user.getProfileImage()) && httpsOrNull(identity.picture()) != null) {
@@ -94,7 +102,8 @@ public class GoogleAuthService {
         return GoogleLoginResponseDto.builder().roleRequired(false).session(session).build();
     }
 
-    private User createUser(GoogleIdentity identity, String email, UserRole roleName) {
+    private User createUser(GoogleIdentity identity, String email, UserRole roleName,
+            String firstName, String lastName, String phone) {
         if (roleName != UserRole.ROLE_TENANT && roleName != UserRole.ROLE_OWNER) {
             throw new BadRequestException("Elige si entrarás como inquilino o como propietario.");
         }
@@ -104,8 +113,9 @@ public class GoogleAuthService {
         // usa «¿Olvidaste tu contraseña?» para crear una.
         return userRepository.save(User.builder()
                 .email(email)
-                .firstName(firstName(identity, email))
-                .lastName(lastName(identity))
+                .firstName(firstName)
+                .lastName(lastName)
+                .phone(isBlank(phone) ? null : inputSanitizer.sanitizeText(phone))
                 .password(passwordEncoder.encode(UUID.randomUUID().toString()))
                 .profileImage(httpsOrNull(identity.picture()))
                 .role(role)

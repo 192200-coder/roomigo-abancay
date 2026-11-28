@@ -11,8 +11,8 @@
         } @else {
           <div class="google-role-avatar google-role-avatar--initial" aria-hidden="true">{{ person.firstName.charAt(0) }}</div>
         }
-        <h3 class="google-auth-title" id="google-role-title">Hola, {{ person.firstName }}</h3>
-        <p class="google-auth-subtitle">Un último paso para crear tu cuenta con <strong>{{ person.email }}</strong></p>
+        <h3 class="google-auth-title" id="google-role-title">Completa tu perfil</h3>
+        <p class="google-auth-subtitle">Google verificó <strong>{{ person.email }}</strong>. Solo falta completar tus datos.</p>
       </div>
 
       <div class="modal-body google-modal-body">
@@ -21,6 +21,21 @@
             <i class="fa-solid fa-triangle-exclamation"></i> {{ google.pendingError() }}
           </div>
         }
+
+        <div class="google-profile-fields">
+          <label class="auth-field-group">
+            <span class="form-label">Nombre</span>
+            <input class="form-control" name="googleFirstName" [(ngModel)]="firstName" autocomplete="given-name" maxlength="50">
+          </label>
+          <label class="auth-field-group">
+            <span class="form-label">Apellido</span>
+            <input class="form-control" name="googleLastName" [(ngModel)]="lastName" autocomplete="family-name" maxlength="50">
+          </label>
+          <label class="auth-field-group google-phone-field">
+            <span class="form-label">Teléfono <small>(opcional)</small></span>
+            <input class="form-control" name="googlePhone" [(ngModel)]="phone" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="999 999 999">
+          </label>
+        </div>
 
         <div class="form-group auth-field-group mb-4" role="radiogroup" aria-label="¿Cómo usarás RoomiGo?">
           <label class="form-label text-xs uppercase tracking-wider text-slate-500 font-semibold mb-2">¿Cómo usarás RoomiGo primero?</label>

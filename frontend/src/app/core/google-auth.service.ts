@@ -35,6 +35,7 @@ export interface PendingGoogleSignup {
   firstName: string;
   lastName: string;
   picture: string | null;
+  phone: string;
 }
 
 /**
@@ -107,10 +108,10 @@ export class GoogleAuthService {
   }
 
   /** Segundo paso de la primera vez: crea la cuenta con el rol elegido. */
-  chooseRole(role: UserRole): void {
+  completeProfile(role: UserRole, firstName: string, lastName: string, phone: string): void {
     const pending = this.pending();
     if (!pending || this.loading()) return;
-    this.submit(pending.credential, role);
+    this.submit(pending.credential, role, { firstName, lastName, phone });
   }
 
   cancelSignup(): void {
@@ -123,10 +124,12 @@ export class GoogleAuthService {
     window.google?.accounts.id.disableAutoSelect();
   }
 
-  private submit(credential: string, role: UserRole | null): void {
+  private submit(credential: string, role: UserRole | null, profile?: {
+    firstName: string; lastName: string; phone: string;
+  }): void {
     this.loading.set(true);
     this.pendingError.set('');
-    this.auth.googleLogin(credential, role).subscribe({
+    this.auth.googleLogin(credential, role, profile).subscribe({
       next: res => {
         this.loading.set(false);
         this.handleResponse(credential, res.data, role !== null);
@@ -146,7 +149,7 @@ export class GoogleAuthService {
 
   private handleResponse(credential: string, data: GoogleLoginResponse, isNew: boolean): void {
     if (data.roleRequired && data.profile) {
-      this.pending.set({ credential, ...data.profile });
+      this.pending.set({ credential, ...data.profile, phone: '' });
       return;
     }
     if (data.session) {

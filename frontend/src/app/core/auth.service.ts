@@ -69,8 +69,10 @@ export class AuthService {
   }
 
   /** Envía el ID token de Google; el rol solo hace falta la primera vez. */
-  googleLogin(credential: string, role: UserRole | null): Observable<ApiResponse<GoogleLoginResponse>> {
-    const body = role ? { credential, role } : { credential };
+  googleLogin(credential: string, role: UserRole | null, profile?: {
+    firstName: string; lastName: string; phone: string;
+  }): Observable<ApiResponse<GoogleLoginResponse>> {
+    const body = { credential, ...(role ? { role } : {}), ...(profile ?? {}) };
     return this.http.post<ApiResponse<GoogleLoginResponse>>(`${this.baseUrl}/google`, body).pipe(
       tap(res => {
         if (res.success && res.data?.session) {
