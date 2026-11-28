@@ -38,12 +38,12 @@ Propiedad «Prefijo de URL» creada y **verificada** el 28/11 con archivo HTML.
 
 | Elemento evaluado | Resultado | Acción correctiva |
 |---|---|---|
-| Páginas indexadas | Pendiente: Google aún no procesa el sitio (propiedad del 28/11) | Indexación solicitada para el inicio y el catálogo con «Inspección de URLs» |
-| Páginas no indexadas | Pendiente. Las vistas privadas (`/inquilino`, `/propietario`, `/admin`, `/cuenta`, `/favoritos`, `/ingresar`) se excluyen **a propósito** con `robots.txt` y `noindex` | Ninguna: es intencional |
-| Errores 404 | Ninguno conocido: las rutas de la SPA responden 200 | Revisar el informe cuando haya datos |
-| Sitemap | `sitemap.xml` enviado el 28/11 (28 URLs: inicio, catálogo y 26 fichas). Estado inicial «No se ha podido obtener», habitual en propiedades nuevas; el archivo responde 200, `application/xml`, XML válido | Esperar el procesamiento de Google; reenviar solo si sigue así en 2–3 días |
+| Páginas indexadas | 0 por ahora: el informe «Páginas» dice «Se están procesando los datos» | Indexación solicitada para el inicio y el catálogo con «Inspección de URLs» |
+| Páginas no indexadas | Inicio: «Rastreada: actualmente sin indexar» (último rastreo 28/11, 02:05). Las vistas privadas (`/inquilino`, `/propietario`, `/admin`, `/cuenta`, `/favoritos`, `/ingresar`) se excluyen **a propósito** con `robots.txt` y `noindex` | El contenido llega por JavaScript desde el backend, que podía estar dormido cuando Google renderizó. **Aplicado:** ping gratuito cada 10 min (GitHub Actions) para que siempre responda; nueva solicitud de indexación. **Propuesto:** prerenderizar las páginas públicas |
+| Errores 404 | Ninguno reportado: las rutas públicas responden 200 | Revisar el informe cuando haya datos |
+| Sitemap | `sitemap.xml` enviado el 28/11 (28 URLs: inicio, catálogo y 26 fichas). Estado «No se ha podido obtener» («Error temporal de procesamiento» en la inspección), habitual en propiedades nuevas; el archivo responde 200, `application/xml`, XML válido, accesible para Googlebot | Esperar el procesamiento de Google; reenviar solo si sigue así en 2–3 días |
 | Estado HTTPS | Todo el sitio por HTTPS (Vercel) | — |
-| Problemas de seguridad | Revisar «Seguridad y acciones manuales» | — |
+| Problemas de seguridad | Sin problemas de seguridad ni acciones manuales | — |
 | Core Web Vitals | Sin datos suficientes: el informe necesita tráfico de Chrome | Medición propia con usuarios reales en GA4 |
 
 ## Actividad 3 — Optimización
