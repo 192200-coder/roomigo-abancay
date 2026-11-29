@@ -2582,7 +2582,7 @@ export class App implements OnInit {
   isAllowedEmail(value: string): boolean {
     const email = (value || '').trim().toLowerCase();
     return /^[^\s@]+@(gmail|hotmail|outlook)\.com$/.test(email)
-      || /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.edu\.pe$/.test(email);
+      || /^[^\s@]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.edu\.pe$/.test(email);
   }
 
   submitAuth(): void {
