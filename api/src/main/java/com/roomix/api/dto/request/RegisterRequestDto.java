@@ -35,6 +35,7 @@ public class RegisterRequestDto {
     @Pattern(regexp = PasswordRules.PATTERN, message = PasswordRules.PATTERN_MESSAGE)
     private String password;
 
+    @NotBlank(message = "El teléfono móvil es obligatorio")
     @Pattern(
             regexp = "^(?:\\+51\\s?)?9\\d{2}\\s?\\d{3}\\s?\\d{3}$",
             message = "El teléfono debe tener 9 dígitos y puede incluir el prefijo +51")

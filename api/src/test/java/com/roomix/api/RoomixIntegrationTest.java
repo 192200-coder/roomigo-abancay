@@ -70,12 +70,13 @@ class RoomixIntegrationTest {
     private static Long bookingId;
 
     @Test
-    void shouldRegisterWithoutOptionalPhoneAndRejectDuplicate() throws Exception {
+    void shouldRegisterAndRejectDuplicate() throws Exception {
         RegisterRequestDto request = RegisterRequestDto.builder()
                 .firstName("Maria")
                 .lastName("Inquilina")
                 .email("registro." + java.util.UUID.randomUUID() + "@gmail.com")
                 .password("Password123!")
+                .phone("987654321")
                 .role(UserRole.ROLE_TENANT)
                 .build();
 
