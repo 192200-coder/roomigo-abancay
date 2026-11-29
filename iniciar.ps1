@@ -137,7 +137,7 @@ Write-Host "  Swagger:      http://localhost:8081/swagger-ui.html"
 if ($urlPublica) { Write-Host "  Pública:      $urlPublica   (compártela; pulsar 'Visit Site')" -ForegroundColor Green }
 Write-Host ''
 Write-Host '  Cuentas demo (contraseña Demo12345!):'
-Write-Host '    inquilina.demo@roomix.test · propietario.demo@roomix.test'
+Write-Host '    flor.quispe@roomix.test (inquilina) · luis.quispe@roomix.test (propietario)'
 Write-Host ''
 Write-Host '  Para apagar todo:  .\detener.ps1' -ForegroundColor Cyan
 if (-not ($backOk -and $frontOk)) { exit 1 }
