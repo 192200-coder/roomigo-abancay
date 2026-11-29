@@ -5,13 +5,13 @@
 Ejecutar: `cd api && .\mvnw.cmd test`. Usan **H2 en memoria** (modo PostgreSQL) y no necesitan base de datos ni
 credenciales; el cliente de Mercado Pago se reemplaza por un mock.
 
-Resultado actual: **64 pruebas aprobadas, 0 fallidas** (2 omitidas: requieren PostgreSQL local y se activan con
+Resultado actual: **65 pruebas aprobadas, 0 fallidas** (2 omitidas: requieren PostgreSQL local y se activan con
 `ROOMIX_TEST_LOCAL_POSTGRES=true`).
 
 | Clase | Pruebas | Qué cubre |
 |---|---|---|
 | `ApiApplicationTests` | 1 | El contexto de Spring arranca con toda la configuración |
-| `RoomixIntegrationTest` | 12 | Registro y login por rol, rechazo de registro como admin, propiedades, cuartos, búsqueda pública, reserva por meses (total exacto, fecha de fin, rechazo de 0 y 13 meses), aprobación y reseñas |
+| `RoomixIntegrationTest` | 13 | Registro y login por rol, rechazo de registro como admin, propiedades, cuartos, búsqueda pública, reserva por meses (total exacto, fecha de fin, rechazo de 0 y 13 meses), aprobación, reseñas y lista de usuarios del admin (`GET /admin/users`: solo admin, sin contraseñas; 403 a inquilinos, 401 sin sesión) |
 | `PaymentFlowIntegrationTest` | 12 | Permisos de pago, monto = primer mes + depósito, conciliación idempotente, intento rechazado tardío, monto distinto, acceso de terceros, firma del webhook (válida e inválida), temas ignorados, tarifa de publicación, `/rooms/my-rooms` |
 | `ListingSaleAndPhotosIntegrationTest` | 9 | Fotos obligatorias (faltantes, máximo 8, formato, rutas locales sin `..`), galería solo en el detalle, edición sin fotos en publicaciones antiguas, venta (precio, cuarto no vendible, sin reserva), filtros por operación, flujo de visitas con avisos y teléfono revelado al confirmar, permisos para editar y borrar publicaciones ajenas |
 | `NotificationFlowIntegrationTest` | 3 | Flujo completo solicitud → aprobación → pago → reseña con los avisos correctos, rechazo y moderación, aislamiento de notificaciones por usuario |
@@ -60,6 +60,10 @@ Con Edge en modo headless (protocolo DevTools) sobre `http://localhost:4200`, en
   `frontend/vercel.json` y `/api` reenviado al backend (15/15): íconos y fuentes de sus CDN, catálogo, ficha,
   mapa de Google, login por el proxy, panel, cuenta y acceso **sin violaciones de CSP** ni errores de consola;
   Swagger UI se dibuja con su política. Rutas repetidas sobre `ng serve` (CORS desde `localhost:4200`): 26/26.
+- **Integración de `develop-Roger` (28 de noviembre)** — Playwright con Edge, 1366 px y 375 px, contra la base
+  local (19/19, 0 errores de consola): registro vacío con un error bajo cada campo, que se borra al escribir;
+  teléfono vacío aceptado (opcional); clic fuera del modal no lo cierra; menú de perfil del navbar con «Mi perfil»,
+  «Configuraciones» y «Cerrar sesión» (Escape lo cierra); `/admin/usuarios` lista las 19 cuentas; sin desbordes.
 
 ## Integración real con Mercado Pago (sandbox)
 
@@ -73,4 +77,7 @@ A través del túnel público (ngrok → `ng serve` → backend):
 ## Frontend
 
 - `npm run build`: compilación de producción sin errores.
+- `npm test` (Vitest + jsdom): 5 pruebas (`api-config`, y `jwtExpired` del interceptor, que solo cierra la sesión
+  ante un 401 si el token venció). **Ojo:** Vitest no encuentra los archivos si la ruta del proyecto tiene
+  paréntesis (p. ej. `api (2)`); en ese caso correrlo desde una copia o un enlace (`mklink /J`) sin paréntesis.
 - `npm run check:components`: todos los archivos de componentes por debajo de 300 líneas.

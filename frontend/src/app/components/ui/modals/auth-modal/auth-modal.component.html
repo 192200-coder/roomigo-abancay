@@ -1,6 +1,6 @@
 <!-- ==================== MODAL: AUTENTICACIÓN ==================== -->
   @if (app.showAuthModal(); as isOpen) {
-  <div class="modal-backdrop" (click)="app.closeAuth()">
+  <div class="modal-backdrop">
     <div class="modal-dialog modal-auth-dialog modern-auth-card" (click)="$event.stopPropagation()">
 
       <!-- Header Superior con Botón Cerrar limpio y profesional -->
@@ -36,17 +36,14 @@
       <div class="auth-segmented-nav" role="tablist">
         <button type="button" class="auth-segment-tab" [class.active]="app.authMode() === 'login'"
           (click)="app.switchAuthMode('login')">
-          <i class="fa-solid fa-arrow-right-to-bracket"></i>
           <span>Iniciar Sesión</span>
         </button>
         <button type="button" class="auth-segment-tab" [class.active]="app.authMode() === 'register'"
           (click)="app.switchAuthMode('register')">
-          <i class="fa-solid fa-user-plus"></i>
           <span>Crear Cuenta</span>
         </button>
         @if (app.authMode() === 'forgot') {
         <button type="button" class="auth-segment-tab active" (click)="app.switchAuthMode('forgot')">
-          <i class="fa-solid fa-key"></i>
           <span>Recuperar</span>
         </button>
         }
@@ -65,14 +62,15 @@
         </div>
         }
 
+
         <!-- ==================== MODO 1: LOGIN ==================== -->
         @if (app.authMode() === 'login') {
         <!-- Social Authentication (Solo Google) -->
         @if (app.googleAuth.enabled()) {
-        <div class="social-auth-container animate-fade-in">
+        <div class="social-auth-container auth-google-panel animate-fade-in">
           <app-google-button text="signin_with"></app-google-button>
 
-          <div class="social-separator">
+          <div class="social-separator auth-google-separator">
             <span class="social-separator-line"></span>
             <span class="social-separator-text">o con tu correo electrónico</span>
             <span class="social-separator-line"></span>
@@ -82,7 +80,6 @@
 
         <div class="form-group auth-field-group">
           <label class="form-label">
-            <i class="fa-regular fa-envelope field-icon"></i>
             <span>Correo Electrónico</span>
           </label>
           <input type="email" class="form-input auth-modern-input" [(ngModel)]="app.authEmail"
@@ -92,7 +89,6 @@
         <div class="form-group auth-field-group">
           <div class="label-with-hint">
             <label class="form-label">
-              <i class="fa-solid fa-lock field-icon"></i>
               <span>Contraseña</span>
             </label>
           </div>

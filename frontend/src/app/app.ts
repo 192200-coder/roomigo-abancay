@@ -73,10 +73,21 @@ import {
   Property,
   Booking,
   Review,
+  User,
   UserRole,
   AdminStats,
   PaymentStatusResult
 } from './core/models';
+
+/** Errores del formulario de registro, uno por campo (se muestran bajo cada campo). */
+interface AuthFieldErrors {
+  firstName?: string;
+  lastName?: string;
+  phone?: string;
+  email?: string;
+  password?: string;
+  confirmPassword?: string;
+}
 
 import { ViewEncapsulation } from '@angular/core';
 @Component({
@@ -166,6 +177,7 @@ export class App implements OnInit {
   authLastName = '';
   authPhone = '';
   authRole: UserRole = 'ROLE_TENANT';
+  authFieldErrors: AuthFieldErrors = {};
   authError = '';
   authSuccessMessage = '';
   authLoading = false;
@@ -430,10 +442,14 @@ export class App implements OnInit {
   readonly pendingRooms = signal<Room[]>([]);
   readonly adminStats = signal<AdminStats | null>(null);
   readonly adminAllRooms = signal<Room[]>([]);
+  readonly adminUsers = signal<User[]>([]);
+  readonly loadingAdminUsers = signal<boolean>(false);
   readonly loadingAdmin = signal<boolean>(false);
   readonly adminTab = signal<AdminSection>('crud');
   adminSearchKeyword = '';
   adminFilterStatus = 'ALL';
+  adminUserSearchKeyword = '';
+  adminUserFilterRole = 'ALL';
 
   // Admin Edit Room Modal State
   readonly showAdminEditModal = signal<boolean>(false);
@@ -1054,12 +1070,13 @@ export class App implements OnInit {
     if (this.auth.isOwner()) {
       this.api.getOwnerVisitRequests().subscribe({
         next: res => { if (res.success) this.ownerVisits.set(res.data || []); },
-        error: () => this.showToast('No se pudieron cargar los pedidos de visita.', 'error')
+        // Sin pedidos o con la API fría: la sección ya muestra su estado vacío, sin aviso global.
+        error: () => this.ownerVisits.set([])
       });
     } else if (!this.auth.isAdmin()) {
       this.api.getMyVisitRequests().subscribe({
         next: res => { if (res.success) this.tenantVisits.set(res.data || []); },
-        error: () => this.showToast('No se pudieron cargar tus visitas.', 'error')
+        error: () => this.tenantVisits.set([])
       });
     }
   }
@@ -1771,6 +1788,41 @@ export class App implements OnInit {
         }
       }
     });
+
+    this.loadAdminUsers();
+  }
+
+  loadAdminUsers(): void {
+    if (!this.auth.isAdmin()) return;
+    this.loadingAdminUsers.set(true);
+    this.api.getAdminUsers().subscribe({
+      next: res => {
+        if (res.success) this.adminUsers.set(res.data || []);
+        this.loadingAdminUsers.set(false);
+      },
+      error: err => {
+        this.loadingAdminUsers.set(false);
+        this.showToast(err.error?.message || 'No se pudo cargar la lista de usuarios', 'error');
+      }
+    });
+  }
+
+  get filteredAdminUsers(): User[] {
+    const keyword = this.adminUserSearchKeyword.trim().toLowerCase();
+    return this.adminUsers().filter(user => {
+      const fullName = `${user.firstName || ''} ${user.lastName || ''}`.toLowerCase();
+      const matchesKeyword = !keyword || fullName.includes(keyword) || user.email.toLowerCase().includes(keyword);
+      const matchesRole = this.adminUserFilterRole === 'ALL' || user.role === this.adminUserFilterRole;
+      return matchesKeyword && matchesRole;
+    });
+  }
+
+  adminUserRoleLabel(role: string): string {
+    return role === 'ROLE_ADMIN' ? 'Administrador' : role === 'ROLE_OWNER' ? 'Propietario' : 'Inquilino';
+  }
+
+  adminUserStatusLabel(status: string): string {
+    return status === 'ACTIVE' ? 'Activo' : status === 'INACTIVE' ? 'Inactivo' : 'Suspendido';
   }
 
   approveRoom(room: Room): void {
@@ -2495,6 +2547,7 @@ export class App implements OnInit {
     this.authLastName = '';
     this.authPhone = '';
     this.authRole = 'ROLE_TENANT';
+    this.authFieldErrors = {};
     this.authError = '';
     this.authSuccessMessage = '';
     this.authResetEmail = '';
@@ -2507,6 +2560,38 @@ export class App implements OnInit {
 
   sanitizeAuthPhone(value: string): string {
     return (value || '').replace(/\D/g, '').slice(0, 9);
+  }
+
+  clearAuthFieldError(field: keyof AuthFieldErrors): void {
+    if (this.authFieldErrors[field]) {
+      const { [field]: _removed, ...remaining } = this.authFieldErrors;
+      this.authFieldErrors = remaining;
+    }
+  }
+
+  /** Valida el registro campo por campo; devuelve false y lleva la vista al primer error. */
+  private validateRegisterFields(): boolean {
+    const firstName = this.authFirstName.trim();
+    const lastName = this.authLastName.trim();
+    const phone = this.sanitizeAuthPhone(this.authPhone);
+    const email = this.authEmail.trim();
+    const errors: AuthFieldErrors = {};
+
+    if (firstName.length < 2 || firstName.length > 50) errors.firstName = 'Ingresa tu nombre (2 a 50 letras).';
+    if (lastName.length < 2 || lastName.length > 50) errors.lastName = 'Ingresa tu apellido (2 a 50 letras).';
+    if (phone && phone.length !== 9) errors.phone = 'El celular debe tener 9 dígitos (o déjalo vacío).';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 'Ingresa un correo electrónico válido.';
+    if (!this.authPasswordIsValid()) errors.password = 'La contraseña debe cumplir los 4 requisitos de seguridad.';
+    if (!this.authConfirmPassword) errors.confirmPassword = 'Confirma tu contraseña.';
+    else if (this.authPassword !== this.authConfirmPassword) errors.confirmPassword = 'Las contraseñas no coinciden.';
+
+    this.authFieldErrors = errors;
+    const first = Object.keys(errors)[0];
+    if (!first) return true;
+    window.setTimeout(() => {
+      document.getElementById(`register-${first}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    return false;
   }
 
   authPasswordHasMinLength(): boolean {
@@ -2542,6 +2627,8 @@ export class App implements OnInit {
     const emailVal = this.authEmail.trim();
     const passwordVal = this.authPassword;
     const isRegister = this.authMode() === 'register';
+
+    if (isRegister && !this.validateRegisterFields()) return;
 
     // Validación rápida e instantánea de campos requeridos
     if (!emailVal && !passwordVal) {

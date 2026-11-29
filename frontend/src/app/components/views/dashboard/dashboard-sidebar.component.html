@@ -57,6 +57,11 @@
       <button type="button" class="panel-link" [class.is-active]="app.adminTab() === 'wallets'" (click)="app.adminTab.set('wallets')">
         <i class="fa-solid fa-qrcode" aria-hidden="true"></i> Billeteras QR
       </button>
+      <button type="button" class="panel-link" [class.is-active]="app.adminTab() === 'users'"
+        (click)="app.adminTab.set('users'); app.loadAdminUsers()">
+        <i class="fa-solid fa-users" aria-hidden="true"></i> Usuarios
+        <span class="panel-count">{{ app.adminUsers().length }}</span>
+      </button>
     }
     <button type="button" class="panel-link" (click)="app.onSearchRoomsClick()">
       <i class="fa-regular fa-compass" aria-hidden="true"></i> Explorar inmuebles

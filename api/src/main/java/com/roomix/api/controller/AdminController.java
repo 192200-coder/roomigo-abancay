@@ -3,8 +3,9 @@ package com.roomix.api.controller;
 import com.roomix.api.dto.common.ApiResponseDto;
 import com.roomix.api.dto.request.RoomRequestDto;
 import com.roomix.api.dto.response.RoomResponseDto;
-import com.roomix.api.entity.enums.ReservationStatus;
+import com.roomix.api.dto.response.UserResponseDto;
 import com.roomix.api.entity.enums.RoomStatus;
+import com.roomix.api.mapper.UserMapper;
 import com.roomix.api.repository.PropertyRepository;
 import com.roomix.api.repository.ReservationRepository;
 import com.roomix.api.repository.RoomRepository;
@@ -18,6 +19,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.data.domain.Sort;
 
 import java.math.BigDecimal;
 import java.util.HashMap;
@@ -37,6 +39,17 @@ public class AdminController {
     private final ReservationRepository reservationRepository;
     private final UserRepository userRepository;
     private final PropertyRepository propertyRepository;
+    private final UserMapper userMapper;
+
+    @GetMapping("/users")
+    @Operation(summary = "Obtener todos los usuarios de la plataforma")
+    public ResponseEntity<ApiResponseDto<List<UserResponseDto>>> getAllUsers() {
+        List<UserResponseDto> users = userRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt"))
+                .stream()
+                .map(userMapper::toDto)
+                .toList();
+        return ResponseEntity.ok(ApiResponseDto.success("Listado de usuarios de RoomiGo", users));
+    }
 
     @GetMapping("/rooms/pending")
     @Operation(summary = "Obtener anuncios de habitaciones pendientes de aprobación")

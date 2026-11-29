@@ -104,13 +104,11 @@ de abajo evitan cualquier cobro. Actualizado el 28 de noviembre de 2026.
 
 ## Próxima sesión (trabajo de código)
 
-1. **Unificar la rama `develop-Roger`** del compañero con `main` sin romper producción:
-   - su migración `V10__verificacion_correo.sql` choca con nuestra `V10__proteger_tablas_en_supabase.sql`:
-     renombrarla a `V11` (si no, el backend no arranca);
-   - conservar nuestro `frontend/vercel.json` (proxy a `roomigo-api.onrender.com` y CSP con Google Analytics); su
-     versión apunta a otro backend y otro Supabase;
-   - recuperar lo que su rama borra (`scripts/datos-demo.mjs`, fotos de `frontend/public/images/demo/`);
-   - decidir si el acceso con Google sigue con nuestro backend o con Supabase Auth (su rama usa Supabase).
+1. ✅ **Rama `develop-Roger` integrada el 28/11** en `feat/integrar-develop-roger` (sin subir hasta que el dueño lo
+   apruebe): entró lo útil (usuarios en el admin, menú de perfil, modal de acceso, errores por campo, sin datos
+   falsos) y quedó fuera lo que rompía producción (clave JWT fija, OTP obligatorio sin SMTP, `V10` repetida,
+   Supabase Auth de otro proyecto). Detalle y pasos para Roi: [`integracion-develop-roger.md`](integracion-develop-roger.md).
+   - [ ] **Avisar a Roi** que cambie el secreto JWT de su backend (su clave fija quedó publicada en la rama).
 2. **Que Google vea contenido aunque el backend tarde:** prerenderizar las páginas públicas (inicio, `/buscar`,
    fichas) o mostrar un primer contenido fijo. Mejora la indexación («Rastreada: actualmente sin indexar») y el LCP
    en móvil.

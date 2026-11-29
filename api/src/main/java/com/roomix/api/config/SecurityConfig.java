@@ -82,8 +82,6 @@ public class SecurityConfig {
                         .requestMatchers("/error").permitAll()
                         // Swagger UI & OpenAPI Docs
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/api-docs", "/api-docs/**", "/v3/api-docs", "/v3/api-docs/**").permitAll()
-                        // H2 Console
-                        .requestMatchers("/h2-console/**").permitAll()
                         // Endpoints Protegidos por Rol
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/v1/owner/**").hasAnyRole("OWNER", "ADMIN")

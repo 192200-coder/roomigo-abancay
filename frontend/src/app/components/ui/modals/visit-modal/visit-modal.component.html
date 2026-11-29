@@ -3,7 +3,7 @@
      ========================================================================= -->
 @if (app.showVisitModal()) {
 @if (app.visitRoom; as r) {
-<div class="modal-backdrop" (click)="app.closeVisitModal()">
+<div class="modal-backdrop">
   <div class="modal-dialog vm-dialog animate-scale-up" role="dialog" aria-modal="true" aria-labelledby="vm-title"
     (click)="$event.stopPropagation()">
     <button class="modal-close" type="button" (click)="app.closeVisitModal()" aria-label="Cerrar">

@@ -34,8 +34,7 @@ export class FavoritesService {
         throw new Error('El formato guardado de favoritos no es válido.');
       }
       return parsed;
-    } catch (error) {
-      console.error('No se pudieron cargar los favoritos guardados.', error);
+    } catch {
       return [];
     }
   }
@@ -50,8 +49,7 @@ export class FavoritesService {
     try {
       localStorage.setItem(FAVORITES_KEY, JSON.stringify(rooms));
       return true;
-    } catch (error) {
-      console.error('No se pudieron guardar los favoritos.', error);
+    } catch {
       return false;
     }
   }

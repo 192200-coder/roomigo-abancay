@@ -338,4 +338,31 @@ class RoomixIntegrationTest {
                 .andExpect(jsonPath("$.data").isArray())
                 .andExpect(jsonPath("$.data[0].rating").value(5));
     }
+
+    @Test
+    @Order(11)
+    void shouldListUsersOnlyForAdmin() throws Exception {
+        LoginRequestDto adminLogin = LoginRequestDto.builder()
+                .email("admin@roomix.com")
+                .password("Admin123!")
+                .build();
+        MvcResult adminLoginResult = mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(adminLogin)))
+                .andExpect(status().isOk())
+                .andReturn();
+        String adminToken = objectMapper.readTree(adminLoginResult.getResponse().getContentAsString())
+                .path("data").path("accessToken").asText();
+
+        mockMvc.perform(get("/api/v1/admin/users").header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data").isArray())
+                .andExpect(jsonPath("$.data[?(@.email == '" + OWNER_EMAIL + "')]").exists())
+                .andExpect(jsonPath("$.data[0].password").doesNotExist());
+
+        mockMvc.perform(get("/api/v1/admin/users").header("Authorization", "Bearer " + tenantToken))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/admin/users"))
+                .andExpect(status().isUnauthorized());
+    }
 }

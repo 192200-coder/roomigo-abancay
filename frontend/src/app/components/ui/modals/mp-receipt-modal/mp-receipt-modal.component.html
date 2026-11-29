@@ -1,6 +1,6 @@
 @if (app.showMpSuccessReceipt()) {
 @if (app.mpReceiptData; as p) {
-<div class="modal-backdrop mp-receipt-backdrop" (click)="app.closeMpReceipt()">
+<div class="modal-backdrop mp-receipt-backdrop">
   <div class="modal-dialog mp-receipt-modal animate-scale-up" role="dialog" aria-modal="true"
     aria-labelledby="mp-receipt-title" (click)="$event.stopPropagation()">
     <button class="modal-close" (click)="app.closeMpReceipt()" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
