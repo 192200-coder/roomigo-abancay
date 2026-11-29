@@ -39,7 +39,7 @@ export class AuthService {
 
   constructor(private http: HttpClient) {}
 
-  register(data: { firstName: string; lastName: string; email: string; password: string; phone?: string; role: UserRole }): Observable<ApiResponse<null>> {
+  register(data: { firstName: string; lastName: string; email: string; password: string; phone: string; role: UserRole }): Observable<ApiResponse<null>> {
     return this.http.post<ApiResponse<null>>(this.baseUrl + '/register', data);
   }
 
