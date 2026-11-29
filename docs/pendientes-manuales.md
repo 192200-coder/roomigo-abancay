@@ -112,6 +112,7 @@ de abajo evitan cualquier cobro. Actualizado el 28 de noviembre de 2026.
 2. **Que Google vea contenido aunque el backend tarde:** prerenderizar las páginas públicas (inicio, `/buscar`,
    fichas) o mostrar un primer contenido fijo. Mejora la indexación («Rastreada: actualmente sin indexar») y el LCP
    en móvil.
-3. Confirmar con varias corridas de PageSpeed si el FCP del inicio en móvil (1,7 → 2,3 s) empeoró de verdad.
+3. ✅ FCP del inicio en móvil revisado el 28/11 con 5 corridas de PageSpeed: mediana **0,91 s** (rendimiento 87,
+   LCP 3,9 s, CLS 0); solo 1 de 5 dio 2,4 s. El 2,3 s del «después» fue ruido de una corrida, no un empeoramiento.
 4. Actualizar la tabla de la actividad 2 (`docs/auditoria/informe-laboratorio.md`) con lo que muestre Search
    Console para entonces.
