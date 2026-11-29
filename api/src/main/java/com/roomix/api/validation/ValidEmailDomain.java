@@ -17,7 +17,7 @@ import static java.lang.annotation.RetentionPolicy.RUNTIME;
 @Target({FIELD, PARAMETER, ANNOTATION_TYPE})
 @Retention(RUNTIME)
 public @interface ValidEmailDomain {
-    String message() default "El correo debe pertenecer a Gmail, Hotmail u Outlook";
+    String message() default "El correo debe pertenecer a Gmail, Hotmail, Outlook o un dominio institucional .edu.pe";
     Class<?>[] groups() default {};
     Class<? extends Payload>[] payload() default {};
 }

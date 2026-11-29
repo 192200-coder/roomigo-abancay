@@ -88,7 +88,7 @@
           </label>
           <input type="email" class="form-input auth-modern-input" [(ngModel)]="app.authEmail"
             id="register-email" name="registerEmail" maxlength="254"
-            pattern="[^\\s@]+@(gmail|hotmail|outlook)\\.com"
+            pattern="[^\\s@]+@((gmail|hotmail|outlook)\\.com|([a-z0-9-]+\\.)+edu\\.pe)"
             required autocomplete="email" placeholder="correo@ejemplo.com"
             [readonly]="app.authEmailVerifiedByGoogle" [class.auth-input-error]="app.authFieldErrors.email"
             (ngModelChange)="app.clearAuthFieldError('email')">

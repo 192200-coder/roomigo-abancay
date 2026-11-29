@@ -37,7 +37,7 @@
         <span class="rg-signin-field__input">
           <img src="/figma/auth/mail.svg" alt="">
           <input id="rg-signin-email" name="email" type="email" [(ngModel)]="app.authEmail"
-            maxlength="254" pattern="[^\\s@]+@(gmail|hotmail|outlook)\\.com"
+            maxlength="254" pattern="[^\\s@]+@((gmail|hotmail|outlook)\\.com|([a-z0-9-]+\\.)+edu\\.pe)"
             autocomplete="email" placeholder="tu@correo.com" required>
         </span>
       </label>
