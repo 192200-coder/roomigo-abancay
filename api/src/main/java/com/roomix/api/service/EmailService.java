@@ -1,7 +1,6 @@
 package com.roomix.api.service;
 
 import com.roomix.api.exception.EmailServiceUnavailableException;
-import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +12,40 @@ import org.springframework.stereotype.Service;
 @Service
 @Slf4j
 public class EmailService {
+
+    @Value("${BREVO_API_KEY:}")
+    private String brevoApiKey;
+
+    @Value("${BREVO_SENDER_EMAIL:}")
+    private String brevoSenderEmail;
+
+    private boolean usesBrevo() {
+        return brevoApiKey != null && !brevoApiKey.isBlank();
+    }
+
+    private void sendWithBrevo(String toEmail, String subject, String text) {
+        var factory = new org.springframework.http.client.SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(5000);
+        factory.setReadTimeout(15000);
+        try {
+            org.springframework.web.client.RestClient.builder().requestFactory(factory).build()
+                    .post().uri("https://api.brevo.com/v3/smtp/email")
+                    .header("api-key", brevoApiKey.trim())
+                    .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                    .body(java.util.Map.of(
+                            "sender", java.util.Map.of("email", resolveFromAddress(), "name", "RoomiGo Abancay"),
+                            "to", java.util.List.of(java.util.Map.of("email", toEmail)),
+                            "subject", subject, "textContent", text))
+                    .retrieve().toBodilessEntity();
+            log.info("[EMAIL SERVICE] Brevo acepto el correo transaccional");
+        } catch (org.springframework.web.client.RestClientResponseException ex) {
+            log.warn("[EMAIL SERVICE] Brevo rechazo el envio (HTTP {})", ex.getStatusCode().value());
+            throw new EmailServiceUnavailableException("No se pudo enviar el correo de verificacion.");
+        } catch (org.springframework.web.client.RestClientException ex) {
+            log.warn("[EMAIL SERVICE] No se pudo conectar con Brevo ({})", ex.getClass().getSimpleName());
+            throw new EmailServiceUnavailableException("Servicio de correo temporalmente no disponible.");
+        }
+    }
 
     @Autowired(required = false)
     private JavaMailSender mailSender;
@@ -31,6 +64,9 @@ public class EmailService {
 
     /** ¿Hay credenciales SMTP? Sin ellas los correos no salen (desarrollo local). */
     public boolean isSmtpConfigured() {
+        if (usesBrevo()) {
+            return true;
+        }
         if (mailSender == null) {
             return false;
         }
@@ -46,6 +82,12 @@ public class EmailService {
      * en el log del servidor: nunca se devuelve al navegador.
      */
     public void sendPasswordResetCode(String toEmail, String firstName, String code, int validMinutes) {
+        if (usesBrevo()) {
+            sendWithBrevo(toEmail, "Restablece tu contraseña de RoomiGo",
+                    "Tu código de recuperación es: " + code + ". Vence en " + validMinutes
+                            + " minutos. Si no lo solicitaste, ignora este correo.");
+            return;
+        }
         if (!isSmtpConfigured()) {
             log.info("[EMAIL SERVICE] SMTP sin configurar; no se envió el código de recuperación (vence en {} min)", validMinutes);
             return;
@@ -77,6 +119,13 @@ public class EmailService {
     }
 
     public void sendVerificationCode(String toEmail, String firstName, String code) {
+        if (usesBrevo()) {
+            sendWithBrevo(toEmail, "Verifica tu correo de RoomiGo",
+                    "Hola " + (firstName == null ? "" : firstName)
+                            + ",\n\nTu código de verificación es: " + code
+                            + "\nVence en 10 minutos. Si no creaste una cuenta, ignora este correo.");
+            return;
+        }
         if (!isSmtpConfigured()) {
             log.warn("[EMAIL SERVICE] SMTP sin configurar: no se puede enviar el c?digo de verificaci?n a {}", toEmail);
             throw new EmailServiceUnavailableException("El servicio de correo no esta configurado. Completa SPRING_MAIL_USERNAME y SPRING_MAIL_PASSWORD.");
@@ -98,6 +147,9 @@ public class EmailService {
     }
 
     private String resolveFromAddress() {
+        if (usesBrevo() && brevoSenderEmail != null && !brevoSenderEmail.isBlank()) {
+            return brevoSenderEmail.trim();
+        }
         return fromAddress != null && !fromAddress.isBlank()
                 ? fromAddress.trim()
                 : (fromEmail == null || fromEmail.isBlank() ? "no-reply@roomigo.local" : fromEmail.trim());
