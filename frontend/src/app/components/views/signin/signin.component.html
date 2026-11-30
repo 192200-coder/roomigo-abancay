@@ -11,7 +11,7 @@
       </p>
     </aside>
 
-    <form class="rg-signin-card" (ngSubmit)="app.submitAuth()">
+    <form class="rg-signin-card" (ngSubmit)="app.submitAuth('login')">
       <div class="rg-signin-card__heading">
         <p class="rg-eyebrow">ACCESO A ROOMIGO</p>
         <h2>Qué bueno verte de nuevo.</h2>
@@ -61,7 +61,7 @@
 
       <div class="rg-signin-preferences">
         <label><input type="checkbox" name="remember" [(ngModel)]="app.authRememberMe"><span>Recordar mi cuenta</span></label>
-        <button type="button" (click)="app.openAuth('login'); app.openForgotPassword()">Olvidé mi contraseña</button>
+        <button type="button" (click)="app.openForgotPassword()">Olvidé mi contraseña</button>
       </div>
 
       <button class="rg-signin-submit" type="submit" [disabled]="app.authLoading">
@@ -79,7 +79,7 @@
 
       <p class="rg-signin-register">
         ¿Aún no tienes cuenta?
-        <button type="button" (click)="app.openAuth('register')">Crear una cuenta</button>
+        <button type="button" (click)="app.openRegistration()">Crear una cuenta</button>
       </p>
     </form>
   </div>

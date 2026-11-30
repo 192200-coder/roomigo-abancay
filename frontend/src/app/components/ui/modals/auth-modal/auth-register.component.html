@@ -3,7 +3,7 @@
   <p class="auth-divider">o completa tus datos</p>
 }
 
-<form class="auth-fields" (ngSubmit)="app.submitAuth()">
+<form class="auth-fields" (ngSubmit)="app.submitAuth('register')">
   <fieldset class="auth-field auth-role-field" id="register-role">
     <legend>¿Cómo usarás RoomiGo?</legend>
     <div class="auth-roles">
@@ -337,6 +337,10 @@
     <p class="auth-legal">
       Al registrarte aceptas los Términos del Servicio y la Política de Privacidad de RoomiGo
       Abancay.
+    </p>
+    <p class="auth-legal auth-existing-account">
+      ¿Ya tienes una cuenta?
+      <button type="button" class="auth-text-button" (click)="app.openSignInPage()">Inicia sesión</button>
     </p>
   </div>
 </form>

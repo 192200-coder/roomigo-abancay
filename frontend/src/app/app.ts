@@ -158,7 +158,7 @@ export class App implements OnInit {
   // Modals Visibility
   readonly showAuthModal = signal<boolean>(false);
   authOtpCode = '';
-  readonly authMode = signal<'login' | 'register' | 'forgot' | 'verify'>('login');
+  readonly authMode = signal<'register' | 'forgot' | 'verify'>('register');
   readonly showDetailModal = signal<boolean>(false);
   readonly showBookingModal = signal<boolean>(false);
   readonly showNewRoomModal = signal<boolean>(false);
@@ -922,8 +922,7 @@ export class App implements OnInit {
     }
     if (!this.auth.isLoggedIn()) {
       this.showToast('Inicia sesión para reservar esta habitación en Abancay', 'info');
-      this.authMode.set('login');
-      this.showAuthModal.set(true);
+      this.openSignInPage();
       return;
     }
     if (this.auth.isAdmin()) {
@@ -1062,8 +1061,7 @@ export class App implements OnInit {
   openVisitModal(room: Room): void {
     if (!this.auth.isLoggedIn()) {
       this.showToast('Inicia sesión para agendar una visita', 'info');
-      this.authMode.set('login');
-      this.showAuthModal.set(true);
+      this.openSignInPage();
       return;
     }
     if (this.auth.isAdmin()) {
@@ -2491,17 +2489,12 @@ export class App implements OnInit {
   // ==========================================
   // AUTHENTICATION MODAL & DEMO LOGINS
   // ==========================================
-  openAuth(mode: 'login' | 'register'): void {
-    this.authMode.set(mode);
+  openRegistration(): void {
+    this.authMode.set('register');
+    this.authEmailVerifiedByGoogle = false;
     this.authError = '';
     this.authSuccessMessage = '';
     this.showAuthModal.set(true);
-  }
-
-  switchAuthMode(mode: 'login' | 'register' | 'forgot'): void {
-    this.authMode.set(mode);
-    this.authError = '';
-    this.authSuccessMessage = '';
   }
 
   closeAuth(): void {
@@ -2585,12 +2578,13 @@ export class App implements OnInit {
       || /^[^\s@]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.edu\.pe$/.test(email);
   }
 
-  submitAuth(): void {
+  submitAuth(mode: 'login' | 'register'): void {
+    if (this.authLoading) return;
     this.authError = '';
     this.authSuccessMessage = '';
     const emailVal = this.authEmail.trim();
     const passwordVal = this.authPassword;
-    const isRegister = this.authMode() === 'register';
+    const isRegister = mode === 'register';
 
     if (isRegister) {
       const firstName = this.authFirstName.trim();
@@ -2645,7 +2639,7 @@ export class App implements OnInit {
       return;
     }
 
-    if (this.authMode() === 'register') {
+    if (isRegister) {
       const firstName = this.authFirstName.trim();
       const lastName = this.authLastName.trim();
       if (!firstName || !lastName) {
@@ -2679,7 +2673,7 @@ export class App implements OnInit {
     }
 
     this.authLoading = true;
-    if (this.authMode() === 'login') {
+    if (!isRegister) {
       this.auth.login({ email: emailVal, password: passwordVal }).subscribe({
         next: res => {
           this.authLoading = false;
@@ -2701,8 +2695,12 @@ export class App implements OnInit {
         },
         error: err => {
           this.authLoading = false;
-          const details = err.error?.errors?.join(', ');
-          this.authError = details || err.error?.message || 'Correo o contraseña incorrectos';
+          if (err.status === 401 && err.error?.message === 'Verifica tu correo electrónico antes de iniciar sesión.') {
+            this.openEmailVerification(emailVal);
+            return;
+          }
+          this.authError = apiErrorMessage(err, 'Correo o contraseña incorrectos');
+          this.cdr.markForCheck();
         }
       });
     } else {
@@ -2717,11 +2715,7 @@ export class App implements OnInit {
         next: res => {
           this.authLoading = false;
           if (res.success) {
-            this.authPassword = '';
-            this.authConfirmPassword = '';
-            this.authOtpCode = '';
-            this.authMode.set('verify');
-            this.authSuccessMessage = 'Te enviamos un código de 6 dígitos. Revisa también spam.';
+            this.openEmailVerification(emailVal);
           } else {
             this.authError = res.message || 'No se pudo completar el registro. Inténtalo nuevamente.';
           }
@@ -2740,24 +2734,57 @@ export class App implements OnInit {
   // ==========================================
   // RECUPERACIÓN DE CONTRASEÑAS FUNCIONAL
   // ==========================================
+  private openEmailVerification(email: string): void {
+    this.authEmail = email;
+    this.authPassword = '';
+    this.authConfirmPassword = '';
+    this.showAuthPassword.set(false);
+    this.showAuthConfirmPassword.set(false);
+    this.authOtpCode = '';
+    this.authError = '';
+    this.authSuccessMessage = '';
+    this.authMode.set('verify');
+    this.showAuthModal.set(true);
+  }
+
   verifyRegistrationOtp(): void {
+    if (this.authLoading) return;
     this.authError = '';
     this.authSuccessMessage = '';
     if (!/^[0-9]{6}$/.test(this.authOtpCode)) { this.authError = 'Ingresa los 6 dígitos del código.'; return; }
     this.authLoading = true;
-    this.auth.verifyOtp(this.authEmail.trim(), this.authOtpCode).subscribe({
-      next: () => { this.authLoading = false; this.authOtpCode = ''; this.authMode.set('login'); this.authSuccessMessage = 'Correo verificado. Ya puedes iniciar sesión.'; },
-      error: err => { this.authLoading = false; this.authError = err.error?.message || 'No se pudo verificar el código.'; }
+    const email = this.authEmail.trim();
+    this.auth.verifyOtp(email, this.authOtpCode).subscribe({
+      next: () => {
+        this.authLoading = false;
+        this.openSignInPage(email);
+        this.authSuccessMessage = '¡Cuenta verificada! Ya puedes iniciar sesión.';
+        this.cdr.markForCheck();
+      },
+      error: err => {
+        this.authLoading = false;
+        this.authError = apiErrorMessage(err, 'No se pudo verificar el código.');
+        this.cdr.markForCheck();
+      }
     });
   }
 
   resendRegistrationOtp(): void {
+    if (this.authLoading) return;
     this.authError = '';
     this.authSuccessMessage = '';
     this.authLoading = true;
     this.auth.resendOtp(this.authEmail.trim()).subscribe({
-      next: () => { this.authLoading = false; this.authSuccessMessage = 'Si tu cuenta está pendiente, enviamos un código nuevo.'; },
-      error: err => { this.authLoading = false; this.authError = err.error?.message || 'No se pudo reenviar el código.'; }
+      next: () => {
+        this.authLoading = false;
+        this.authSuccessMessage = 'Si tu cuenta está pendiente, enviamos un código nuevo.';
+        this.cdr.markForCheck();
+      },
+      error: err => {
+        this.authLoading = false;
+        this.authError = apiErrorMessage(err, 'No se pudo reenviar el código.');
+        this.cdr.markForCheck();
+      }
     });
   }
 
@@ -2770,6 +2797,7 @@ export class App implements OnInit {
     this.authConfirmPassword = '';
     this.authResetStep = 'REQUEST_CODE';
     this.authMode.set('forgot');
+    this.showAuthModal.set(true);
   }
 
   requestResetCode(): void {
@@ -2825,10 +2853,7 @@ export class App implements OnInit {
       next: res => {
         this.authResetLoading = false;
         if (res.success) {
-          this.authEmail = this.authResetEmail.trim();
-          this.authPassword = '';
-          this.authResetSuccessMessage = '';
-          this.authMode.set('login');
+          this.openSignInPage(this.authResetEmail.trim());
           this.showToast(res.message || 'Tu contraseña se actualizó. Ya puedes iniciar sesión.', 'success');
         } else {
           this.authError = res.message;
@@ -2934,12 +2959,12 @@ export class App implements OnInit {
     this.mobileMenuOpen.set(false);
     this.dashboardDrawerOpen.set(false);
     if (tab === 'account' && !this.auth.isLoggedIn()) {
-      this.openAuth('login');
+      this.openSignInPage();
       return;
     }
     if (tab === 'my-bookings') {
       if (!this.auth.isLoggedIn()) {
-        this.openAuth('login');
+        this.openSignInPage();
         return;
       }
       if (!this.auth.isTenant()) {
@@ -2950,7 +2975,7 @@ export class App implements OnInit {
     if (tab === 'owner-panel') {
       if (!this.auth.isLoggedIn()) {
         this.showToast('Acceso exclusivo para propietarios', 'info');
-        this.openAuth('login');
+        this.openSignInPage();
         return;
       }
       if (!this.auth.isOwner()) {
@@ -2961,7 +2986,7 @@ export class App implements OnInit {
     if (tab === 'admin-panel') {
       if (!this.auth.isLoggedIn()) {
         this.showToast('Acceso exclusivo para el Administrador General', 'info');
-        this.openAuth('login');
+        this.openSignInPage();
         return;
       }
       if (!this.auth.isAdmin()) {
@@ -3017,8 +3042,11 @@ export class App implements OnInit {
     this.onSearchRoomsClick();
   }
 
-  openSignInPage(): void {
-    this.switchAuthMode('login');
+  openSignInPage(email?: string): void {
+    if (this.showAuthModal()) this.closeAuth();
+    this.authError = '';
+    this.authSuccessMessage = '';
+    if (email) this.authEmail = email;
     this.switchTab('sign-in');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -3032,7 +3060,7 @@ export class App implements OnInit {
   onPublishPropertyClick(): void {
     if (!this.auth.isLoggedIn()) {
       this.authRole = 'ROLE_OWNER';
-      this.openAuth('register');
+      this.openRegistration();
       this.showToast('Regístrate o inicia sesión como Propietario para publicar tu inmueble', 'info');
       return;
     }

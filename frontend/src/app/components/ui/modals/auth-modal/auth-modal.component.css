@@ -42,7 +42,7 @@ html:has(.rg-auth-dialog[open]) { overflow: hidden; }
 }
 .rg-auth-dialog .auth-heading p { margin: 4px 0 0; color: var(--auth-muted); font-size: 13px; line-height: 1.5; }
 
-.rg-auth-dialog :is(.auth-close, .auth-eye, .auth-text-button, .auth-segments button) {
+.rg-auth-dialog :is(.auth-close, .auth-eye, .auth-text-button) {
   background: transparent;
   border: 0;
   color: inherit;
@@ -60,31 +60,6 @@ html:has(.rg-auth-dialog[open]) { overflow: hidden; }
   border-radius: 10px;
 }
 .rg-auth-dialog .auth-close { position: absolute; top: -8px; right: -8px; font-size: 17px; }
-
-.rg-auth-dialog .auth-segments {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: 4px;
-  padding: 4px;
-  margin-bottom: 16px;
-  border-radius: 12px;
-  background: var(--ui-surface-muted, #f3f4f6);
-}
-.rg-auth-dialog .auth-segments button {
-  min-height: 40px;
-  padding: 4px 8px;
-  border-radius: 8px;
-  color: var(--auth-muted);
-  font-size: 13px;
-  font-weight: 600;
-}
-.rg-auth-dialog .auth-segments button[aria-pressed="true"] {
-  background: var(--ui-surface, #fff);
-  color: var(--auth-text);
-  box-shadow: 0 1px 3px var(--ui-shadow-soft, rgba(15, 23, 42, .12));
-  font-weight: 700;
-}
 
 .rg-auth-dialog .auth-content,
 .rg-auth-dialog .auth-fields { display: grid; gap: 12px; min-width: 0; }
@@ -154,43 +129,12 @@ html:has(.rg-auth-dialog[open]) { overflow: hidden; }
 }
 .rg-auth-dialog .auth-control input[readonly] { background: var(--ui-surface-muted, #f3f4f6); }
 
-.rg-auth-dialog .auth-options,
 .rg-auth-dialog .auth-label-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 4px 12px;
-}
-.rg-auth-dialog .auth-options label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 32px;
-  color: var(--auth-text);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.rg-auth-dialog .auth-options input {
-  appearance: none;
-  display: grid;
-  width: 16px;
-  height: 16px;
-  place-items: center;
-  border: 1px solid var(--ui-border-strong, #94a3b8);
-  border-radius: 4px;
-  background: var(--ui-surface, #fff);
-  cursor: pointer;
-}
-.rg-auth-dialog .auth-options input:checked { border-color: var(--primary); background: var(--primary); }
-.rg-auth-dialog .auth-options input:checked::after {
-  content: '';
-  width: 7px;
-  height: 4px;
-  transform: translateY(-1px) rotate(-45deg);
-  border: solid var(--ui-on-primary, #fff);
-  border-width: 0 0 2px 2px;
 }
 .rg-auth-dialog .auth-text-button {
   min-height: 32px;
@@ -301,6 +245,7 @@ html:has(.rg-auth-dialog[open]) { overflow: hidden; }
 .rg-auth-dialog .auth-password-rules .is-valid { color: var(--ui-success-text, #047857); }
 .rg-auth-dialog .auth-register-footer { display: grid; gap: 8px; }
 .rg-auth-dialog .auth-legal { text-align: center; }
+.rg-auth-dialog .auth-existing-account .auth-text-button { margin-inline-start: 4px; }
 
 .rg-auth-dialog .auth-verify-panel {
   display: flex;
@@ -314,7 +259,7 @@ html:has(.rg-auth-dialog[open]) { overflow: hidden; }
   overflow-wrap: anywhere;
 }
 .rg-auth-dialog .auth-verify-icon { color: var(--ui-accent-text, #0052ff); font-size: 20px; }
-.rg-auth-dialog .auth-otp-input { text-align: center; font-size: 20px; font-variant-numeric: tabular-nums; letter-spacing: .24em; }
+.rg-auth-dialog .auth-field > .auth-otp-input { text-align: center; font-size: 20px; font-variant-numeric: tabular-nums; letter-spacing: .24em; }
 .rg-auth-dialog .auth-back-to-login { text-align: center; }
 
 @media (hover: hover) and (pointer: fine) {
@@ -336,8 +281,7 @@ html:has(.rg-auth-dialog[open]) { overflow: hidden; }
     border-radius: 20px 20px 0 0;
   }
 
-  .rg-auth-dialog .auth-segments button,
-  .rg-auth-dialog .auth-options :is(label, button) { min-height: 44px; }
+  .rg-auth-dialog .auth-text-button { min-height: 44px; }
   .rg-auth-dialog:has(.auth-register-footer):not(.auth-keyboard-open) { scroll-padding-bottom: 112px; }
   .rg-auth-dialog:not(.auth-keyboard-open) .auth-register-footer {
     position: sticky;
