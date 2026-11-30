@@ -20,7 +20,8 @@ small { display: block; line-height: 1.5; }
 .is-rejected { background: var(--ui-tint-danger, #fff1f2); color: var(--ui-danger-text, #be123c); }
 .inventory-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 button { padding: 8px 0; background: transparent; border: 0; color: var(--ui-accent-text, #0052ff); font: inherit; font-weight: 600; cursor: pointer; transition: transform 180ms cubic-bezier(.16,1,.3,1); }
-button:hover { text-decoration: underline; }
+@media (hover: hover) and (pointer: fine) {
+button:hover { text-decoration: underline; } }
 button:active { transform: scale(.97); }
 .inventory-remove { color: var(--ui-danger-text, #be123c); }
 :is(button,input,select,.inventory-scroll):focus-visible { outline: 2px solid #0052ff; outline-offset: 4px; }

@@ -11,5 +11,9 @@
       document.documentElement.classList.add('dark-theme');
       document.documentElement.style.colorScheme = 'dark';
     }
+    var themeColor = document.createElement('meta');
+    themeColor.name = 'theme-color';
+    themeColor.content = dark ? '#131c2f' : '#ffffff';
+    document.head.appendChild(themeColor);
   } catch (e) { /* sin localStorage: se queda en claro */ }
 })();

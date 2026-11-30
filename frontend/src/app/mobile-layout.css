@@ -18,7 +18,9 @@
   border-radius: 2px; background: currentColor; transform: rotate(45deg);
 }
 .modal-backdrop .modal-dialog :is(.modal-close, .auth-close-btn, .settings-close-btn)::after { transform: rotate(-45deg); }
-.modal-backdrop .modal-dialog :is(.modal-close, .auth-close-btn, .settings-close-btn):hover { background: var(--ui-tint-accent, #eff6ff) !important; border-color: var(--ui-accent-text, #1264e8) !important; transform: translateY(-1px); }
+@media (hover: hover) and (pointer: fine) {
+  .modal-backdrop .modal-dialog :is(.modal-close, .auth-close-btn, .settings-close-btn):hover { background: var(--ui-tint-accent, #eff6ff) !important; border-color: var(--ui-accent-text, #1264e8) !important; transform: translateY(-1px); }
+}
 .modal-backdrop .modal-dialog :is(.modal-close, .auth-close-btn, .settings-close-btn):active { transform: scale(.97); }
 .modal-backdrop .modal-dialog :is(.modal-close, .auth-close-btn, .settings-close-btn):focus-visible { outline: 3px solid var(--ui-accent-text, #1264e8); outline-offset: 3px; }
 .modal-backdrop .modal-dialog > .modal-header { padding-right: 64px !important; }

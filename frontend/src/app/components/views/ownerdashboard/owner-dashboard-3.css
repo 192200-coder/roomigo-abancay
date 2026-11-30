@@ -43,22 +43,28 @@ app-owner-dashboard .btn-prop-action:active {
 app-owner-dashboard .btn-prop-view {
   color: var(--ui-accent-text, #1264e8);
 }
+@media (hover: hover) and (pointer: fine) {
 app-owner-dashboard .btn-prop-view:hover {
   background: var(--ui-tint-accent, #eaf2ff);
+}
 }
 app-owner-dashboard .btn-prop-edit {
   color: var(--ui-text-strong, #092c61);
   border-left: 1px solid var(--ui-border, #dfe6ef);
   border-right: 1px solid var(--ui-border, #dfe6ef);
 }
+@media (hover: hover) and (pointer: fine) {
 app-owner-dashboard .btn-prop-edit:hover {
   background: var(--ui-surface-sunken, #f1f6fd);
+}
 }
 app-owner-dashboard .btn-prop-delete {
   color: var(--ui-danger-text, #e11d48);
 }
+@media (hover: hover) and (pointer: fine) {
 app-owner-dashboard .btn-prop-delete:hover {
   background: var(--ui-tint-danger, #fff1f2);
+}
 }
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 1080px) {

@@ -32,8 +32,10 @@
   font: inherit;
   font-weight: 600;
 }
+@media (hover: hover) and (pointer: fine) {
 .rg-detail-breadcrumb button:hover {
   color: var(--ui-accent-text, #0c55c9);
+}
 }
 .rg-detail-heading {
   display: flex;
