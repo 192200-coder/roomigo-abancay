@@ -37,11 +37,10 @@ public class PropertyServiceImpl implements PropertyService {
                 .address(request.getAddress())
                 .city(request.getCity())
                 .country(request.getCountry())
-                .latitude(request.getLatitude() != null ? java.math.BigDecimal.valueOf(request.getLatitude()) : null)
-                .longitude(request.getLongitude() != null ? java.math.BigDecimal.valueOf(request.getLongitude()) : null)
                 .owner(owner)
                 .build();
 
+        PropertyCoordinates.apply(property, request.getLatitude(), request.getLongitude());
         return propertyMapper.toDto(propertyRepository.save(property));
     }
 

@@ -444,3 +444,43 @@ button, input, select, textarea {
   font-feature-settings: 'tnum' 1, 'zero' 1;
   font-variant-numeric: tabular-nums;
 }
+
+/* Leaflet creates marker and popup nodes outside Angular's template. */
+app-leaflet-map .roomigo-map-dot { display: grid; place-items: center; touch-action: none; }
+app-leaflet-map .roomigo-map-dot::after {
+  content: '';
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--ui-on-primary, #fff);
+  border-radius: 50%;
+  background: var(--primary, #0052ff);
+  box-shadow: 0 2px 5px var(--ui-shadow-soft, rgba(15, 23, 42, .28));
+}
+app-leaflet-map .roomigo-map-price > span {
+  position: absolute;
+  inset: auto auto 0 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--ui-border-accent, #dbeafe);
+  background: var(--ui-surface, #fff);
+  color: var(--ui-accent-text, #1264e8);
+  box-shadow: 0 1px 4px var(--ui-shadow-soft, rgba(15, 23, 42, .15));
+  font: 700 12px/1.4 'Plus Jakarta Sans', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+app-leaflet-map .roomigo-map-price:focus-visible > span { outline: 2px solid var(--ui-accent-text, #1264e8); }
+app-leaflet-map .leaflet-popup-content-wrapper,
+app-leaflet-map .leaflet-popup-tip { background: var(--ui-surface, #fff); color: var(--ui-text-strong, #142b49); }
+app-leaflet-map .roomigo-map-links { display: grid; gap: 4px; }
+app-leaflet-map .roomigo-map-links button {
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--ui-accent-text, #1264e8);
+  background: var(--ui-surface-muted, #f1f5f9);
+  text-align: left;
+  cursor: pointer;
+}

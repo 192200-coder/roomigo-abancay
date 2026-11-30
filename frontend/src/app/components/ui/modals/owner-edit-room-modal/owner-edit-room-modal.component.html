@@ -25,6 +25,12 @@
           placeholder="Detalles de la habitación, servicios incluidos, reglas del inmueble..."></textarea>
       </div>
 
+      <div class="form-group">
+        <app-location-picker labelId="edit-listing-location" [shared]="true"
+          [point]="app.ownerEditPoint ?? coordinatesOf(room)"
+          (pointChange)="app.ownerEditPoint = $event"></app-location-picker>
+      </div>
+
       @if (app.isForSale(app.ownerEditingRoom)) {
       <div class="form-group">
         <label class="form-label">Precio de venta (S/) *</label>

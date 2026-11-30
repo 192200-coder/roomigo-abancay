@@ -21,6 +21,8 @@ public class RoomResponseDto {
     private Long propertyId;
     private String propertyCity;
     private String propertyAddress;
+    private Double latitude;
+    private Double longitude;
     private String title;
     private String description;
     private ListingOperation operation;

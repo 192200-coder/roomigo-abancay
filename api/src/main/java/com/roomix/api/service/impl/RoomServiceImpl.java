@@ -103,6 +103,7 @@ public class RoomServiceImpl implements RoomService {
                 ? request.getMainImageUrl().trim()
                 : request.getPhotos().get(0).getUrl().trim());
 
+        PropertyCoordinates.apply(property, request.getLatitude(), request.getLongitude());
         return roomMapper.toDto(roomRepository.save(room));
     }
 
@@ -359,6 +360,7 @@ public class RoomServiceImpl implements RoomService {
                 room.setStatus(RoomStatus.valueOf(request.getStatus().trim()));
             } catch (Exception ignored) {}
         }
+        PropertyCoordinates.apply(room.getProperty(), request.getLatitude(), request.getLongitude());
         return roomMapper.toDto(roomRepository.save(room));
     }
 

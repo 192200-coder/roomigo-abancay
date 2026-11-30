@@ -221,6 +221,9 @@
           <p>Compara las zonas de Abancay y Tamburco antes de elegir dónde vivir.</p>
           <button type="button" (click)="app.scrollToSection('zonas-section')">Ver zonas <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
         </div>
+        @if (mapListings().length) {
+          <app-leaflet-map class="rg-catalog-map" [listings]="mapListings()" (listingSelected)="openMapListing($event)"></app-leaflet-map>
+        } @else {
         <div class="rg-schematic-map" aria-label="Mapa ilustrativo e interactivo de Abancay y Tamburco">
           <button class="rg-map-label rg-map-label--center" type="button"
             [class.active]="app.activeMapZone() === 'centro'" [attr.aria-pressed]="app.activeMapZone() === 'centro'"
@@ -237,6 +240,7 @@
           </button>
           <small>Mapa ilustrativo · Ubicaciones aproximadas</small>
         </div>
+        }
       </section>
     </main>
   </div>

@@ -266,3 +266,5 @@
   color: var(--ui-text-muted, #74849c);
   font-size: 10px;
 }
+
+.rg-catalog-map { --roomigo-map-height: 300px; }

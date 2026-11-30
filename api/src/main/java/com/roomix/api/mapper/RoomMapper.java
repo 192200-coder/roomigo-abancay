@@ -2,6 +2,7 @@ package com.roomix.api.mapper;
 
 import com.roomix.api.dto.common.RoomPhotoDto;
 import com.roomix.api.dto.response.RoomResponseDto;
+import com.roomix.api.entity.Property;
 import com.roomix.api.entity.Room;
 import org.springframework.stereotype.Component;
 
@@ -11,11 +12,14 @@ public class RoomMapper {
     public RoomResponseDto toDto(Room room) {
         if (room == null) return null;
 
+        Property property = room.getProperty();
         return RoomResponseDto.builder()
                 .id(room.getId())
                 .propertyId(room.getProperty() != null ? room.getProperty().getId() : null)
                 .propertyCity(room.getProperty() != null ? room.getProperty().getCity() : null)
                 .propertyAddress(room.getProperty() != null ? room.getProperty().getAddress() : null)
+                .latitude(property != null && property.getLatitude() != null ? property.getLatitude().doubleValue() : null)
+                .longitude(property != null && property.getLongitude() != null ? property.getLongitude().doubleValue() : null)
                 .title(room.getTitle())
                 .description(room.getDescription())
                 .operation(room.getOperation())
