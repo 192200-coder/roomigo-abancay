@@ -121,7 +121,7 @@ import { ViewEncapsulation } from '@angular/core';
     FooterComponent
   ],
   templateUrl: './app.html',
-  styleUrls: ['./app.css', './mobile-layout.css', './interface-system.css'], encapsulation: ViewEncapsulation.None
+  styleUrls: ['./app.css', './mobile-layout.css', './interface-system.css', './mobile-panel-layout.css'], encapsulation: ViewEncapsulation.None
 })
 export class App implements OnInit {
   // Navigation & View

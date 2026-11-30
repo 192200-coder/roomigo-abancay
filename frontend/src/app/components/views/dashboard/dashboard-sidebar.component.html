@@ -1,6 +1,7 @@
 <aside class="dashboard-sidebar" [attr.aria-label]="'Panel de ' + labels[role()]">
   <p class="panel-label">MI PANEL · {{ labels[role()] }}</p>
-  <nav aria-label="Navegación del panel">
+  <app-panel-mobile-navigation class="panel-mobile-nav" [role]="role()"></app-panel-mobile-navigation>
+  <nav class="panel-desktop-nav" aria-label="Navegación del panel">
     <button type="button" class="panel-link" (click)="overview()"
       [class.is-active]="role() === 'tenant' ? app.tenantFilter() === 'ALL' : role() === 'owner' ? app.ownerTab() === 'properties' : app.adminTab() === 'crud'">
       <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i> Resumen

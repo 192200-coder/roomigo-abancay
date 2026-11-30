@@ -15,5 +15,10 @@ import { TenantHomeComponent } from './tenant-home.component';
   encapsulation: ViewEncapsulation.None
 })
 export class TenantDashboardComponent {
+  readonly bookingFilters = [
+    { value: 'CONFIRMED', label: 'Confirmadas' },
+    { value: 'PENDING', label: 'En espera' },
+    { value: 'REJECTED', label: 'Rechazadas' }
+  ] as const;
   constructor(@Inject(forwardRef(() => App)) public app: App) {}
 }

@@ -1,11 +1,13 @@
 import { Component, Inject, forwardRef, input } from '@angular/core';
 import { App } from '../../../app';
+import { PanelMobileNavigationComponent } from './panel-mobile-navigation.component';
 
 type PanelRole = 'tenant' | 'owner' | 'admin';
 
 @Component({
   selector: 'app-dashboard-sidebar',
   standalone: true,
+  imports: [PanelMobileNavigationComponent],
   templateUrl: './dashboard-sidebar.component.html',
   styleUrl: './dashboard-sidebar.component.css',
   host: { style: 'display: contents' }
