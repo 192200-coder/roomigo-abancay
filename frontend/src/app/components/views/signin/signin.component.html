@@ -32,6 +32,10 @@
         </div>
       }
 
+      @if (app.googleAuth.enabled()) {
+        <app-google-button appearance="auth" text="continue_with" intent="login"></app-google-button>
+      }
+
       <label class="rg-signin-field" for="rg-signin-email">
         <span>Correo electrónico</span>
         <span class="rg-signin-field__input">
