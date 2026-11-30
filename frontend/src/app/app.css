@@ -2374,26 +2374,6 @@
   border: 1px solid var(--ui-border, #e2e8f0);
 }
 
-.table-responsive::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
-}
-
-.table-responsive::-webkit-scrollbar-track {
-  background: var(--ui-surface-muted, #f8fafc);
-}
-
-.table-responsive::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 10px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-.table-responsive::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-}
 
 .custom-table {
   width: 100%;
@@ -6972,23 +6952,6 @@
   overflow-y: auto; /* Independent scroll inside right panel */
   position: relative;
 }
-/* Estilo scrollbar para main stage */
-.panel-main-stage::-webkit-scrollbar {
-  width: 8px;
-}
-.panel-main-stage::-webkit-scrollbar-track {
-  background: var(--ui-surface-sunken, #f1f5f9);
-}
-.panel-main-stage::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 10px;
-}
-@media (hover: hover) and (pointer: fine) {
-.panel-main-stage::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-}
-
 /* ==========================================================================
    MIS RESERVAS: CUADRO DE TEXTO UNIFORME Y TARJETAS SIMÉTRICAS
    ========================================================================== */
@@ -7574,18 +7537,6 @@
   justify-content: flex-start;
   overflow-y: auto;
 }
-/* Estilo scrollbar para sidebar */
-.dashboard-vertical-sidebar::-webkit-scrollbar {
-  width: 5px;
-}
-.dashboard-vertical-sidebar::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.02);
-}
-.dashboard-vertical-sidebar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 10px;
-}
-
 /* User header inside sidebar - Inspirado en el diseño de referencia */
 .sidebar-user-header {
   display: flex;

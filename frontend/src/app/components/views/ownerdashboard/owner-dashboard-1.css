@@ -45,13 +45,6 @@ app-owner-dashboard .panel-main-stage {
   height: 100%;
   overflow-y: auto;
 }
-app-owner-dashboard .panel-main-stage::-webkit-scrollbar {
-  width: 6px;
-}
-app-owner-dashboard .panel-main-stage::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 10px;
-}
 /* Header */
 app-owner-dashboard .rg-dashboard-overview__header {
   display: flex;

@@ -52,6 +52,8 @@ export class ThemeService {
     const dark = this.isDark();
     document.documentElement.classList.toggle(DARK_CLASS, dark);
     document.body?.classList.toggle(DARK_CLASS, dark);
+    const colorScheme = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+    if (colorScheme) colorScheme.content = this.preference() === 'system' ? 'light dark' : dark ? 'dark' : 'light';
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
     let themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     if (!themeColor) {

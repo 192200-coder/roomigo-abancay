@@ -204,22 +204,27 @@ button, input, select, textarea {
   color: inherit;
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 9px;
-  height: 9px;
+/* Scrollbars share the theme tokens across the page and nested scrollers. */
+html {
+  --scrollbar-thumb: var(--ui-text-muted, #64748b);
+  --scrollbar-track: var(--ui-surface-sunken, #f1f5f9);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
-::-webkit-scrollbar-track {
-  background: var(--ui-surface-sunken, #f1f5f9);
+
+:is(html, .table-responsive, .panel-main-stage, .dashboard-sidebar, .dashboard-vertical-sidebar) {
+  scrollbar-width: thin;
 }
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-@media (hover: hover) and (pointer: fine) {
-::-webkit-scrollbar-thumb:hover {
-  background: var(--primary);
-}
+
+@supports not (scrollbar-color: auto) {
+  :is(html, .table-responsive, .panel-main-stage, .dashboard-sidebar, .dashboard-vertical-sidebar) {
+    scrollbar-width: auto;
+  }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+  ::-webkit-scrollbar-thumb {
+    border-radius: 4px;
+    background: var(--scrollbar-thumb);
+  }
 }
 
 /* ==========================================================================

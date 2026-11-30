@@ -35,13 +35,6 @@ app-tenant-dashboard .dashboard-vertical-sidebar {
   overflow-y: auto;
   z-index: 5;
 }
-app-tenant-dashboard .dashboard-vertical-sidebar::-webkit-scrollbar {
-  width: 4px;
-}
-app-tenant-dashboard .dashboard-vertical-sidebar::-webkit-scrollbar-thumb {
-  background: var(--ui-surface-strong, #dfe6ef);
-  border-radius: 999px;
-}
 /* Cabecera del usuario */
 app-tenant-dashboard .sidebar-user-header {
   display: flex;

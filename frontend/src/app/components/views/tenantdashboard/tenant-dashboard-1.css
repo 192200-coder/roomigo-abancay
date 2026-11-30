@@ -107,13 +107,6 @@ app-tenant-dashboard .panel-main-stage {
   height: 100%;
   overflow-y: auto;
 }
-app-tenant-dashboard .panel-main-stage::-webkit-scrollbar {
-  width: 6px;
-}
-app-tenant-dashboard .panel-main-stage::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 10px;
-}
 /* Header del dashboard */
 app-tenant-dashboard .rg-dashboard-overview__header {
   display: flex;

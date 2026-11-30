@@ -101,13 +101,6 @@ app-admin-dashboard .panel-main-stage {
   height: 100%;
   overflow-y: auto;
 }
-app-admin-dashboard .panel-main-stage::-webkit-scrollbar {
-  width: 6px;
-}
-app-admin-dashboard .panel-main-stage::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 10px;
-}
 /* Banner de administración */
 app-admin-dashboard .admin-header-banner {
   display: flex;

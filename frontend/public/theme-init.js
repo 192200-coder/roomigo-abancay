@@ -7,9 +7,11 @@
     var pref = localStorage.getItem('roomix_theme');
     var dark = pref === 'dark' ||
       (pref === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var scheme = document.querySelector('meta[name="color-scheme"]');
+    if (scheme) scheme.content = pref === 'system' ? 'light dark' : dark ? 'dark' : 'light';
+    document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
     if (dark) {
       document.documentElement.classList.add('dark-theme');
-      document.documentElement.style.colorScheme = 'dark';
     }
     var themeColor = document.createElement('meta');
     themeColor.name = 'theme-color';

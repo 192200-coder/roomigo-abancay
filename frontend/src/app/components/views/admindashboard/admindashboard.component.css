@@ -35,13 +35,6 @@ app-admin-dashboard .dashboard-vertical-sidebar {
   overflow-y: auto;
   z-index: 5;
 }
-app-admin-dashboard .dashboard-vertical-sidebar::-webkit-scrollbar {
-  width: 4px;
-}
-app-admin-dashboard .dashboard-vertical-sidebar::-webkit-scrollbar-thumb {
-  background: var(--ui-surface-strong, #dfe6ef);
-  border-radius: 999px;
-}
 /* Header del administrador */
 app-admin-dashboard .sidebar-user-header {
   display: flex;
