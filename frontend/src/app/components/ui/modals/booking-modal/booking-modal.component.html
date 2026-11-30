@@ -5,7 +5,7 @@
 @if (app.selectedRoom(); as r) {
 <div class="modal-backdrop">
   <div class="modal-dialog modal-booking-dialog animate-scale-up" (click)="$event.stopPropagation()">
-    <button class="modal-close" (click)="app.closeBookingModal()"><i class="fa-solid fa-xmark"></i></button>
+    <button class="modal-close" type="button" aria-label="Cerrar ventana" title="Cerrar" (click)="app.closeBookingModal()"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
 
     <div class="modal-header modal-booking-header">
       <div class="booking-header-icon-box"><i class="fa-solid fa-cash-register text-emerald"></i></div>

@@ -52,3 +52,20 @@ app-admin-dashboard .moderation-heading p { margin: 0; color: var(--ui-text-mute
   :is(app-tenant-dashboard, app-owner-dashboard, app-admin-dashboard) .rg-dashboard-metric,
   app-admin-dashboard .admin-metric-card { padding: 16px; }
 }
+
+@media (max-width: 600px) {
+  :is(app-tenant-dashboard, app-owner-dashboard, app-admin-dashboard) .panel-main-stage { padding: 24px 16px 32px; min-width: 0; gap: 16px; }
+  :is(app-tenant-dashboard, app-owner-dashboard, app-admin-dashboard) .rg-dashboard-overview__header { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
+  :is(app-tenant-dashboard, app-owner-dashboard, app-admin-dashboard) .section-title { font-size: clamp(24px, 6vw, 28px); line-height: 1.2; letter-spacing: -.025em; overflow-wrap: anywhere; }
+  :is(app-tenant-dashboard, app-owner-dashboard, app-admin-dashboard) .section-desc { font-size: 13px; line-height: 1.65; margin-top: 8px; }
+  :is(app-tenant-dashboard, app-owner-dashboard, app-admin-dashboard) .rg-dashboard-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 8px; width: 100%; }
+  :is(app-tenant-dashboard, app-owner-dashboard, app-admin-dashboard) .rg-dashboard-actions .btn { width: 100%; margin: 0; }
+  :is(app-tenant-dashboard, app-owner-dashboard, app-admin-dashboard) .rg-dashboard-notice { padding: 16px; gap: 12px; border-radius: 16px; align-items: flex-start; }
+  :is(app-tenant-dashboard, app-owner-dashboard, app-admin-dashboard) .rg-dashboard-notice p { font-size: 12px; line-height: 1.65; }
+  :is(app-tenant-dashboard, app-owner-dashboard, app-admin-dashboard) .rg-dashboard-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  :is(app-tenant-dashboard, app-owner-dashboard, app-admin-dashboard) .rg-dashboard-metric { min-width: 0; padding: 16px; border-radius: 16px; gap: 8px; }
+  :is(app-tenant-dashboard, app-owner-dashboard, app-admin-dashboard) .rg-dashboard-metric > span { padding-right: 20px; font-size: 12px; line-height: 1.5; }
+  :is(app-tenant-dashboard, app-owner-dashboard, app-admin-dashboard) .rg-dashboard-metric > strong { font-size: clamp(24px, 7vw, 32px); overflow-wrap: anywhere; line-height: 1.2; }
+  :is(app-tenant-dashboard, app-owner-dashboard, app-admin-dashboard) .rg-dashboard-metric > small { font-size: 11px; line-height: 1.5; }
+  :is(app-tenant-dashboard, app-owner-dashboard, app-admin-dashboard) .rg-dashboard-metric > i { top: 16px; right: 16px; font-size: 15px; }
+}

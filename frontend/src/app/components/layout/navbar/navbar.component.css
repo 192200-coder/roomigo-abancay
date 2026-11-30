@@ -5,6 +5,8 @@
   display: block;
   min-width: 0;
 }
+.mobile-hamburger-btn:focus-visible { outline: 3px solid var(--ui-accent-text, #1264e8); outline-offset: 3px; }
+.mobile-hamburger-btn:active { transform: scale(.97); }
 .navbar {
   position: relative;
   z-index: 1;
@@ -420,3 +422,13 @@
   background: var(--ui-tint-danger, #fff5f7);
   color: var(--ui-danger-text, #a51f40);
 }
+
+.nav-container .mobile-hamburger-btn {
+  width: 44px; height: 44px; flex: 0 0 44px; padding: 0;
+  border-radius: 14px; border: 1px solid var(--ui-border, #dbe4f0);
+  background: var(--ui-surface, #fff); color: var(--ui-text-strong, #142b49);
+  box-shadow: inset 0 1px 0 var(--ui-surface, #fff), 0 2px 4px var(--ui-shadow-soft, rgba(15,23,42,.04));
+  transition: transform 180ms cubic-bezier(.16,1,.3,1), background-color 180ms cubic-bezier(.16,1,.3,1);
+}
+.nav-container .mobile-hamburger-btn:hover, .nav-container .mobile-hamburger-btn.is-active { background: var(--ui-tint-accent, #eff6ff); color: var(--ui-accent-text, #1264e8); border-color: var(--ui-accent-text, #1264e8); box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .nav-container .mobile-hamburger-btn { transition: none; } }

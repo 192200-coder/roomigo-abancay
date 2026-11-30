@@ -28,6 +28,22 @@ button:active { transform: scale(.97); }
 @media (max-width: 600px) {
   .inventory-panel { padding: 16px; }
   .inventory-filters { grid-template-columns: 1fr; }
+  input, select { box-sizing: border-box; font-size: 16px; }
+  .inventory-scroll { overflow: visible; }
+  table { min-width: 0; display: block; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tbody { display: grid; gap: 16px; }
+  tr { display: grid; border: 1px solid var(--ui-border, #dbe4f0); border-radius: 16px; overflow: hidden; }
+  td { display: block; min-width: 0; padding: 12px; }
+  td:last-child { border-bottom: 0; }
+  td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 8px; color: var(--ui-text-muted, #64748b); font-size: 11px; font-weight: 600; }
+  .inventory-property { gap: 12px; align-items: flex-start; }
+  .inventory-property img { width: 56px; height: 56px; flex: 0 0 56px; }
+  .inventory-property strong { line-height: 1.5; overflow-wrap: anywhere; }
+  .inventory-price { white-space: normal; overflow-wrap: anywhere; }
+  .inventory-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .inventory-actions button, .inventory-empty button { min-height: 44px; padding: 8px; background: var(--ui-surface-muted, #f8fafc); border: 1px solid var(--ui-border, #dbe4f0); border-radius: 8px; font-size: 12px; }
+  .inventory-empty { padding: 24px 16px; line-height: 1.65; }
 }
 .inventory-pay { color: var(--ui-success-text, #047857); }
 .inventory-pay:disabled { color: var(--ui-text-muted, #64748b); cursor: progress; text-decoration: none; }

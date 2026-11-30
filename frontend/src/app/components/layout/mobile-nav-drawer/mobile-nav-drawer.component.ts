@@ -7,7 +7,7 @@ import { App } from '../../../app';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './mobile-nav-drawer.component.html',
-  styleUrls: []
+  styleUrls: ['./mobile-nav-drawer.component.css']
 })
 export class MobileNavDrawerComponent {
   constructor(@Inject(forwardRef(() => App)) public app: App) {}
