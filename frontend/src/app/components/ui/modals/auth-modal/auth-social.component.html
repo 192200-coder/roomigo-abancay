@@ -14,30 +14,35 @@
         }
         <span class="google-onboarding-kicker"><i class="fa-solid fa-wand-magic-sparkles"></i> Un último paso</span>
         <h3 class="google-auth-title" id="google-role-title">Completa tu perfil</h3>
-        <p class="google-auth-subtitle">Tu cuenta de Google ya está verificada. Solo necesitamos dos datos para personalizar RoomiGo.</p>
+        <p class="google-auth-subtitle">Tu correo de Google ya está verificado. Revisa tus nombres y apellidos completos y completa los datos obligatorios para continuar.</p>
       </header>
 
-      <div class="modal-body google-modal-body">
+      <form class="modal-body google-modal-body" (ngSubmit)="confirm()" novalidate aria-labelledby="google-role-title">
         @if (google.pendingError()) {
           <div class="auth-error-box animate-fade-in" role="alert">
             <i class="fa-solid fa-triangle-exclamation"></i> {{ google.pendingError() }}
           </div>
         }
 
-        <section class="google-profile-card" aria-label="Datos de tu cuenta de Google">
+        <section class="google-profile-card" aria-label="Datos personales obligatorios">
           <div class="google-profile-card__heading">
             <span class="google-profile-card__icon"><i class="fa-brands fa-google"></i></span>
-            <div><strong>Datos de Google</strong><span>Se completan automáticamente</span></div>
-            <i class="fa-solid fa-lock google-profile-card__lock" aria-hidden="true"></i>
+            <div><strong>Datos personales</strong><span>Revisa y completa tus nombres y apellidos</span></div>
           </div>
           <div class="google-profile-fields">
-            <label class="auth-field-group">
-              <span class="form-label">Nombre</span>
-              <input class="form-control google-readonly-input" name="googleFirstName" [ngModel]="person.firstName" readonly autocomplete="given-name">
+            <label class="auth-field-group" id="google-firstName">
+              <span class="form-label">Nombres completos · obligatorio</span>
+              <input class="form-control google-editable-input" name="googleFirstName" [(ngModel)]="firstName" required minlength="2" maxlength="50" autocomplete="given-name"
+                [class.auth-input-error]="fieldErrors.firstName" [attr.aria-invalid]="fieldErrors.firstName ? 'true' : null"
+                [attr.aria-describedby]="fieldErrors.firstName ? 'google-firstName-error' : null" (ngModelChange)="clearFieldError('firstName')">
+              @if (fieldErrors.firstName) { <span class="auth-field-error" id="google-firstName-error" role="alert">{{ fieldErrors.firstName }}</span> }
             </label>
-            <label class="auth-field-group">
-              <span class="form-label">Apellido</span>
-              <input class="form-control google-readonly-input" name="googleLastName" [ngModel]="person.lastName" readonly autocomplete="family-name">
+            <label class="auth-field-group" id="google-lastName">
+              <span class="form-label">Apellidos completos · obligatorio</span>
+              <input class="form-control google-editable-input" name="googleLastName" [(ngModel)]="lastName" required minlength="2" maxlength="50" autocomplete="family-name"
+                [class.auth-input-error]="fieldErrors.lastName" [attr.aria-invalid]="fieldErrors.lastName ? 'true' : null"
+                [attr.aria-describedby]="fieldErrors.lastName ? 'google-lastName-error' : null" (ngModelChange)="clearFieldError('lastName')">
+              @if (fieldErrors.lastName) { <span class="auth-field-error" id="google-lastName-error" role="alert">{{ fieldErrors.lastName }}</span> }
             </label>
             <label class="auth-field-group google-email-field">
               <span class="form-label">Correo electrónico</span>
@@ -81,12 +86,12 @@
           </div>
         </section>
 
-        <button type="button" class="btn btn-primary btn-block google-role-confirm" [disabled]="google.loading()" (click)="confirm()">
+        <button type="submit" class="btn btn-primary btn-block google-role-confirm" [disabled]="google.loading()">
           @if (google.loading()) { <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Guardando… }
           @else { Continuar a RoomiGo <i class="fa-solid fa-arrow-right" aria-hidden="true"></i> }
         </button>
         <p class="google-privacy-footer"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Puedes cambiar tu modo de uso más adelante desde Configuración.</p>
-      </div>
+      </form>
     </div>
   </div>
 }

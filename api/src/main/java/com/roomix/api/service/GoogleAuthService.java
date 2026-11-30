@@ -82,7 +82,7 @@ public class GoogleAuthService {
             String firstName = clean(request.getFirstName());
             String lastName = clean(request.getLastName());
             if (firstName.length() < 2 || lastName.length() < 2) {
-                throw new BadRequestException("Completa tu nombre y apellido para crear tu cuenta.");
+                throw new BadRequestException("Completa tus nombres y apellidos completos (mínimo 2 caracteres en cada campo).");
             }
             if (request.getPhone() == null || !request.getPhone().matches("9\\d{8}")) {
                 throw new BadRequestException("Ingresa un teléfono peruano válido o déjalo vacío.");

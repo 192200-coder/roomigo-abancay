@@ -1,4 +1,5 @@
 import { Injectable, NgZone, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Subject } from 'rxjs';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from './auth.service';
@@ -80,7 +81,7 @@ export class GoogleAuthService {
     } catch (error) {
       console.error('[GoogleAuth] No se pudo crear la sesión RoomiGo:', error);
       this.loading.set(false);
-      this.pendingError.set('Tu perfil se guardó, pero no pudimos iniciar la sesión. Inténtalo nuevamente.');
+      this.pendingError.set(this.loginError(error));
     }
   }
 
@@ -116,7 +117,7 @@ export class GoogleAuthService {
     const lastName = String(profile?.last_name ?? profile?.lastName ?? metadata.family_name ?? fullName.slice(1).join(' '));
     const email = String(profile?.email ?? session.user.email ?? '');
     this.loading.set(false);
-    if (role && /^\d{9}$/.test(phone)) {
+    if (role && /^\d{9}$/.test(phone) && firstName.trim().length >= 2 && lastName.trim().length >= 2) {
       try {
         const result = await firstValueFrom(this.auth.supabaseLogin(
           session.access_token, role, { firstName, lastName, phone }));
@@ -124,12 +125,23 @@ export class GoogleAuthService {
         this.signedIn.next({ user: result.data.session.user, isNew: false });
       } catch (error) {
         console.error('[GoogleAuth] No se pudo intercambiar la sesión:', error);
-        this.pendingError.set('No pudimos iniciar tu sesión en RoomiGo. Vuelve a intentarlo.');
+        this.pendingError.set(this.loginError(error));
         this.pending.set({ email, firstName, lastName, picture: metadata.avatar_url ?? null, phone, session });
       }
       return;
     }
     this.pending.set({ email, firstName, lastName, picture: metadata.avatar_url ?? null, phone, session });
+  }
+
+  private loginError(error: unknown): string {
+    if (error instanceof HttpErrorResponse) {
+      if (error.status === 0 || error.status >= 500) {
+        return 'No pudimos conectar con el servidor de RoomiGo. Tu cuenta de Google ya está verificada. Inténtalo nuevamente en unos momentos.';
+      }
+      const message = error.error?.message;
+      if (typeof message === 'string' && message.trim()) return message;
+    }
+    return 'No pudimos iniciar tu sesión en RoomiGo. Tu cuenta de Google ya está verificada; no necesitas un código por correo. Inténtalo nuevamente.';
   }
 
   private normalizeRole(value: unknown): UserRole | '' {
