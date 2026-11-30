@@ -2,7 +2,7 @@
   <button type="button" class="nb-trigger" [class.is-open]="notifications.panelOpen()"
     [attr.aria-expanded]="notifications.panelOpen()" aria-controls="nb-panel"
     [attr.aria-label]="'Notificaciones' + (notifications.unreadCount() ? ', ' + notifications.unreadCount() + ' sin leer' : '')"
-    (click)="notifications.togglePanel(); $event.stopPropagation()">
+    (click)="notifications.togglePanel()">
     <i class="fa-regular fa-bell" aria-hidden="true"></i>
     @if (notifications.unreadCount() > 0) {
     <span class="nb-badge" aria-hidden="true">{{ badge(notifications.unreadCount()) }}</span>

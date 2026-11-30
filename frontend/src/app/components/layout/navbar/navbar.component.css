@@ -30,6 +30,7 @@
 }
 .nav-brand {
   display: inline-flex;
+  text-decoration: none;
   min-width: 0;
   flex: 0 0 auto;
   align-items: center;

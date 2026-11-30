@@ -1,4 +1,5 @@
 import { Component, Inject, forwardRef, input } from '@angular/core';
+import { ADMIN_SECTIONS, OWNER_SECTIONS, PANELS, TENANT_SECTIONS } from '../../../core/panel-navigation';
 import { App } from '../../../app';
 import { PanelMobileNavigationComponent } from './panel-mobile-navigation.component';
 
@@ -14,7 +15,10 @@ type PanelRole = 'tenant' | 'owner' | 'admin';
 })
 export class DashboardSidebarComponent {
   readonly role = input.required<PanelRole>();
-  readonly labels = { tenant: 'Inquilino', owner: 'Propietario', admin: 'Administrador' };
+  readonly panels = PANELS;
+  readonly tenantSections = TENANT_SECTIONS;
+  readonly ownerSections = OWNER_SECTIONS;
+  readonly adminSections = ADMIN_SECTIONS;
   readonly bookingFilters = ['CONFIRMED', 'PENDING', 'REJECTED'] as const;
 
   constructor(@Inject(forwardRef(() => App)) public app: App) {}

@@ -177,3 +177,46 @@ app-root :is(.rg-account-btn, .rg-button, .rg-catalog-search__row > button, .rg-
 }
 /* Keyboard activation must not move the target out from under its focus ring. */
 app-root button:focus-visible:not(:disabled) { transform: none !important; }
+
+@media (width >= 1024px) {
+  app-root {
+    --desktop-header-height: 72px;
+    --desktop-sidebar-width: 256px;
+    --desktop-primary: var(--primary, #0052ff);
+    --desktop-primary-hover: var(--primary-dark, #0038b8);
+    --ui-on-primary: #fff;
+    --desktop-action-height: 44px;
+    --desktop-action-shadow: inset 0 1px 0 var(--ui-button-highlight, rgba(255, 255, 255, .18)),
+      0 1px 2px var(--ui-shadow-soft, rgba(15, 23, 42, .08)),
+      0 4px 8px var(--ui-shadow-soft, rgba(15, 23, 42, .05));
+  }
+
+  /* Legacy component styles set local dimensions and colors for these actions. */
+  app-root :is(.btn.btn-primary, .rg-nav-button--primary, .rg-publish-button, .rg-button--primary,
+    .rg-catalog-search__row > button, .rg-filter-submit, .rg-signin-submit,
+    .rg-catalog-state button, .rg-caption-cta, .rg-favorites__browse, .rg-favorites__toolbar > button,
+    .rg-detail-booking > button, .rg-detail-missing > button, .vr__btn--primary,
+    .rg-account-btn:not(.rg-account-btn--ghost)) {
+    min-height: var(--desktop-action-height) !important;
+    height: auto !important;
+    padding-block: 8px !important;
+    border-radius: var(--control-radius) !important;
+    background: var(--desktop-primary) !important;
+    border-color: var(--desktop-primary) !important;
+    color: var(--ui-on-primary, #fff) !important;
+    box-shadow: var(--desktop-action-shadow) !important;
+  }
+
+  app-root .desktop-panel-footer { display: none; }
+}
+
+@media (width >= 1024px) and (hover: hover) and (pointer: fine) {
+  app-root :is(.btn.btn-primary, .rg-nav-button--primary, .rg-publish-button, .rg-button--primary,
+    .rg-catalog-search__row > button, .rg-filter-submit, .rg-signin-submit,
+    .rg-catalog-state button, .rg-caption-cta, .rg-favorites__browse, .rg-favorites__toolbar > button,
+    .rg-detail-booking > button, .rg-detail-missing > button, .vr__btn--primary,
+    .rg-account-btn:not(.rg-account-btn--ghost)):hover:not(:disabled):not(.is-disabled) {
+    background: var(--desktop-primary-hover) !important;
+    border-color: var(--desktop-primary-hover) !important;
+  }
+}
