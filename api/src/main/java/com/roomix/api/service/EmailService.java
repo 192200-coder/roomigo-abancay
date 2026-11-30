@@ -91,7 +91,8 @@ public class EmailService {
                     + "\nVence en 10 minutos. Si no creaste una cuenta, ignora este correo.");
             mailSender.send(message);
         } catch (Exception ex) {
-            log.warn("[EMAIL SERVICE] No se pudo enviar el c?digo de verificaci?n a {}", toEmail);
+            log.warn("[EMAIL SERVICE] No se pudo enviar el c?digo de verificaci?n a {} ({}: {})",
+                    toEmail, ex.getClass().getSimpleName(), ex.getMessage());
             throw new EmailServiceUnavailableException("No se pudo enviar el correo de verificacion. Intentalo mas tarde.", ex);
         }
     }

@@ -59,7 +59,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorDetailDto> handleEmailServiceUnavailable(EmailServiceUnavailableException ex) {
         log.error("No se pudo enviar el correo de verificación: {}", ex.getMessage());
         ErrorDetailDto error = ErrorDetailDto.of("No pudimos enviar el código de verificación. Inténtalo nuevamente.",
-                List.of("Verifica que tu correo electrónico sea válido e inténtalo nuevamente."));
+                List.of("El correo tiene un formato válido, pero el servicio de envío no está disponible. Inténtalo más tarde."));
         return new ResponseEntity<>(error, HttpStatus.SERVICE_UNAVAILABLE);
     }
 
