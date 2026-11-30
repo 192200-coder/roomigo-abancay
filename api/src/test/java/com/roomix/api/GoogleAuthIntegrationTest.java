@@ -25,6 +25,8 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.UUID;
+import jakarta.persistence.EntityManagerFactory;
+import org.hibernate.SessionFactory;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -40,7 +42,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@TestPropertySource(properties = "spring.datasource.url=jdbc:h2:mem:roomix-google;MODE=PostgreSQL;DB_CLOSE_DELAY=-1")
+@TestPropertySource(properties = {
+        "spring.datasource.url=jdbc:h2:mem:roomix-google;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
+        "spring.jpa.properties.hibernate.generate_statistics=true"
+})
 class GoogleAuthIntegrationTest {
 
     private static final String CLIENT_ID = "test-client.apps.googleusercontent.com";
@@ -51,6 +56,7 @@ class GoogleAuthIntegrationTest {
     @Autowired private UserRepository userRepository;
     @Autowired private RoleRepository roleRepository;
     @Autowired private PasswordEncoder passwordEncoder;
+    @Autowired private EntityManagerFactory entityManagerFactory;
 
     @MockitoBean private GoogleIdTokenVerifier verifier;
     @MockitoBean private MercadoPagoClient mercadoPago;
@@ -129,6 +135,21 @@ class GoogleAuthIntegrationTest {
         User saved = userRepository.findByEmail(email).orElseThrow();
         assertThat(saved.isEmailVerified()).isTrue();
         assertThat(saved.getOtpCode()).isNull();
+    }
+
+    @Test
+    void returningLoginFetchesUserAndRoleWithOneDatabaseQuery() throws Exception {
+        userRepository.save(User.builder().firstName("Ana").lastName("Quispe").email(email)
+                .password(passwordEncoder.encode("Clave123!"))
+                .profileImage("https://lh3.googleusercontent.com/a/foto")
+                .role(roleRepository.findByName(UserRole.ROLE_OWNER).orElseThrow()).build());
+        var statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
+        statistics.clear();
+
+        google(null).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.session.user.role").value("ROLE_OWNER"));
+
+        assertThat(statistics.getPrepareStatementCount()).isEqualTo(1);
     }
 
     @Test
