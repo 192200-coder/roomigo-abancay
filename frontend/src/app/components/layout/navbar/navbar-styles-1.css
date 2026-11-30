@@ -122,20 +122,15 @@
     width: 100%;
     justify-content: flex-start;
     gap: 0;
-    padding-inline: 0 24px;
+    padding-inline: 24px;
   }
 
-  .navbar--panel .nav-brand {
-    box-sizing: border-box;
-    flex-basis: var(--desktop-sidebar-width);
-    height: 100%;
-    padding-inline: 24px;
-    border-inline-end: 1px solid var(--ui-border, #e2e8f0);
-  }
+  .navbar--panel { width: calc(100% - var(--desktop-sidebar-width)); margin-inline-start: var(--desktop-sidebar-width); border-bottom-color: var(--ui-panel-line, rgba(15,23,42,.06)); }
+  .navbar--panel .nav-brand { display: none; }
 
   .navbar--panel .nav-tabs {
     justify-content: flex-start;
-    margin: 0 auto 0 32px;
+    margin: 0 auto 0 8px;
     padding-inline-end: 16px;
     overflow: hidden;
   }

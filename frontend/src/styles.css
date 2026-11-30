@@ -21,6 +21,22 @@
 }
 
 :root {
+  /* Identidad compartida de los tres paneles; el navy coincide con el Hero. */
+  --ui-panel-nav-bg: #092c61;
+  --ui-panel-nav-text: rgba(255, 255, 255, 0.78);
+  --ui-panel-nav-strong: #ffffff;
+  --ui-panel-nav-muted: #b7c9e3;
+  --ui-panel-nav-hover: rgba(255, 255, 255, 0.08);
+  --ui-panel-nav-active: rgba(255, 255, 255, 0.14);
+  --ui-panel-nav-line: rgba(255, 255, 255, 0.1);
+  --ui-panel-nav-accent: #ffb454;
+  --ui-panel-nav-blue: #80b4ff;
+  --ui-panel-canvas: #f3f6fa;
+  --ui-panel-line: rgba(15, 23, 42, 0.06);
+  --ui-panel-highlight: rgba(255, 255, 255, 0.9);
+  --ui-panel-shadow: rgba(15, 35, 70, 0.045);
+  --ui-panel-money-text: #4f46a5;
+  --ui-panel-money-tint: #efedfc;
   /* Color Palette - Blanco y Azul Eléctrico */
   --bg-main: #f8fafc;
   --bg-secondary: #ffffff;
@@ -89,6 +105,12 @@
 
 /* Dark theme tokens */
 html.dark-theme {
+  --ui-panel-canvas: #0b1221;
+  --ui-panel-line: rgba(148, 163, 184, 0.14);
+  --ui-panel-highlight: rgba(255, 255, 255, 0.04);
+  --ui-panel-shadow: rgba(0, 0, 0, 0.14);
+  --ui-panel-money-text: #b9b1ff;
+  --ui-panel-money-tint: rgba(167, 139, 250, 0.14);
   --bg-main: #0b1120;
   --bg-secondary: #0f172a;
   --bg-tertiary: #1e293b;

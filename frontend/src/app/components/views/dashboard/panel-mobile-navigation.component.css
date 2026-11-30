@@ -24,3 +24,16 @@ button:active { transform: scale(.97); }
 button:focus-visible { outline: 2px solid var(--ui-accent-text, #1264e8); outline-offset: -2px; transform: none; }
 @media (hover: hover) and (pointer: fine) { button:hover { background: var(--ui-hover, #f1f5f9); } }
 @media (prefers-reduced-motion: reduce) { .panel-mobile-links { scroll-behavior: auto; } button { transition: none; } }
+
+button { touch-action: manipulation; user-select: none; -webkit-tap-highlight-color: transparent; }
+@media (width < 768px) {
+  .panel-mobile-links:not(.panel-mobile-links--drawer) { padding-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px)); gap: 4px; }
+  .panel-mobile-links:not(.panel-mobile-links--drawer) button {
+    position: relative; flex: 1 0 88px; flex-direction: column; gap: 4px;
+    min-height: 60px; padding: 8px; border-radius: 12px; font-size: 11px;
+    color: var(--ui-text-body, #475569);
+  }
+  .panel-mobile-links:not(.panel-mobile-links--drawer) button.is-active { background: var(--ui-tint-accent, #eaf2ff); color: var(--ui-accent-text, #1264e8); box-shadow: inset 0 -3px var(--ui-accent-text, #1264e8); }
+  .panel-mobile-links:not(.panel-mobile-links--drawer) i { font-size: 18px; }
+  .panel-mobile-links:not(.panel-mobile-links--drawer) .panel-mobile-count { position: absolute; top: 4px; inset-inline-end: 8px; color: var(--ui-accent-text, #1264e8); background: var(--ui-tint-accent, #eaf2ff); }
+}

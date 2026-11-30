@@ -1,4 +1,8 @@
 <aside class="dashboard-sidebar" [attr.aria-label]="panels[role()].title">
+  <button type="button" class="panel-brand" (click)="app.switchTab('explore')" aria-label="RoomiGo, volver al inicio">
+    <span class="panel-brand__mark" aria-hidden="true"><img src="/figma/landing/house.svg" alt="" width="20" height="20"></span>
+    <span>Roomi<span class="panel-brand__accent">Go</span><span class="panel-brand__period">.</span></span>
+  </button>
   <p class="panel-label"><span class="panel-tablet-only">MI PANEL · </span>{{ panels[role()].role }}</p>
   <app-panel-mobile-navigation class="panel-mobile-nav" [role]="role()"></app-panel-mobile-navigation>
   <nav class="panel-desktop-nav" aria-label="Navegación del panel">

@@ -1,6 +1,6 @@
 @if (app.mobileMenuOpen()) {
   <div class="mobile-drawer-backdrop" animate.enter="drawer-backdrop-enter" animate.leave="drawer-backdrop-leave" (click)="app.closeMobileMenu()"></div>
-  <aside #drawer class="mobile-drawer-menu" role="dialog" aria-modal="true" aria-label="Menú de navegación"
+  <aside #drawer class="mobile-drawer-menu" [class.mobile-drawer-menu--panel]="app.activeTab() === 'my-bookings' || app.activeTab() === 'owner-panel' || app.activeTab() === 'admin-panel'" role="dialog" aria-modal="true" aria-label="Menú de navegación"
     animate.enter="drawer-panel-enter" animate.leave="drawer-panel-leave" (keydown.escape)="close()" (keydown.tab)="trapFocus($event)">
     <div class="mobile-drawer-header">
       <div class="mobile-drawer-brand">

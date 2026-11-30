@@ -6,6 +6,16 @@
 }
 .mobile-drawer-backdrop { background: var(--ui-drawer-scrim, rgba(15,23,42,.4)); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
 .mobile-drawer-header { padding-bottom: 12px; gap: 12px; flex: 0 0 auto; }
+.mobile-drawer-menu--panel .mobile-drawer-header {
+  margin: calc(-1 * max(16px, env(safe-area-inset-top))) -16px 0;
+  padding: max(24px, env(safe-area-inset-top)) 16px 24px;
+  background: var(--ui-panel-nav-bg, #092c61);
+  border-bottom: 1px solid var(--ui-panel-nav-line, rgba(255,255,255,.1));
+}
+.mobile-drawer-menu--panel .mobile-brand-title { color: var(--ui-panel-nav-strong, #fff); }
+.mobile-drawer-menu--panel .mobile-brand-accent { color: var(--ui-panel-nav-blue, #80b4ff); }
+.mobile-drawer-menu--panel .mobile-brand-period { color: var(--ui-panel-nav-accent, #ffb454); }
+.mobile-drawer-menu--panel .mobile-drawer-close { color: var(--ui-panel-nav-strong, #fff); background: var(--ui-panel-nav-hover, rgba(255,255,255,.08)); border-color: var(--ui-panel-nav-line, rgba(255,255,255,.1)); box-shadow: none; }
 .mobile-brand-title { font-family: 'Outfit', sans-serif; font-size: 26px; }
 .mobile-drawer-user-card { flex: 0 0 auto; padding: 0; gap: 12px; border: 0; background: transparent; box-shadow: none; }
 .mobile-user-pic, .mobile-user-initial { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px; }
