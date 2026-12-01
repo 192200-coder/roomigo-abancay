@@ -9,7 +9,13 @@
 | [Pruebas](pruebas.md) | Pruebas automatizadas, validaciones en navegador e integración con Mercado Pago |
 | [Hoja de ruta](hoja-de-ruta.md) | Qué está hecho y qué sigue: Fase 5 (casas y venta), fotos obligatorias, seguridad y despliegue |
 | [Instalación](../README.md) | Cómo levantar el proyecto en local |
-| [Auditoría](../AUDIT-REPORT.md) | Hallazgos de seguridad y calidad, con su estado actual |
+| [Auditoría de seguridad](auditoria-seguridad.md) | Hallazgos de seguridad y calidad, con su estado actual |
+| [Esquema heredado de Supabase](esquema-heredado-supabase.md) | Tablas del esquema original, antes de Flyway |
+| [Reglas para contribuir](../CONTRIBUTING.md) | Flujo con ramas y pull requests, qué no se debe romper en producción y por qué |
+| [Pendientes manuales](pendientes-manuales.md) | Acciones en paneles externos (Render, Vercel, Google, Mercado Pago) y siguiente sesión |
+| [Despliegue: Render](despliegue-render.md) · [Vercel](despliegue-vercel.md) | Cómo está publicado el backend y el frontend |
+| [Google: Analytics y Search Console](analitica-google.md) · [Auditoría PageSpeed](auditoria/) | Medición, indexación y resultados antes/después |
+| [Integración de develop-Roger](integracion-develop-roger.md) | Qué entró de la rama del compañero (28/11 y 30/11) y qué no |
 | [Entregables (Word / PDF)](entregables/) | **Informe de documentación técnica** (con anexos: informe del proyecto e instalación) y **Manual de usuario** |
 
 Material para el informe y el manual de usuario: [`informe/`](informe/) (capturas por rol y diagramas).

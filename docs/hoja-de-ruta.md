@@ -2,6 +2,10 @@
 
 Estado al 26 de noviembre de 2026. Qué está hecho, qué sigue y en qué orden.
 
+> Del 27 al 30 de noviembre: despliegue en Render y Vercel, Google Analytics y Search Console, integración de
+> `develop-Roger` e indexación. El estado vigente y lo que sigue están en
+> [`pendientes-manuales.md`](pendientes-manuales.md#próxima-sesión-trabajo-de-código).
+
 ## ✅ Completado
 
 | Fase | Resultado |

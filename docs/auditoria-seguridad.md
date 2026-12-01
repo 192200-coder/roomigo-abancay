@@ -232,7 +232,7 @@ Cambios de esta auditoría:
 - `api/src/test/java/com/roomix/api/RoomixIntegrationTest.java`
 - `api/src/test/resources/application.properties`
 - `frontend/package-lock.json`
-- `AUDIT-REPORT.md`
+- `docs/auditoria-seguridad.md`
 
 El repositorio ya contenía cambios de diseño de frontend previos a esta auditoría; no se revirtieron porque forman parte del trabajo del usuario.
 

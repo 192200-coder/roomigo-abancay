@@ -1,7 +1,7 @@
 # Lo que solo puede hacer el dueño de las cuentas
 
 Acciones en paneles externos que no se pueden automatizar desde el repositorio. Todo es **gratis**; las reglas
-de abajo evitan cualquier cobro. Actualizado el 28 de noviembre de 2026.
+de abajo evitan cualquier cobro. Actualizado el 30 de noviembre de 2026.
 
 ## Reglas para no pagar nunca
 
@@ -23,32 +23,36 @@ de abajo evitan cualquier cobro. Actualizado el 28 de noviembre de 2026.
 
 ## Para hacer primero (orden sugerido)
 
-1. [ ] **Comprobar que el backend ya no se duerme** (desde el 28/11 lo despierta GitHub cada 10 min, ver abajo):
-   en GitHub → pestaña **Actions** → «Mantener despierto el backend», las ejecuciones deben salir en verde.
-2. [ ] **Respaldo recomendado:** crear el ping en cron-job.org (abajo). GitHub a veces retrasa las ejecuciones
-   programadas; con los dos, el backend no se duerme nunca.
-3. [ ] **Search Console, al día siguiente** (el cupo de solicitudes se renueva cada día):
-   - **Inspección de URLs** → `https://roomigo-abancay-4u1s.vercel.app/` → **Probar URL publicada** → revisa en
-     «Ver página probada → Captura de pantalla» que se vean las publicaciones → **Solicitar indexación**.
-   - Repite con `https://roomigo-abancay-4u1s.vercel.app/buscar`.
-   - **No hace falta** inspeccionar ni pedir indexación de `sitemap.xml`: el sitemap se gestiona solo desde
-     **Indexación → Sitemaps**, y gastar el cupo en él no sirve.
-   - En **Sitemaps**, borrar la fila `/` enviada por error (clic en la fila → **⋮** arriba a la derecha →
-     **Eliminar sitemap**).
-   - Si `sitemap.xml` sigue en «No se ha podido obtener» el **1/12**, eliminarlo y volver a enviar `sitemap.xml`.
+1. [ ] **Search Console, el 1/12** (el cupo de «Solicitar indexación» se agotó el 30/11 y se renueva cada día):
+   - El 30/11, «Probar URL publicada» del inicio salió **«La página se puede indexar»**, con los inmuebles en la
+     captura y la canónica declarada. Ya no falta nada en el sitio; solo pedir la indexación y esperar.
+   - **Inspección de URLs** → `https://roomigo-abancay-4u1s.vercel.app/` → **Solicitar indexación**. Si queda cupo,
+     repite con `/buscar` y `/inmueble/5`. Si dice «inténtalo más tarde», espera unas horas, no un día entero.
+   - **Sitemaps:** si aún no lo hiciste, vuelve a enviar `sitemap.xml` (no lo borres: misma dirección, 32 URLs). Si
+     sigue la fila `/` enviada por error, bórrala (clic en la fila → **⋮** → **Eliminar sitemap**).
+   - Google puede tardar desde días hasta un par de semanas en indexar un sitio nuevo en `vercel.app`.
+2. [ ] **Avisar a Roi** (y al resto del equipo):
+   - Que haga `git switch main && git pull` antes de seguir, y que **lea [`CONTRIBUTING.md`](../CONTRIBUTING.md)**:
+     ramas + pull request, nunca `git push --force` a `main`.
+   - Que **cambie el secreto JWT** de su backend: la clave fija de su rama es pública.
+3. [ ] **Decidir si se protege `main`** en GitHub (**Settings → Branches → Add rule** → `main` → *Require a pull
+   request before merging* y dejar desmarcado *Allow force pushes*). El 30/11 se decidió esperar. Mientras tanto, el
+   check «Verificar reglas de producción» avisa por correo si un push rompe algo, pero **no lo impide**.
 4. [ ] **GA4:** marcar `generate_lead` y `sign_up` como eventos clave y vincular Search Console (abajo).
 
 ## Estado y pendientes por servicio
 
-### GitHub (repositorio) — ✅ público
+### GitHub (repositorio) — ✅ público, con el sitio en el campo «Website» (30/11)
+- ✅ Flujo `.github/workflows/verificar-reglas.yml`: en cada push y pull request revisa las reglas de
+  `CONTRIBUTING.md` (backend de Vercel, robots, sitemap, GA4, migraciones aplicadas, secretos). En rojo = no fusionar.
 - ✅ Flujo `.github/workflows/mantener-despierto.yml`: cada 10 min consulta `/health` y una publicación
   (`/api/v1/rooms?page=0&size=1`), así Render no se duerme y Supabase no se pausa. Costo 0 (repo público).
 - [ ] Si GitHub lo desactiva tras 60 días sin actividad en el repo: **Actions** → el flujo → **Enable workflow**.
 - [ ] Para probarlo a mano: **Actions** → «Mantener despierto el backend» → **Run workflow**.
 
-### Respaldo del ping: cron-job.org (opcional, recomendado)
-- [ ] Crear cuenta gratis en <https://cron-job.org> (no pide tarjeta) → **Create cronjob**:
-  URL `https://roomigo-api.onrender.com/health`, cada **10 minutos**, guardar.
+### Ping principal: cron-job.org — ✅ activo desde el 30/11
+- ✅ Cronjob «Roomigo»: `https://roomigo-api.onrender.com/health` cada **10 minutos** (responde 200 en ~1 s).
+  GitHub Actions solo lanzaba su ping cada 5–10 h: el que de verdad mantiene despierto el backend es este.
 - Junto con GitHub no gasta más horas de Render: el servicio cuenta horas por estar encendido, no por visitas
   (744 de 750 al mes). Por eso vale **solo con un servicio web** (regla 6).
 
@@ -63,15 +67,14 @@ de abajo evitan cualquier cobro. Actualizado el 28 de noviembre de 2026.
   vuelve el usuario después de pagar).
 - [ ] Pagos: `MP_WEBHOOK_URL` = `https://roomigo-api.onrender.com/api/v1/payments/mercadopago/webhook`
   (y `MP_ACCESS_TOKEN` / `MP_WEBHOOK_SECRET` si se dejaron vacíos).
-- [ ] Opcional, correo de recuperación de contraseña: `SPRING_MAIL_USERNAME` (una cuenta Gmail) y
-  `SPRING_MAIL_PASSWORD` (una **contraseña de aplicación**: Cuenta de Google → Seguridad → Verificación en dos
-  pasos → Contraseñas de aplicaciones). Sin esto, el código solo aparece en los **Logs** de Render.
+- [ ] Opcional, correo de recuperación de contraseña: Render gratuito **bloquea SMTP**, así que conviene **Brevo**
+  (gratis, 300 correos/día, sin tarjeta): crear cuenta, verificar un remitente y poner en Render
+  `BREVO_API_KEY` y `BREVO_SENDER_EMAIL`. Sin esto, el código solo aparece en los **Logs** de Render.
 
 ### Vercel (frontend) — ✅ publicado en `https://roomigo-abancay-4u1s.vercel.app`
 - ✅ El proyecto duplicado `roomigo-abancay` quedó pausado el 28/11. El que se usa es **`roomigo-abancay-4u1s`**:
   no pausarlo ni borrarlo. Cuando todo esté estable, el duplicado se puede borrar (Settings → **Delete Project**).
-- Los despliegues **Preview** de la rama `develop-Roger` (compañero) no tocan el sitio publicado; se revisan en la
-  próxima sesión (abajo).
+- Los despliegues **Preview** de otras ramas no tocan el sitio publicado: solo `main` llega a producción.
 
 ### Google Cloud Console (acceso con Google) — ✅ cliente creado
 - [ ] Comprobar que `https://roomigo-abancay-4u1s.vercel.app` está en **Orígenes de JavaScript autorizados** del
@@ -91,8 +94,9 @@ de abajo evitan cualquier cobro. Actualizado el 28 de noviembre de 2026.
 - [x] **PageSpeed Insights:** medido antes y después el 28/11 (`docs/auditoria/pagespeed-comparacion.md`); capturas
   finales tomadas.
 - [x] **Search Console:** verificado y `sitemap.xml` enviado el 28/11. El inicio quedó «Rastreada: actualmente sin
-  indexar» (Google lo visitó cuando el backend podía estar dormido). Pendientes del día siguiente: punto 3 de
-  «Para hacer primero».
+  indexar». **Causa encontrada y corregida el 30/11** (`b1f3ab8`): `robots.txt` bloqueaba `/api/`, así que Google
+  veía las fichas vacías y con canónica `/buscar`; además faltaban enlaces `<a href>`. La prueba en tiempo real ya
+  da «La página se puede indexar». Pendiente: punto 1 de «Para hacer primero».
 - [ ] Opcional: dar acceso de solo lectura al docente en Search Console → **Ajustes → Usuarios y permisos →
   Añadir usuario** (permiso **Restringido**).
 - [x] **Google Analytics 4:** activo con `G-BFCD3G3GD4` y comprobado el 28/11.
@@ -104,15 +108,20 @@ de abajo evitan cualquier cobro. Actualizado el 28 de noviembre de 2026.
 
 ## Próxima sesión (trabajo de código)
 
-1. ✅ **Rama `develop-Roger` integrada el 28/11** en `feat/integrar-develop-roger` (sin subir hasta que el dueño lo
-   apruebe): entró lo útil (usuarios en el admin, menú de perfil, modal de acceso, errores por campo, sin datos
-   falsos) y quedó fuera lo que rompía producción (clave JWT fija, OTP obligatorio sin SMTP, `V10` repetida,
-   Supabase Auth de otro proyecto). Detalle y pasos para Roi: [`integracion-develop-roger.md`](integracion-develop-roger.md).
-   - [ ] **Avisar a Roi** que cambie el secreto JWT de su backend (su clave fija quedó publicada en la rama).
-2. **Que Google vea contenido aunque el backend tarde:** prerenderizar las páginas públicas (inicio, `/buscar`,
-   fichas) o mostrar un primer contenido fijo. Mejora la indexación («Rastreada: actualmente sin indexar») y el LCP
-   en móvil.
-3. ✅ FCP del inicio en móvil revisado el 28/11 con 5 corridas de PageSpeed: mediana **0,91 s** (rendimiento 87,
-   LCP 3,9 s, CLS 0); solo 1 de 5 dio 2,4 s. El 2,3 s del «después» fue ruido de una corrida, no un empeoramiento.
-4. Actualizar la tabla de la actividad 2 (`docs/auditoria/informe-laboratorio.md`) con lo que muestre Search
-   Console para entonces.
+Estado al cierre del 30/11: `main` = `origin/main`, desplegado en Vercel y Render, pruebas en verde (backend 68,
+frontend 9) y check de reglas en verde.
+
+1. ✅ **Integraciones de `develop-Roger`** (28/11 y 30/11, tras el force-push): ver
+   [`integracion-develop-roger.md`](integracion-develop-roger.md). Entró el mapa con GPS, la navegación y los paneles
+   móviles, y Brevo; quedó fuera lo que rompía producción.
+2. ✅ **Indexación:** Google ya renderiza las fichas (`robots.txt`, reintentos, estado «Cargando», enlaces reales,
+   sitemap de 32 URLs). Reglas para no romperlo: [`CONTRIBUTING.md`](../CONTRIBUTING.md).
+3. Actualizar la tabla de la actividad 2 (`docs/auditoria/informe-laboratorio.md`) con lo que muestre Search
+   Console (capturas del 30/11: prueba en tiempo real «se puede indexar»; luego, el estado «Indexada» cuando llegue).
+4. **Peso del frontend:** la carga inicial es de 1,37 MB (el presupuesto es 1 MB). Leaflet y los paneles nuevos se
+   podrían cargar solo cuando se usan (`@defer` / `import()`). Mejora el LCP en móvil.
+5. Opcional: adaptar el **rediseño del modal de acceso** de Roi a nuestro flujo (sin OTP ni Supabase Auth).
+6. Opcional: verificación de correo **opcional** como `V11__…`, enviando el código con Brevo (ya integrado).
+7. Opcional: prerenderizar las páginas públicas para que el HTML inicial ya traiga contenido (hoy Google lo ve tras
+   ejecutar JavaScript, que es suficiente para indexar).
+8. Pendientes de seguridad de la hoja de ruta: token en cookie `HttpOnly`.

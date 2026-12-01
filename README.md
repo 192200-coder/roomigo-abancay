@@ -2,6 +2,12 @@
 
 Plataforma web integral para la búsqueda, publicación y gestión de habitaciones y alojamientos en la ciudad de **Abancay, Apurímac - Perú**.
 
+🌐 **Sitio publicado:** [roomigo-abancay-4u1s.vercel.app](https://roomigo-abancay-4u1s.vercel.app) ·
+[Buscar inmuebles](https://roomigo-abancay-4u1s.vercel.app/buscar) · API: `https://roomigo-api.onrender.com`
+
+> ¿Vas a contribuir? Lee primero [`CONTRIBUTING.md`](CONTRIBUTING.md): cómo trabajar con ramas, qué no se debe
+> romper en producción y por qué nunca se hace `git push --force` sobre `main`.
+
 **Funcionalidades principales:** catálogo con filtros · reserva por número de meses · aprobación por el
 propietario · pago del primer mes + depósito con **Mercado Pago** · moderación de publicaciones por el
 administrador · **notificaciones** en tiempo casi real · reseñas.

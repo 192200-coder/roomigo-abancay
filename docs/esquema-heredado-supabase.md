@@ -1,3 +1,9 @@
+# Esquema heredado de Supabase
+
+> Antes en la raíz como `bd_roomigo.txt` (así lo cita el comentario de `V1__esquema_inicial.sql`, que no se edita
+> porque ya está aplicada). Es la referencia del esquema original; el esquema vigente está en
+> [`modelo-datos.md`](modelo-datos.md).
+
 ## Table `amenities`
 
 ### Columns
