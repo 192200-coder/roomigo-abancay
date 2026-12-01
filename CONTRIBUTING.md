@@ -53,6 +53,7 @@ cada pull request. Puedes correrlo en tu equipo con `node scripts/verificar-regl
 | 7 | Las direcciones `/`, `/buscar` e `/inmueble/:id` no cambian, y cada una declara su propia canónica (`SeoService`). Las tarjetas y el menú usan `<a href>`. | Google ya conoce esas URLs; cambiarlas o declarar otra canónica le hace descartar las páginas. Sin `<a href>` no encuentra las fichas. |
 | 8 | El acceso sigue el flujo de producción: Google Identity Services contra nuestro backend (`POST /api/v1/auth/google`), registro sin código obligatorio, teléfono opcional y cualquier dominio de correo. | El Supabase Auth de otro proyecto, el OTP sin correo configurado o la restricción de dominios **impiden registrarse** (también a las cuentas demo `@roomix.test`). Si se quiere cambiar, se acuerda antes y se hace opcional. |
 | 9 | Archivos en **UTF-8**. | Guardados con otra codificación, las tildes se dañan («tÃ­tulo» en vez de «título»). |
+| 10 | La sesión del navegador vive en la **cookie HttpOnly `roomigo_session`**: el token no se guarda en `localStorage` y las llamadas al backend usan `HttpClient` (el `authInterceptor` agrega `withCredentials` y `X-Requested-With`), no `fetch` directo. | Un token en `localStorage` lo puede robar cualquier script inyectado. Sin `withCredentials` no viaja la cookie y, sin `X-Requested-With`, el backend trata las escrituras como anónimas (**401**). El `Bearer` sigue valiendo para Swagger y los scripts. |
 
 ## Antes de abrir el pull request
 

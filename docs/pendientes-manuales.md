@@ -127,4 +127,8 @@ frontend 9) y check de reglas en verde.
 6. Opcional: verificación de correo **opcional** como `V11__…`, enviando el código con Brevo (ya integrado).
 7. Opcional: prerenderizar las páginas públicas para que el HTML inicial ya traiga contenido (hoy Google lo ve tras
    ejecutar JavaScript, que es suficiente para indexar).
-8. Pendientes de seguridad de la hoja de ruta: token en cookie `HttpOnly`.
+8. ✅ **Sesión en cookie `HttpOnly` (30/11):** `roomigo_session` (`Secure`, `SameSite=Lax`, `Path=/api`) la emiten el
+   ingreso, el registro, Google y el cambio de contraseña; `POST /api/v1/auth/logout` la borra. Con la cookie, las
+   escrituras exigen `X-Requested-With` (CSRF). El `Bearer` sigue valiendo para Swagger y `scripts/datos-demo.mjs`.
+   Al desplegar, las sesiones abiertas se cierran una vez (guardaban el token en `localStorage`). Regla 10 de
+   [`CONTRIBUTING.md`](../CONTRIBUTING.md).

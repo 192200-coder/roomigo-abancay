@@ -28,34 +28,51 @@ describe('jwtExpired', () => {
   });
 });
 
-describe('authInterceptor en rutas de acceso', () => {
+describe('authInterceptor con la cookie de sesión', () => {
   let http: HttpClient;
   let requests: HttpTestingController;
+  let auth: { currentUser: () => object | null; sessionExpired: () => boolean; logout: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
+    auth = { currentUser: () => ({ id: 1 }), sessionExpired: () => false, logout: vi.fn() };
     TestBed.configureTestingModule({ providers: [
       provideHttpClient(withInterceptors([authInterceptor])),
       provideHttpClientTesting(),
-      { provide: AuthService, useValue: { token: () => 'previous-session', logout: vi.fn() } },
+      { provide: AuthService, useValue: auth },
     ] });
     http = TestBed.inject(HttpClient);
     requests = TestBed.inject(HttpTestingController);
   });
   afterEach(() => requests.verify());
 
-  for (const url of ['/api/v1/auth/google', '/api/v1/auth/login', 'https://api.example.com/api/v1/auth/password/reset']) {
-    it(`no adjunta la sesión anterior a ${url}`, () => {
-      http.post(url, { credential: 'google-session' }).subscribe();
+  for (const url of ['/api/v1/users/me', '/api/v1/auth/login']) {
+    it(`envía la cookie y el encabezado anti-CSRF a ${url}, sin token en el encabezado`, () => {
+      http.post(url, {}).subscribe();
       const request = requests.expectOne(url);
+      expect(request.request.withCredentials).toBe(true);
+      expect(request.request.headers.get('X-Requested-With')).toBe('XMLHttpRequest');
       expect(request.request.headers.has('Authorization')).toBe(false);
       request.flush({});
     });
   }
 
-  it('sigue autenticando las peticiones protegidas', () => {
-    http.get('/api/v1/users/me').subscribe();
-    const request = requests.expectOne('/api/v1/users/me');
-    expect(request.request.headers.get('Authorization')).toBe('Bearer previous-session');
+  it('no envía la cookie a otros servicios', () => {
+    http.get('https://oauth2.googleapis.com/tokeninfo').subscribe();
+    const request = requests.expectOne('https://oauth2.googleapis.com/tokeninfo');
+    expect(request.request.withCredentials).toBe(false);
+    expect(request.request.headers.has('X-Requested-With')).toBe(false);
     request.flush({});
+  });
+
+  it('cierra la sesión si /users/me responde 401', () => {
+    http.get('/api/v1/users/me').subscribe({ error: () => {} });
+    requests.expectOne('/api/v1/users/me').flush({}, { status: 401, statusText: 'Unauthorized' });
+    expect(auth.logout).toHaveBeenCalled();
+  });
+
+  it('mantiene la sesión vigente ante un 401 de permisos en otro recurso', () => {
+    http.get('/api/v1/owner/rooms').subscribe({ error: () => {} });
+    requests.expectOne('/api/v1/owner/rooms').flush({}, { status: 401, statusText: 'Unauthorized' });
+    expect(auth.logout).not.toHaveBeenCalled();
   });
 });
