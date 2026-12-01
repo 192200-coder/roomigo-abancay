@@ -23,8 +23,10 @@ export function jwtExpired(token: string, nowMs = Date.now()): boolean {
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const auth = inject(AuthService);
   const token = auth.token();
-  const isAuthRequest = request.url.includes('/api/v1/auth/');
-  const outgoing = token && !request.headers.has('Authorization')
+  const isAuthRequest = /\/api\/(?:v1\/)?auth\//.test(request.url);
+  // El intercambio OAuth lleva su propia credencial. Adjuntar la sesión previa
+  // obliga al servidor a autenticar también ese token y consultar otra vez al usuario.
+  const outgoing = token && !isAuthRequest && !request.headers.has('Authorization')
     ? request.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
     : request;
 

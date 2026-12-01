@@ -5,7 +5,7 @@
 @if (app.editLocationRoom; as room) {
 <div class="modal-backdrop">
   <div class="modal-dialog animate-scale-up" (click)="$event.stopPropagation()">
-    <button class="modal-close" (click)="app.closeEditLocationModal()"><i class="fa-solid fa-xmark"></i></button>
+    <button class="modal-close" type="button" aria-label="Cerrar ventana" title="Cerrar" (click)="app.closeEditLocationModal()"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
 
     <div class="modal-header">
       <h2><i class="fa-solid fa-map-location-dot text-electric-blue"></i> Configurar Ubicación Manual</h2>

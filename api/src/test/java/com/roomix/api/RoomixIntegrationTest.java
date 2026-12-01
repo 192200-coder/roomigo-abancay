@@ -180,6 +180,8 @@ class RoomixIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data.id").isNotEmpty())
                 .andExpect(jsonPath("$.data.title").value("Casa Residencial Miraflores"))
+                .andExpect(jsonPath("$.data.latitude").value(-12.1215))
+                .andExpect(jsonPath("$.data.longitude").value(-77.0298))
                 .andReturn();
 
         String responseJson = result.getResponse().getContentAsString();
@@ -191,6 +193,8 @@ class RoomixIntegrationTest {
     void shouldCreateRoomAsOwner() throws Exception {
         RoomRequestDto roomRequest = RoomRequestDto.builder()
                 .propertyId(propertyId)
+                .latitude(-12.1245)
+                .longitude(-77.0318)
                 .title("Habitación luminosa con baño privado")
                 .description("Habitación amplia con escritorio, cama doble y clóset empotrado")
                 .pricePerMonth(BigDecimal.valueOf(850.00))
@@ -216,11 +220,34 @@ class RoomixIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data.id").isNotEmpty())
                 .andExpect(jsonPath("$.data.status").value("PENDING_APPROVAL"))
+                .andExpect(jsonPath("$.data.latitude").value(-12.1245))
+                .andExpect(jsonPath("$.data.longitude").value(-77.0318))
                 .andExpect(jsonPath("$.data.publicationFeePaid").value(false))
                 .andReturn();
 
         String responseJson = result.getResponse().getContentAsString();
         roomId = objectMapper.readTree(responseJson).path("data").path("id").asLong();
+
+        mockMvc.perform(put("/api/v1/rooms/" + roomId)
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"latitude": -12.1255, "longitude": -77.0328}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.latitude").value(-12.1255))
+                .andExpect(jsonPath("$.data.longitude").value(-77.0328));
+
+        mockMvc.perform(put("/api/v1/rooms/" + roomId)
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"latitude\": 95}"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/api/v1/properties/" + propertyId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.latitude").value(-12.1255))
+                .andExpect(jsonPath("$.data.longitude").value(-77.0328));
 
         // Iniciar sesión como Administrador del sistema para aprobar la habitación
         LoginRequestDto adminLogin = LoginRequestDto.builder()

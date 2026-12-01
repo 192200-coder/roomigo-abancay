@@ -68,9 +68,11 @@
   font-weight: 700;
   transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
+@media (hover: hover) and (pointer: fine) {
 .rg-nearby-panel__copy button:hover {
   color: var(--ui-accent-text, #1264e8);
   border-color: var(--ui-border-accent, #b7d0f7);
+}
 }
 .rg-schematic-map {
   position: relative;
@@ -116,10 +118,15 @@
   cursor: pointer;
   transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), color 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
-.rg-map-label:hover,
 .rg-map-label.active {
   color: #fff;
   background: #1264e8;
+}
+@media (hover: hover) and (pointer: fine) {
+.rg-map-label:hover {
+  color: #fff;
+  background: #1264e8;
+}
 }
 .rg-map-label:active {
   transform: scale(0.97);
@@ -163,10 +170,15 @@
   transform: translate(-50%, -50%) rotate(-45deg);
   transition: box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
-.rg-map-marker:hover,
 .rg-map-marker[aria-pressed="true"] {
   background: #0748c8;
   box-shadow: 0 0 0 4px rgba(18, 100, 232, 0.18), 0 5px 12px rgba(20, 43, 73, 0.2);
+}
+@media (hover: hover) and (pointer: fine) {
+.rg-map-marker:hover {
+  background: #0748c8;
+  box-shadow: 0 0 0 4px rgba(18, 100, 232, 0.18), 0 5px 12px rgba(20, 43, 73, 0.2);
+}
 }
 .rg-map-marker:active {
   transform: translate(-50%, -50%) rotate(-45deg) scale(0.97);

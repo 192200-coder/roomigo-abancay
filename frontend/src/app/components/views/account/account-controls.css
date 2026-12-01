@@ -89,10 +89,13 @@
   transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), background 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .rg-account-btn:hover:not(:disabled):not(.is-disabled) {
   background: #0f56c9;
   box-shadow: 0 4px 12px rgba(18, 100, 232, 0.22);
   transform: translateY(-1px);
+}
 }
 
 .rg-account-btn--ghost {
@@ -101,9 +104,12 @@
   color: var(--ui-text-strong, #0f172a);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .rg-account-btn--ghost:hover:not(:disabled):not(.is-disabled) {
   background: var(--ui-surface-muted, #f8fafc);
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
 }
 
 .rg-account-btn:active:not(:disabled),

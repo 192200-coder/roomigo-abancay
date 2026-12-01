@@ -2,7 +2,7 @@
 @if (app.showReviewModal(); as isOpen) {
 <div class="modal-backdrop">
   <div class="modal-dialog animate-scale-up" (click)="$event.stopPropagation()">
-    <button class="modal-close" (click)="app.closeReviewModal()"><i class="fa-solid fa-xmark"></i></button>
+    <button class="modal-close" type="button" aria-label="Cerrar ventana" title="Cerrar" (click)="app.closeReviewModal()"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
 
     <div class="modal-header">
       <h2>Calificar Estadía en Abancay</h2>

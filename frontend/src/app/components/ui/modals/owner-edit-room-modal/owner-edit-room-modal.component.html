@@ -5,7 +5,7 @@
 @if (app.ownerEditingRoom; as room) {
 <div class="modal-backdrop">
   <div class="modal-dialog modal-md animate-scale-up" (click)="$event.stopPropagation()">
-    <button class="modal-close" (click)="app.closeOwnerEditRoomModal()"><i class="fa-solid fa-xmark"></i></button>
+    <button class="modal-close" type="button" aria-label="Cerrar ventana" title="Cerrar" (click)="app.closeOwnerEditRoomModal()"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
 
     <div class="modal-header">
       <h2><i class="fa-solid fa-pen-to-square text-primary"></i> Editar Publicación {{ room.id }}</h2>
@@ -23,6 +23,12 @@
         <label class="form-label">Descripción</label>
         <textarea class="form-textarea" [(ngModel)]="app.ownerEditDescription" rows="3"
           placeholder="Detalles de la habitación, servicios incluidos, reglas del inmueble..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <app-location-picker labelId="edit-listing-location" [shared]="true"
+          [point]="app.ownerEditPoint ?? coordinatesOf(room)"
+          (pointChange)="app.ownerEditPoint = $event"></app-location-picker>
       </div>
 
       @if (app.isForSale(app.ownerEditingRoom)) {

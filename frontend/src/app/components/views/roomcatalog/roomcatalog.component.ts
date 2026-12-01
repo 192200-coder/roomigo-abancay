@@ -1,19 +1,30 @@
-import { Component, Inject, forwardRef } from '@angular/core';
+import { Component, Inject, computed, forwardRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { coordinatesOf } from '../../../core/abancay-location';
+import { LeafletMapComponent } from '../../ui/leaflet-map/leaflet-map.component';
 import { App } from '../../../app';
 import { ListingOperation, Room } from '../../../core/models';
-import { mainPrice } from '../../../core/listings';
+import { formatPen, mainPrice } from '../../../core/listings';
 
 @Component({
   selector: 'app-room-catalog',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, LeafletMapComponent],
   templateUrl: './roomcatalog.component.html',
   styleUrls: ['./roomcatalog.component.css', './roomcatalog-styles-1.css', './roomcatalog-styles-2.css', './roomcatalog-styles-3.css']
 })
 export class RoomCatalogComponent {
   readonly pageSize = 8;
+  readonly mapListings = computed(() => this.app.rooms().flatMap(room => {
+    const point = coordinatesOf(room);
+    return point ? [{ id: room.id, title: room.title, price: formatPen(mainPrice(room)), point }] : [];
+  }));
+
+  openMapListing(id: number): void {
+    const room = this.app.rooms().find(item => item.id === id);
+    if (room) this.app.openRoomPage(room);
+  }
   page = 1;
   sortOrder: 'newest' | 'price-low' | 'price-high' = 'newest';
 

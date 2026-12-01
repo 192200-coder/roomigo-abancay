@@ -11,7 +11,11 @@
             <h2 class="section-title">Una comunidad bien cuidada.</h2>
             <p class="section-desc">Resumen de RoomiGo y tareas de moderación en Abancay.</p>
           </div>
-          <button type="button" class="btn btn-secondary" (click)="app.adminTab.set('reports')">Ver reportes →</button>
+          <button type="button" class="btn btn-secondary panel-desktop-action" (click)="app.adminTab.set('reports')">Ver reportes →</button>
+          <div class="rg-dashboard-actions admin-mobile-actions">
+            <button type="button" class="btn btn-secondary panel-refresh" aria-label="Actualizar panel" title="Actualizar panel" (click)="app.loadAdminData()"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i><span>Actualizar</span></button>
+            <button type="button" class="btn btn-primary" (click)="app.adminTab.set('pending')"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>Revisar publicaciones</button>
+          </div>
         </header>
         <div class="rg-dashboard-metrics">
           <article class="rg-dashboard-metric">

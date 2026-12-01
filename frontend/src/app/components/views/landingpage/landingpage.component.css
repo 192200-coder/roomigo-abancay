@@ -70,8 +70,11 @@ app-landing-page {
   flex: 0 0 auto;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .rg-button:hover {
   transform: translateY(-1px);
+}
 }
 
 .rg-button:active {
@@ -92,9 +95,12 @@ app-landing-page {
   color: #fff;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .rg-button--primary:hover {
   background: #0c57cf;
   box-shadow: 0 8px 18px rgba(18, 100, 232, 0.24), inset 0 1px rgba(255, 255, 255, 0.2);
+}
 }
 
 .rg-button--outline {
@@ -104,9 +110,12 @@ app-landing-page {
   color: var(--ui-text-strong, var(--rg-navy));
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .rg-button--outline:hover {
   border-color: rgba(18, 100, 232, 0.28);
   background: var(--ui-surface-muted, #f8fbff);
+}
 }
 
 .rg-search-button {

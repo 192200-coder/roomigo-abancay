@@ -4,7 +4,7 @@
 @if (app.showNewRoomModal(); as isOpen) {
 <div class="modal-backdrop">
   <div class="modal-dialog modal-lg animate-scale-up" (click)="$event.stopPropagation()">
-    <button class="modal-close" (click)="app.closeNewRoomModal()"><i class="fa-solid fa-xmark"></i></button>
+    <button class="modal-close" type="button" aria-label="Cerrar ventana" title="Cerrar" (click)="app.closeNewRoomModal()"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
 
     <div class="modal-header">
       <h2><i class="fa-solid fa-cloud-arrow-up text-indigo"></i> Publicar inmueble en Abancay</h2>
@@ -30,11 +30,21 @@
 
         @if (app.newRoomPropertyMode === 'select') {
         @if (app.myProperties().length > 0) {
-        <select class="form-select" [(ngModel)]="app.newRoomPropertyId">
+        <select class="form-select" [ngModel]="app.newRoomPropertyId" (ngModelChange)="app.newRoomPropertyId = $event; app.newRoomPropertyPoint = null">
           @for (p of app.myProperties(); track p.id) {
-          <option [value]="p.id">{{ p.title }} - {{ p.address }} ({{ p.city }})</option>
+          <option [ngValue]="p.id">{{ p.title }} - {{ p.address }} ({{ p.city }})</option>
           }
         </select>
+        @for (property of app.myProperties(); track property.id) {
+          @if (property.id === app.newRoomPropertyId) {
+            <div class="pr-location">
+              <app-location-picker labelId="pr-existing-location" [shared]="true"
+                [center]="propertyCenter(property)"
+                [point]="app.newRoomPropertyPoint ?? coordinatesOf(property)"
+                (pointChange)="app.newRoomPropertyPoint = $event"></app-location-picker>
+            </div>
+          }
+        }
         } @else {
         <div class="no-props-alert">
           <p><i class="fa-solid fa-circle-info"></i> Aún no tienes inmuebles registrados. Puedes escribir los datos de
@@ -55,7 +65,8 @@
             </div>
             <div class="form-group">
               <label class="form-sublabel">Zona / Distrito en Abancay *</label>
-              <select class="form-select" [(ngModel)]="app.manualPropertyDistrict">
+              <select class="form-select" [ngModel]="app.manualPropertyDistrict"
+                (ngModelChange)="app.manualPropertyDistrict = $event; app.manualPropertyPoint = null; manualPicker.cancelLocation()">
                 <option value="Centro">Centro de Abancay (Plaza de Armas)</option>
                 <option value="Tamburco">Tamburco (Frente a UNAMBA)</option>
                 <option value="Americas/Fonavi">Américas / Fonavi</option>
@@ -76,6 +87,9 @@
             <input type="text" class="form-input" [(ngModel)]="app.manualPropertyAddress"
               placeholder="Ej. Av. Arenas 450, a 2 cuadras de la puerta principal">
           </div>
+          <app-location-picker #manualPicker labelId="pr-new-location"
+            [center]="zoneCenter(app.manualPropertyDistrict)" [point]="app.manualPropertyPoint"
+            (pointChange)="app.manualPropertyPoint = $event"></app-location-picker>
         </div>
         }
       </div>

@@ -71,6 +71,6 @@
   <app-auth-modal></app-auth-modal>
 
   <!-- ==================== PIE DE PÁGINA ==================== -->
-  <app-footer></app-footer>
+  <app-footer [class.desktop-panel-footer]="activeTab() === 'my-bookings' || activeTab() === 'owner-panel' || activeTab() === 'admin-panel'"></app-footer>
 
 </div>

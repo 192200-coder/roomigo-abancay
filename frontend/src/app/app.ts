@@ -1,3 +1,4 @@
+import { Coordinates } from './core/abancay-location';
 import { AuthModalComponent } from './components/ui/modals/auth-modal/auth-modal.component';
 import { LandingPageComponent } from './components/views/landingpage/landingpage.component';
 import { TenantDashboardComponent } from './components/views/tenantdashboard/tenantdashboard.component';
@@ -125,7 +126,7 @@ import { ViewEncapsulation } from '@angular/core';
     FooterComponent
   ],
   templateUrl: './app.html',
-  styleUrl: './app.css', encapsulation: ViewEncapsulation.None
+  styleUrls: ['./app.css', './mobile-layout.css', './interface-system.css', './mobile-panel-layout.css'], encapsulation: ViewEncapsulation.None
 })
 export class App implements OnInit {
   // Navigation & View
@@ -406,9 +407,11 @@ export class App implements OnInit {
   // New Room Form State con Pasarela de Pago Obligatoria (Yape / Plin)
   newRoomPropertyId: number | null = null;
   newRoomPropertyMode: 'select' | 'manual' = 'select';
+  newRoomPropertyPoint: Coordinates | null = null;
+  manualPropertyPoint: Coordinates | null = null;
   manualPropertyTitle = '';
   manualPropertyAddress = '';
-  manualPropertyDistrict = 'Tamburco';
+  manualPropertyDistrict = 'Centro';
 
   // Fotos de la publicación: 3 obligatorias (fachada, habitación, baño) + adicionales.
   newRoomRequiredPhotos: Record<'FACADE' | 'ROOM' | 'BATHROOM', string | null> = { FACADE: null, ROOM: null, BATHROOM: null };
@@ -487,6 +490,7 @@ export class App implements OnInit {
   ownerEditPhotos: RoomPhoto[] | null = null;
   ownerEditPhotosProcessing = 0;
   ownerEditSaving = false;
+  ownerEditPoint: Coordinates | null = null;
 
   // Owner Delete Room Modal State
   readonly showOwnerDeleteModal = signal<boolean>(false);
@@ -1303,9 +1307,12 @@ export class App implements OnInit {
     this.resetNewRoomPhotos();
     this.manualPropertyTitle = '';
     this.manualPropertyAddress = '';
-    this.manualPropertyDistrict = 'Tamburco';
+    this.manualPropertyDistrict = 'Centro';
+    this.manualPropertyPoint = null;
+    this.newRoomPropertyPoint = null;
 
     if (this.myProperties().length === 0) {
+      this.newRoomPropertyId = null;
       this.newRoomPropertyMode = 'manual';
     } else {
       this.newRoomPropertyMode = 'select';
@@ -1338,7 +1345,9 @@ export class App implements OnInit {
     this.resetNewRoomPhotos();
     this.manualPropertyTitle = '';
     this.manualPropertyAddress = '';
-    this.manualPropertyDistrict = 'Tamburco';
+    this.manualPropertyDistrict = 'Centro';
+    this.manualPropertyPoint = null;
+    this.newRoomPropertyPoint = null;
     this.newRoomPropertyMode = 'select';
   }
 
@@ -1469,7 +1478,8 @@ export class App implements OnInit {
         title: this.manualPropertyTitle.trim(),
         description: `Inmueble ubicado en ${this.manualPropertyDistrict}, Abancay`,
         address: `${this.manualPropertyAddress.trim()} (${this.manualPropertyDistrict})`,
-        city: 'Abancay', country: 'Perú'
+        city: 'Abancay', country: 'Perú',
+        ...(this.manualPropertyPoint ?? {})
       }).subscribe({
         next: res => {
           if (!res.success || !res.data) {
@@ -1478,6 +1488,8 @@ export class App implements OnInit {
             return;
           }
           this.newRoomPropertyId = res.data.id;
+          this.newRoomPropertyPoint = null;
+          this.myProperties.update(properties => [...properties, res.data]);
           this.newRoomPropertyMode = 'select';
           this.loadOwnerData();
           this.executeCreateRoom(res.data.id);
@@ -1501,7 +1513,8 @@ export class App implements OnInit {
     const forSale = this.newRoomOperation === 'SALE';
     const hasRooms = this.newRoomType !== 'ROOM';
     this.api.createRoom({
-      propertyId: propertyId,
+      propertyId,
+      ...(this.newRoomPropertyPoint ?? {}),
       title: this.newRoomTitle.trim(),
       description: this.newRoomDescription.trim(),
       operation: this.newRoomOperation,
@@ -1640,6 +1653,7 @@ export class App implements OnInit {
   // ==========================================
   openOwnerEditRoomModal(room: Room): void {
     this.ownerEditingRoom = room;
+    this.ownerEditPoint = null;
     this.ownerEditTitle = room.title;
     this.ownerEditDescription = room.description || '';
     this.ownerEditPrice = room.pricePerMonth ?? 0;
@@ -1656,6 +1670,7 @@ export class App implements OnInit {
   closeOwnerEditRoomModal(): void {
     this.showOwnerEditModal.set(false);
     this.ownerEditingRoom = null;
+    this.ownerEditPoint = null;
     this.ownerEditTitle = '';
     this.ownerEditDescription = '';
     this.ownerEditPrice = 0;
@@ -1695,6 +1710,7 @@ export class App implements OnInit {
     this.ownerEditSaving = true;
     const roomId = this.ownerEditingRoom.id;
     this.api.updateRoom(roomId, {
+      ...(this.ownerEditPoint ?? {}),
       title: this.ownerEditTitle.trim(),
       description: this.ownerEditDescription.trim(),
       pricePerMonth: forSale ? null : this.ownerEditPrice,
@@ -2375,8 +2391,8 @@ export class App implements OnInit {
     this.editAddress = room.propertyAddress || '';
     this.editDistrict = room.propertyCity || 'Abancay';
     this.editReference = '';
-    this.editLatitude = '-13.6339';
-    this.editLongitude = '-72.8814';
+    this.editLatitude = room.latitude?.toString() ?? '';
+    this.editLongitude = room.longitude?.toString() ?? '';
     this.showEditLocationModal.set(true);
   }
 
@@ -2519,6 +2535,11 @@ export class App implements OnInit {
   // ==========================================
   // AUTHENTICATION MODAL & DEMO LOGINS
   // ==========================================
+  /** Atajo que usan la navegación móvil y el navbar para abrir el registro. */
+  openRegistration(): void {
+    this.openAuth('register');
+  }
+
   openAuth(mode: 'login' | 'register'): void {
     this.authMode.set(mode);
     this.authError = '';

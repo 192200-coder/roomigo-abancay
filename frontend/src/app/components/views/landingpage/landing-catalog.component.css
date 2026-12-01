@@ -8,9 +8,12 @@
   transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .rg-room-card:hover {
   transform: translateY(-3px);
   box-shadow: 0 12px 30px rgba(9, 44, 97, 0.1), inset 0 1px rgba(255, 255, 255, 0.9);
+}
 }
 
 .rg-room-image,
@@ -34,9 +37,12 @@
   transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .rg-room-card:hover .rg-room-image > img,
 .rg-neighborhood-card:hover .rg-neighborhood-image > img {
   transform: scale(1.035);
+}
 }
 
 .rg-room-heart {
@@ -57,10 +63,13 @@
   transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), background 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .rg-room-heart:hover {
   background: var(--ui-tint-danger, #fff5f7);
   box-shadow: 0 4px 12px rgba(9, 44, 97, 0.14);
   transform: translateY(-1px);
+}
 }
 
 .rg-room-heart:active {
@@ -151,10 +160,13 @@
   transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .rg-room-open:hover {
   transform: translateY(-1px);
   border-color: rgba(18, 100, 232, 0.28);
   background: var(--ui-surface-muted, #f8fbff);
+}
 }
 
 .rg-room-open:active {

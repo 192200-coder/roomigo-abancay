@@ -13,6 +13,41 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class EmailService {
 
+    /** Clave de la API HTTPS de Brevo. Render gratuito bloquea SMTP; con esta clave el correo sale por HTTPS. */
+    @Value("${BREVO_API_KEY:}")
+    private String brevoApiKey;
+
+    @Value("${BREVO_SENDER_EMAIL:}")
+    private String brevoSenderEmail;
+
+    private boolean usesBrevo() {
+        return brevoApiKey != null && !brevoApiKey.isBlank();
+    }
+
+    /** Envía un correo de texto por Brevo. Nunca lanza: un fallo de envío no debe revelar si la cuenta existe. */
+    private void sendWithBrevo(String toEmail, String subject, String text) {
+        var factory = new org.springframework.http.client.SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(5000);
+        factory.setReadTimeout(15000);
+        String sender = brevoSenderEmail != null && !brevoSenderEmail.isBlank() ? brevoSenderEmail.trim() : fromEmail;
+        try {
+            org.springframework.web.client.RestClient.builder().requestFactory(factory).build()
+                    .post().uri("https://api.brevo.com/v3/smtp/email")
+                    .header("api-key", brevoApiKey.trim())
+                    .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                    .body(java.util.Map.of(
+                            "sender", java.util.Map.of("email", sender, "name", "RoomiGo Abancay"),
+                            "to", java.util.List.of(java.util.Map.of("email", toEmail)),
+                            "subject", subject, "textContent", text))
+                    .retrieve().toBodilessEntity();
+            log.info("[EMAIL SERVICE] Brevo aceptó el correo para {}", toEmail);
+        } catch (org.springframework.web.client.RestClientResponseException ex) {
+            log.warn("[EMAIL SERVICE] Brevo rechazó el envío a {} (HTTP {})", toEmail, ex.getStatusCode().value());
+        } catch (org.springframework.web.client.RestClientException ex) {
+            log.warn("[EMAIL SERVICE] No se pudo conectar con Brevo ({})", ex.getClass().getSimpleName());
+        }
+    }
+
     @Autowired(required = false)
     private JavaMailSender mailSender;
 
@@ -24,6 +59,9 @@ public class EmailService {
 
     /** ¿Hay credenciales SMTP? Sin ellas los correos no salen (desarrollo local). */
     public boolean isSmtpConfigured() {
+        if (usesBrevo()) {
+            return true;
+        }
         return mailSender != null && mailPassword != null && !mailPassword.trim().isEmpty();
     }
 
@@ -32,6 +70,13 @@ public class EmailService {
      * en el log del servidor: nunca se devuelve al navegador.
      */
     public void sendPasswordResetCode(String toEmail, String firstName, String code, int validMinutes) {
+        if (usesBrevo()) {
+            java.util.concurrent.CompletableFuture.runAsync(() -> sendWithBrevo(toEmail,
+                    code + " es tu código para restablecer la contraseña de RoomiGo",
+                    "Tu código de recuperación es: " + code + ". Vence en " + validMinutes
+                            + " minutos. Si no lo pediste, ignora este correo: tu contraseña no cambia."));
+            return;
+        }
         if (!isSmtpConfigured()) {
             log.info("[EMAIL SERVICE] SMTP sin configurar. Código de recuperación para {}: {} (vence en {} min)",
                     toEmail, code, validMinutes);

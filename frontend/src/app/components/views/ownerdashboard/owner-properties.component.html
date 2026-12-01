@@ -28,11 +28,11 @@
                 <img [src]="room.mainImageUrl || '/figma/landing/hero-room.png'" [alt]="room.title" loading="lazy">
                 <div><strong>{{ room.title }}</strong><small>RG-{{ room.id }} · {{ room.propertyAddress || 'Abancay' }}</small></div>
               </div></td>
-              <td class="inventory-price">{{ app.priceText(room) }}{{ app.priceSuffix(room) }}</td>
-              <td><span class="inventory-status" [class.is-pending]="room.status === 'PENDING_APPROVAL'"
+              <td class="inventory-price" data-label="Precio">{{ app.priceText(room) }}{{ app.priceSuffix(room) }}</td>
+              <td data-label="Estado"><span class="inventory-status" [class.is-pending]="room.status === 'PENDING_APPROVAL'"
                 [class.is-rejected]="room.status === 'REJECTED'">{{ statusLabel(room.status) }}</span>
                 <small class="inventory-fee" [class.is-paid]="room.publicationFeePaid">{{ room.publicationFeePaid ? 'Publicación pagada' : 'Publicación sin pagar' }}</small></td>
-              <td><div class="inventory-actions">
+              <td data-label="Gestionar"><div class="inventory-actions">
                 @if (!room.publicationFeePaid) {
                 <button type="button" class="inventory-pay" [disabled]="app.isPaying('room', room.id)" (click)="app.payPublication(room)">{{ app.isPaying('room', room.id) ? 'Abriendo Mercado Pago…' : 'Pagar publicación' }}</button>
                 }

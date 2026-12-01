@@ -114,8 +114,10 @@ app-admin-dashboard .custom-table td {
   border-bottom: 1px solid var(--ui-border-soft, #f1f5f9);
   vertical-align: middle;
 }
+@media (hover: hover) and (pointer: fine) {
 app-admin-dashboard .custom-table tr:hover td {
   background: var(--ui-surface, #fafcff);
+}
 }
 app-admin-dashboard .cell-id {
   font-family: 'Outfit', 'Outfit Fallback', sans-serif;
@@ -135,8 +137,10 @@ app-admin-dashboard .room-title-link {
   cursor: pointer;
   transition: color 180ms ease;
 }
+@media (hover: hover) and (pointer: fine) {
 app-admin-dashboard .room-title-link:hover {
   color: var(--ui-accent-text, #1264e8);
+}
 }
 app-admin-dashboard .cell-sub-owner {
   font-size: 11px;
@@ -221,24 +225,30 @@ app-admin-dashboard .btn-primary {
   background: #1264e8;
   color: #ffffff;
 }
+@media (hover: hover) and (pointer: fine) {
 app-admin-dashboard .btn-primary:hover {
   background: #0c57cf;
+}
 }
 app-admin-dashboard .btn-secondary {
   background: var(--ui-surface, #ffffff);
   color: var(--ui-text-strong, #142b49);
   border-color: var(--ui-border, #dfe6ef);
 }
+@media (hover: hover) and (pointer: fine) {
 app-admin-dashboard .btn-secondary:hover {
   background: var(--ui-surface-muted, #f8fafc);
+}
 }
 app-admin-dashboard .btn-danger {
   background: var(--ui-tint-danger, #fff1f2);
   color: var(--ui-danger-text, #be123c);
   border-color: rgba(244, 63, 94, 0.3);
 }
+@media (hover: hover) and (pointer: fine) {
 app-admin-dashboard .btn-danger:hover {
   background: var(--ui-tint-danger, #ffe4e6);
+}
 }
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 1080px) {

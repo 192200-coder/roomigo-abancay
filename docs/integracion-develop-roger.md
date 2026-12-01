@@ -48,3 +48,44 @@ Ajustes hechos al integrarlo:
 3. Migraciones nuevas: la siguiente es **`V11__…`**; nunca reutilizar un número ya aplicado.
 4. Si se quiere la verificación por correo: configurar SMTP en Render primero, hacerla **opcional** (que el
    registro funcione sin SMTP) y subirla como `V11`.
+
+---
+
+# Segunda integración (30 de noviembre de 2026)
+
+El 30/11 se subió `develop-Roger` a `main` con **force-push**, lo que borró del repositorio 14 commits ya
+publicados (Blueprint de Render, GA4/SEO, sitemap, ping de GitHub Actions, migración V10 aplicada en producción,
+datos demo y documentación). Se recuperaron fusionando esa versión sobre la anterior: **no hizo falta reescribir
+el historial de nadie** y los 24 commits de la rama quedan dentro de `main`.
+
+## Lo que entró
+
+| Cambio | Dónde |
+|---|---|
+| **Ubicación exacta con mapa y GPS** al publicar y editar (Leaflet + OpenStreetMap); el API acepta y devuelve `latitude`/`longitude` | `ui/leaflet-map/*`, `PropertyCoordinates`, `RoomRequestDto`, `RoomResponseDto` |
+| Navegación de escritorio y **drawer móvil por rol**, paneles móviles y sistema de interfaz | `navbar.*`, `mobile-nav-drawer.*`, `panel-mobile-navigation.*`, `interface-system.css`, `mobile-*.css` |
+| Envío de correos por **Brevo (HTTPS)** cuando existe `BREVO_API_KEY` (Render gratuito bloquea SMTP); hoy solo lo usa la recuperación de contraseña | `EmailService` |
+| El interceptor ya no adjunta la sesión anterior a `/api/v1/auth/*` | `auth.interceptor.ts` |
+| Login de Google con una sola consulta (`@EntityGraph` del rol) | `UserRepository` |
+| `color-scheme` y `theme-color` según el tema; Permissions-Policy permite `geolocation=(self)` para el GPS | `index.html`, `theme-init.js`, `vercel.json` |
+| Ajustes visuales en paneles, modales y tarjetas | CSS de `views/*` y `ui/modals/*` |
+
+## Lo que no entró, otra vez, y por qué
+
+| Cambio | Motivo |
+|---|---|
+| `frontend/vercel.json` hacia `roomigo-backend-3kc2.onrender.com` | Es otro backend, con la base vacía: el sitio publicado mostraba 0 inmuebles. Se mantiene `roomigo-api.onrender.com`. |
+| Acceso con Google por **Supabase Auth** (`supabase.client.ts`, `profiles.sql`, `SupabaseTokenVerifier`) | Proyecto Supabase de otra cuenta. Producción usa Google Identity Services contra nuestro backend. |
+| Verificación por código (OTP), modal de acceso rediseñado alrededor del OTP y `V10__verificacion_correo.sql` | Su V10 choca con la V10 ya aplicada (el backend no arranca) y Render no tiene correo configurado. Se mantiene nuestro modal de acceso. |
+| Solo correos Gmail/Hotmail/Outlook/.edu.pe y teléfono obligatorio | Bloquean las cuentas demo `@roomix.test`; el teléfono es opcional. |
+| `application-prod.properties` y `api/render.yaml` | Producción se configura con `render.yaml` (raíz) y variables de entorno. |
+| `app.jwt.secret` fijo | Sigue fuera: el secreto va solo en `APP_JWT_SECRET`. |
+
+Se corrigieron además las tildes dañadas de `RoomRequestDto` («tÃ­tulo», «descripciÃ³n»).
+
+## Para seguir trabajando
+
+1. **Nunca usar `git push --force` sobre `main`.** Trabajar en una rama y abrir un *pull request*.
+2. Antes de empezar: `git switch main && git pull`, y crear la rama desde ahí.
+3. La próxima migración es **`V11__…`**. Si se quiere el OTP, que sea opcional (que el registro funcione sin
+   correo configurado) y que use Brevo, que ya está integrado.

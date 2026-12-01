@@ -35,3 +35,10 @@ Este repositorio cuenta con un sistema de diseño de alta fidelidad basado en lo
 - **Figma MCP:** Configurado en `.agents/mcp_config.json` para inspección de diseño y tokens de Figma.
 - **Pruebas en Navegador (Playwright / Browser Subagent):**
   - Antes de dar por finalizado un cambio visual relevante, ejecutar validación en navegador (`http://localhost:4200`) para auditar renderizado, clicabilidad y ausencia de overflow.
+
+## 4. Modern Web Guidance
+
+- Aplica [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance) a todo cambio en HTML, CSS y JavaScript o TypeScript del navegador, en la web pública y los paneles. Usa la guía junto con los tokens y criterios de diseño de RoomiGo.
+- Instala la skill para este proyecto con `npx modern-web-guidance@latest install`. La instalación local se registra en `skills-lock.json`.
+- Antes de implementar, busca la capacidad web concreta en inglés con `npx modern-web-guidance@latest search "<consulta>"` y lee los resultados pertinentes con `npx modern-web-guidance@latest retrieve "<id>"`.
+- Al modernizar código existente, ejecuta `npx modern-web-guidance@latest legacy-scan .` y revisa cada hallazgo según sus criterios. Conserva los fallbacks que requiera la compatibilidad y verifica los cambios con teclado, móvil y ambos temas cuando corresponda.

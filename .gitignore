@@ -67,3 +67,6 @@ _archivo/
 *.jks
 credentials*.json
 secrets*.json
+
+# Copia local de la skill de Google Chrome, registrada en skills-lock.json
+/.agents/skills/modern-web-guidance/

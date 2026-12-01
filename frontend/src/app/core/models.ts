@@ -54,8 +54,8 @@ export interface Property {
   city: string;
   district?: string;
   country: string;
-  latitude?: number;
-  longitude?: number;
+  latitude?: number | null;
+  longitude?: number | null;
   owner?: User;
   createdAt?: string;
 }
@@ -76,6 +76,8 @@ export interface Room {
   propertyCity?: string;
   propertyDistrict?: string;
   propertyAddress?: string;
+  latitude?: number | null;
+  longitude?: number | null;
   title: string;
   description: string;
   /** Alquiler o venta (las publicaciones antiguas llegan como RENT). */
@@ -114,6 +116,8 @@ export interface Room {
 
 export interface RoomRequest {
   propertyId: number;
+  latitude?: number;
+  longitude?: number;
   title: string;
   description: string;
   operation: ListingOperation;

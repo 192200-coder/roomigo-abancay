@@ -19,7 +19,7 @@ public class HealthController {
         return ResponseEntity.ok(Map.of(
                 "status", "UP",
                 "app", "RoomiGo Backend API",
-                "version", "1.0.0",
+                "version", "1.1.0",
                 "docs", "/swagger-ui/index.html",
                 "timestamp", Instant.now().toString()
         ));
