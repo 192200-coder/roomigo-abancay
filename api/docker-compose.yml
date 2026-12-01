@@ -11,7 +11,7 @@ services:
       POSTGRES_USER: ${SPRING_DATASOURCE_USERNAME:-postgres}
       POSTGRES_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:?Define SPRING_DATASOURCE_PASSWORD en api/.env}
     ports:
-      - "5433:5432"
+      - "5432:5432"
     volumes:
       - roomix-db-data:/var/lib/postgresql/data
     healthcheck:
@@ -19,14 +19,6 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
-
-  mailpit:
-    image: axllent/mailpit:latest
-    container_name: roomix-mailpit
-    restart: unless-stopped
-    ports:
-      - "1025:1025"
-      - "8025:8025"
 
 volumes:
   roomix-db-data:

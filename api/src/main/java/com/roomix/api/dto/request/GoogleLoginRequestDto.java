@@ -21,13 +21,4 @@ public class GoogleLoginRequestDto {
     private String credential;
 
     private UserRole role;
-
-    @Size(max = 50, message = "El nombre no puede superar 50 caracteres.")
-    private String firstName;
-
-    @Size(max = 50, message = "El apellido no puede superar 50 caracteres.")
-    private String lastName;
-
-    @Size(max = 20, message = "El teléfono no puede superar 20 caracteres.")
-    private String phone;
 }

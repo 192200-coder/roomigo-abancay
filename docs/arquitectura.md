@@ -126,7 +126,7 @@ otro dominio (Vercel reenvía `/api/*` a Render; en desarrollo con túnel, `prox
 - Secretos solo por variables de entorno (`api/.env` en local, ignorado por git).
 - Supabase con Row Level Security y sin acceso directo por PostgREST.
 
-Pendientes conocidos (ver `AUDIT-REPORT.md`): token en cookie `HttpOnly` y SMTP en producción.
+Pendientes conocidos (ver [`auditoria-seguridad.md`](auditoria-seguridad.md)): token en cookie `HttpOnly` y SMTP en producción.
 
 ## Despliegue
 

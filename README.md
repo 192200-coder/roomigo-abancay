@@ -2,6 +2,12 @@
 
 Plataforma web integral para la búsqueda, publicación y gestión de habitaciones y alojamientos en la ciudad de **Abancay, Apurímac - Perú**.
 
+🌐 **Sitio publicado:** [roomigo-abancay-4u1s.vercel.app](https://roomigo-abancay-4u1s.vercel.app) ·
+[Buscar inmuebles](https://roomigo-abancay-4u1s.vercel.app/buscar) · API: `https://roomigo-api.onrender.com`
+
+> ¿Vas a contribuir? Lee primero [`CONTRIBUTING.md`](CONTRIBUTING.md): cómo trabajar con ramas, qué no se debe
+> romper en producción y por qué nunca se hace `git push --force` sobre `main`.
+
 **Funcionalidades principales:** catálogo con filtros · reserva por número de meses · aprobación por el
 propietario · pago del primer mes + depósito con **Mercado Pago** · moderación de publicaciones por el
 administrador · **notificaciones** en tiempo casi real · reseñas.
@@ -54,9 +60,11 @@ Con los requisitos instalados y `api/.env` creado (paso 1), un solo comando leva
 ```powershell
 .\iniciar.ps1            # base de datos + backend + frontend → http://localhost:4200
 .\iniciar.ps1 -Tunel     # además abre ngrok para compartir la app por internet
+node scripts/datos-demo.mjs   # (opcional) carga ~30 publicaciones demo de Abancay
 .\detener.ps1            # apaga todo (los datos de la base se conservan)
 ```
 Si PowerShell bloquea los scripts: `powershell -ExecutionPolicy Bypass -File .\iniciar.ps1`.
+Las cuentas demo usan correos `@roomix.test` y la contraseña `Demo12345!`.
 
 Los pasos manuales equivalentes están a continuación.
 
@@ -70,8 +78,9 @@ Los pasos manuales equivalentes están a continuación.
 git clone https://github.com/192200-coder/roomigo-abancay.git
 cd roomigo-abancay
 ```
-El repositorio contiene backend (`api/`) y frontend (`frontend/`). En Render se configura
-*Root Directory* = `api` y en Vercel *Root Directory* = `frontend`.
+El repositorio contiene backend (`api/`) y frontend (`frontend/`). El backend se despliega en Render con el
+Blueprint `render.yaml` (guía: [`docs/despliegue-render.md`](docs/despliegue-render.md)); el frontend, en Vercel
+con *Root Directory* = `frontend`.
 
 ### 1. Variables locales
 ```powershell
@@ -149,5 +158,5 @@ base existente sin historial (Supabase) Flyway la registra como *baseline* sin e
 ---
 
 ## 👥 Roles y Credenciales
-* **Administrador:** se crea al primer arranque con `APP_ADMIN_INITIAL_EMAIL` y `APP_ADMIN_INITIAL_PASSWORD`, definidos obligatoriamente en `api/.env` o en el entorno de despliegue.
-* **Propietario / Inquilino:** se registran desde la aplicación.
+* **Administrador:** se crea al primer arranque con `APP_ADMIN_INITIAL_EMAIL` (por defecto `roger@gmail.com`) y `APP_ADMIN_INITIAL_PASSWORD`, definidos en `api/.env`.
+* **Propietario / Inquilino:** se registran desde la aplicación. Los usuarios de prueba antiguos (`propietario@roomix.com`, `inquilino@roomix.com`) se eliminan al arrancar.

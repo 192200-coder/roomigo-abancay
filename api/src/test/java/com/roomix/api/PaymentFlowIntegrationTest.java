@@ -67,8 +67,8 @@ class PaymentFlowIntegrationTest {
     @BeforeEach
     void setUp() {
         String suffix = UUID.randomUUID().toString().substring(0, 8);
-        owner = saveUser("owner-" + suffix + "@gmail.com", UserRole.ROLE_OWNER);
-        tenant = saveUser("tenant-" + suffix + "@gmail.com", UserRole.ROLE_TENANT);
+        owner = saveUser("owner-" + suffix + "@roomix.test", UserRole.ROLE_OWNER);
+        tenant = saveUser("tenant-" + suffix + "@roomix.test", UserRole.ROLE_TENANT);
         Property property = propertyRepository.save(Property.builder()
                 .owner(owner).title("Casa " + suffix).address("Jr. Lima 100").city("Abancay").build());
         room = roomRepository.save(Room.builder()
@@ -181,7 +181,7 @@ class PaymentFlowIntegrationTest {
         when(mercadoPago.getPayment("4001")).thenReturn(mpPayment(4001L, "pending", "BOOKING-" + reservation.getId(), "750.00"));
 
         mockMvc.perform(get("/api/v1/payments/mercadopago/confirm").param("paymentId", "4001")
-                        .with(user("intruso@gmail.com").roles("TENANT")))
+                        .with(user("intruso@roomix.test").roles("TENANT")))
                 .andExpect(status().isForbidden());
     }
 

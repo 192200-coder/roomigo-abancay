@@ -1,6 +1,6 @@
 package com.roomix.api.service;
 
-import com.roomix.api.exception.EmailServiceUnavailableException;
+import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class EmailService {
 
+    /** Clave de la API HTTPS de Brevo. Render gratuito bloquea SMTP; con esta clave el correo sale por HTTPS. */
     @Value("${BREVO_API_KEY:}")
     private String brevoApiKey;
 
@@ -23,58 +24,45 @@ public class EmailService {
         return brevoApiKey != null && !brevoApiKey.isBlank();
     }
 
+    /** Envía un correo de texto por Brevo. Nunca lanza: un fallo de envío no debe revelar si la cuenta existe. */
     private void sendWithBrevo(String toEmail, String subject, String text) {
         var factory = new org.springframework.http.client.SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(5000);
         factory.setReadTimeout(15000);
+        String sender = brevoSenderEmail != null && !brevoSenderEmail.isBlank() ? brevoSenderEmail.trim() : fromEmail;
         try {
             org.springframework.web.client.RestClient.builder().requestFactory(factory).build()
                     .post().uri("https://api.brevo.com/v3/smtp/email")
                     .header("api-key", brevoApiKey.trim())
                     .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                     .body(java.util.Map.of(
-                            "sender", java.util.Map.of("email", resolveFromAddress(), "name", "RoomiGo Abancay"),
+                            "sender", java.util.Map.of("email", sender, "name", "RoomiGo Abancay"),
                             "to", java.util.List.of(java.util.Map.of("email", toEmail)),
                             "subject", subject, "textContent", text))
                     .retrieve().toBodilessEntity();
-            log.info("[EMAIL SERVICE] Brevo acepto el correo transaccional");
+            log.info("[EMAIL SERVICE] Brevo aceptó el correo para {}", toEmail);
         } catch (org.springframework.web.client.RestClientResponseException ex) {
-            log.warn("[EMAIL SERVICE] Brevo rechazo el envio (HTTP {})", ex.getStatusCode().value());
-            throw new EmailServiceUnavailableException("No se pudo enviar el correo de verificacion.");
+            log.warn("[EMAIL SERVICE] Brevo rechazó el envío a {} (HTTP {})", toEmail, ex.getStatusCode().value());
         } catch (org.springframework.web.client.RestClientException ex) {
             log.warn("[EMAIL SERVICE] No se pudo conectar con Brevo ({})", ex.getClass().getSimpleName());
-            throw new EmailServiceUnavailableException("Servicio de correo temporalmente no disponible.");
         }
     }
 
     @Autowired(required = false)
     private JavaMailSender mailSender;
 
-    @Value("${SPRING_MAIL_USERNAME:}")
+    @Value("${spring.mail.username:codearcadia.roomix@gmail.com}")
     private String fromEmail;
 
     @Value("${spring.mail.password:}")
     private String mailPassword;
-
-    @Value("${app.mail.smtp-auth-required:false}")
-    private boolean smtpAuthRequired;
-
-    @Value("${app.mail.from:no-reply@roomigo.local}")
-    private String fromAddress;
 
     /** ¿Hay credenciales SMTP? Sin ellas los correos no salen (desarrollo local). */
     public boolean isSmtpConfigured() {
         if (usesBrevo()) {
             return true;
         }
-        if (mailSender == null) {
-            return false;
-        }
-        if (!smtpAuthRequired) {
-            return true;
-        }
-        return mailPassword != null && !mailPassword.trim().isEmpty()
-                && fromEmail != null && !fromEmail.trim().isEmpty();
+        return mailSender != null && mailPassword != null && !mailPassword.trim().isEmpty();
     }
 
     /**
@@ -83,13 +71,15 @@ public class EmailService {
      */
     public void sendPasswordResetCode(String toEmail, String firstName, String code, int validMinutes) {
         if (usesBrevo()) {
-            sendWithBrevo(toEmail, "Restablece tu contraseña de RoomiGo",
+            java.util.concurrent.CompletableFuture.runAsync(() -> sendWithBrevo(toEmail,
+                    code + " es tu código para restablecer la contraseña de RoomiGo",
                     "Tu código de recuperación es: " + code + ". Vence en " + validMinutes
-                            + " minutos. Si no lo solicitaste, ignora este correo.");
+                            + " minutos. Si no lo pediste, ignora este correo: tu contraseña no cambia."));
             return;
         }
         if (!isSmtpConfigured()) {
-            log.info("[EMAIL SERVICE] SMTP sin configurar; no se envió el código de recuperación (vence en {} min)", validMinutes);
+            log.info("[EMAIL SERVICE] SMTP sin configurar. Código de recuperación para {}: {} (vence en {} min)",
+                    toEmail, code, validMinutes);
             return;
         }
         String name = org.springframework.web.util.HtmlUtils.htmlEscape(
@@ -98,7 +88,7 @@ public class EmailService {
             try {
                 MimeMessage message = mailSender.createMimeMessage();
                 MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-                helper.setFrom(resolveFromAddress(), "RoomiGo Abancay");
+                helper.setFrom(fromEmail, "RoomiGo Abancay");
                 helper.setTo(toEmail);
                 helper.setSubject(code + " es tu código para restablecer la contraseña de RoomiGo");
                 helper.setText("<!DOCTYPE html><html><head><meta charset='UTF-8'></head>"
@@ -116,43 +106,6 @@ public class EmailService {
                 log.warn("[EMAIL SERVICE] No se pudo enviar el código de recuperación a {} ({})", toEmail, ex.getClass().getSimpleName());
             }
         });
-    }
-
-    public void sendVerificationCode(String toEmail, String firstName, String code) {
-        if (usesBrevo()) {
-            sendWithBrevo(toEmail, "Verifica tu correo de RoomiGo",
-                    "Hola " + (firstName == null ? "" : firstName)
-                            + ",\n\nTu código de verificación es: " + code
-                            + "\nVence en 10 minutos. Si no creaste una cuenta, ignora este correo.");
-            return;
-        }
-        if (!isSmtpConfigured()) {
-            log.warn("[EMAIL SERVICE] SMTP sin configurar: no se puede enviar el c?digo de verificaci?n a {}", toEmail);
-            throw new EmailServiceUnavailableException("El servicio de correo no esta configurado. Completa SPRING_MAIL_USERNAME y SPRING_MAIL_PASSWORD.");
-        }
-        try {
-            MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-            helper.setFrom(resolveFromAddress(), "RoomiGo Abancay");
-            helper.setTo(toEmail);
-            helper.setSubject("Verifica tu correo de RoomiGo");
-            helper.setText("Hola " + (firstName == null ? "" : firstName) + ",\n\nTu c?digo de verificaci?n es: " + code
-                    + "\nVence en 10 minutos. Si no creaste una cuenta, ignora este correo.");
-            mailSender.send(message);
-        } catch (Exception ex) {
-            log.warn("[EMAIL SERVICE] No se pudo enviar el c?digo de verificaci?n a {} ({}: {})",
-                    toEmail, ex.getClass().getSimpleName(), ex.getMessage());
-            throw new EmailServiceUnavailableException("No se pudo enviar el correo de verificacion. Intentalo mas tarde.", ex);
-        }
-    }
-
-    private String resolveFromAddress() {
-        if (usesBrevo() && brevoSenderEmail != null && !brevoSenderEmail.isBlank()) {
-            return brevoSenderEmail.trim();
-        }
-        return fromAddress != null && !fromAddress.isBlank()
-                ? fromAddress.trim()
-                : (fromEmail == null || fromEmail.isBlank() ? "no-reply@roomigo.local" : fromEmail.trim());
     }
 
     private String buildHtmlEmailTemplate(String displayName, String code, String providerName) {

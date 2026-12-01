@@ -39,16 +39,21 @@ export class AuthService {
 
   constructor(private http: HttpClient) {}
 
-  register(data: { firstName: string; lastName: string; email: string; password: string; phone: string; role: UserRole }): Observable<ApiResponse<null>> {
-    return this.http.post<ApiResponse<null>>(this.baseUrl + '/register', data);
-  }
-
-  verifyOtp(email: string, code: string): Observable<ApiResponse<null>> {
-    return this.http.post<ApiResponse<null>>(this.baseUrl + '/verify-otp', { email, code });
-  }
-
-  resendOtp(email: string): Observable<ApiResponse<null>> {
-    return this.http.post<ApiResponse<null>>(this.baseUrl + '/resend-otp', { email });
+  register(data: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    password: string;
+    phone?: string;
+    role: UserRole;
+  }, autoLogin: boolean = false): Observable<ApiResponse<AuthResponse>> {
+    return this.http.post<ApiResponse<AuthResponse>>(`${this.baseUrl}/register`, data).pipe(
+      tap(res => {
+        if (autoLogin && res.success && res.data) {
+          this.setSession(res.data);
+        }
+      })
+    );
   }
 
   login(credentials: { email: string; password: string }): Observable<ApiResponse<AuthResponse>> {
@@ -69,27 +74,13 @@ export class AuthService {
   }
 
   /** Envía el ID token de Google; el rol solo hace falta la primera vez. */
-  googleLogin(credential: string, role: UserRole | null, profile?: {
-    firstName: string; lastName: string; phone: string;
-  }): Observable<ApiResponse<GoogleLoginResponse>> {
-    const body = { credential, ...(role ? { role } : {}), ...(profile ?? {}) };
+  googleLogin(credential: string, role: UserRole | null): Observable<ApiResponse<GoogleLoginResponse>> {
+    const body = role ? { credential, role } : { credential };
     return this.http.post<ApiResponse<GoogleLoginResponse>>(`${this.baseUrl}/google`, body).pipe(
       tap(res => {
         if (res.success && res.data?.session) {
           this.setSession(res.data.session);
         }
-      })
-    );
-  }
-
-  /** Intercambia el JWT verificado de Supabase por el JWT propio de RoomiGo. */
-  supabaseLogin(credential: string, role: UserRole | null, profile?: {
-    firstName: string; lastName: string; phone: string;
-  }): Observable<ApiResponse<GoogleLoginResponse>> {
-    const body = { credential, ...(role ? { role } : {}), ...(profile ?? {}) };
-    return this.http.post<ApiResponse<GoogleLoginResponse>>(`${this.baseUrl}/supabase`, body).pipe(
-      tap(res => {
-        if (res.success && res.data?.session) this.setSession(res.data.session);
       })
     );
   }
@@ -146,11 +137,6 @@ export class AuthService {
   private setCurrentUser(user: User): void {
     localStorage.setItem(this.USER_KEY, JSON.stringify(user));
     this.currentUser.set(user);
-  }
-
-  /** Adapta una sesión externa (por ejemplo Supabase) al estado de RoomiGo. */
-  setExternalSession(user: User, accessToken: string): void {
-    this.setSession({ accessToken, tokenType: 'Bearer', user });
   }
 
   logout(): void {

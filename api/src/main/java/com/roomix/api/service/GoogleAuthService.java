@@ -56,12 +56,6 @@ public class GoogleAuthService {
             throw new BadRequestException("El acceso con Google no está disponible. Usa correo y contraseña.");
         }
         GoogleIdentity identity = verifier.verify(request.getCredential());
-        return loginVerified(identity, request);
-    }
-
-    /** Crea o enlaza la cuenta a partir de una identidad ya verificada por un proveedor confiable. */
-    @Transactional
-    public GoogleLoginResponseDto loginVerified(GoogleIdentity identity, GoogleLoginRequestDto request) {
         if (!identity.emailVerified() || isBlank(identity.email())) {
             throw new UnauthorizedException("Tu cuenta de Google no tiene un correo verificado.");
         }
@@ -79,15 +73,7 @@ public class GoogleAuthService {
                                 lastName(identity), httpsOrNull(identity.picture())))
                         .build();
             }
-            String firstName = clean(request.getFirstName());
-            String lastName = clean(request.getLastName());
-            if (firstName.length() < 2 || lastName.length() < 2) {
-                throw new BadRequestException("Completa tus nombres y apellidos completos (mínimo 2 caracteres en cada campo).");
-            }
-            if (request.getPhone() == null || !request.getPhone().matches("9\\d{8}")) {
-                throw new BadRequestException("Ingresa un teléfono peruano válido o déjalo vacío.");
-            }
-            user = createUser(identity, email, request.getRole(), firstName, lastName, request.getPhone());
+            user = createUser(identity, email, request.getRole());
         } else if (user.getStatus() != UserStatus.ACTIVE) {
             throw new UnauthorizedException("Tu cuenta está inactiva o suspendida. Escríbenos para revisarla.");
         } else if (isBlank(user.getProfileImage()) && httpsOrNull(identity.picture()) != null) {
@@ -95,12 +81,6 @@ public class GoogleAuthService {
             user = userRepository.save(user);
         }
 
-        // Google ha confirmado la propiedad del correo.
-        if (!user.isEmailVerified()) {
-            user.setEmailVerified(true);
-            user.setOtpCode(null);
-            user.setOtpExpiresAt(null);
-        }
         AuthResponseDto session = AuthResponseDto.builder()
                 .accessToken(tokenProvider.generateToken(user.getEmail()))
                 .user(userMapper.toDto(user))
@@ -108,8 +88,7 @@ public class GoogleAuthService {
         return GoogleLoginResponseDto.builder().roleRequired(false).session(session).build();
     }
 
-    private User createUser(GoogleIdentity identity, String email, UserRole roleName,
-            String firstName, String lastName, String phone) {
+    private User createUser(GoogleIdentity identity, String email, UserRole roleName) {
         if (roleName != UserRole.ROLE_TENANT && roleName != UserRole.ROLE_OWNER) {
             throw new BadRequestException("Elige si entrarás como inquilino o como propietario.");
         }
@@ -119,9 +98,8 @@ public class GoogleAuthService {
         // usa «¿Olvidaste tu contraseña?» para crear una.
         return userRepository.save(User.builder()
                 .email(email)
-                .firstName(firstName)
-                .lastName(lastName)
-                .phone(isBlank(phone) ? null : inputSanitizer.sanitizeText(phone))
+                .firstName(firstName(identity, email))
+                .lastName(lastName(identity))
                 .password(passwordEncoder.encode(UUID.randomUUID().toString()))
                 .profileImage(httpsOrNull(identity.picture()))
                 .role(role)

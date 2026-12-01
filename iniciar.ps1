@@ -61,21 +61,6 @@ Paso 'Comprobando requisitos'
 if (-not (Test-Path (Join-Path $api '.env'))) {
     throw "Falta api\.env. Copia api\.env.example como api\.env y completa los valores (ver README)."
 }
-# Docker Compose carga api/.env automáticamente, pero Spring Boot no interpreta
-# archivos .env por sí solo. Exportamos sus variables al proceso para que el
-# backend use las mismas credenciales que PostgreSQL.
-Get-Content (Join-Path $api '.env') | ForEach-Object {
-    $linea = $_.Trim()
-    if ($linea -and -not $linea.StartsWith('#') -and $linea.Contains('=')) {
-        $partes = $linea -split '=', 2
-        $nombre = $partes[0].Trim()
-        $valor = $partes[1].Trim()
-        if (($valor.StartsWith('"') -and $valor.EndsWith('"')) -or ($valor.StartsWith("'") -and $valor.EndsWith("'"))) {
-            $valor = $valor.Substring(1, $valor.Length - 2)
-        }
-        [Environment]::SetEnvironmentVariable($nombre, $valor, 'Process')
-    }
-}
 foreach ($cmd in 'docker', 'java', 'npm') {
     if (-not (Get-Command $cmd -ErrorAction SilentlyContinue)) { throw "No se encontró '$cmd'. Revisa los requisitos en el README." }
 }
@@ -98,7 +83,7 @@ try { Nativo { docker compose up -d } | Out-Null } finally { Pop-Location }
 $limite = (Get-Date).AddMinutes(2)
 do { Start-Sleep -Seconds 2; $estado = Nativo { docker inspect -f '{{.State.Health.Status}}' roomix-db } } while ($estado -ne 'healthy' -and (Get-Date) -lt $limite)
 if ($estado -ne 'healthy') { throw 'La base de datos no quedó lista. Revisa: docker logs roomix-db' }
-Ok 'PostgreSQL listo en 127.0.0.1:5433'
+Ok 'PostgreSQL listo en 127.0.0.1:5432'
 
 # ------------------------------------------------------------------ backend
 Paso 'Backend (Spring Boot)'
@@ -117,7 +102,7 @@ if (Puerto-Ocupado 4200) {
 } else {
     $instalar = if (Test-Path (Join-Path $front 'node_modules')) { '' } else { 'npm install; ' }
     Start-Process powershell -WorkingDirectory $front -ArgumentList '-NoExit', '-Command',
-        "`$Host.UI.RawUI.WindowTitle = 'RoomiGo - Frontend'; ${instalar}npm.cmd start"
+        "`$Host.UI.RawUI.WindowTitle = 'RoomiGo - Frontend'; ${instalar}npm start"
     Aviso 'Se abrió la ventana "RoomiGo - Frontend".'
 }
 
@@ -150,6 +135,9 @@ Write-Host "  Aplicación:   http://localhost:4200"
 Write-Host "  API:          http://localhost:8081/api/v1"
 Write-Host "  Swagger:      http://localhost:8081/swagger-ui.html"
 if ($urlPublica) { Write-Host "  Pública:      $urlPublica   (compártela; pulsar 'Visit Site')" -ForegroundColor Green }
+Write-Host ''
+Write-Host '  Cuentas demo (contraseña Demo12345!):'
+Write-Host '    flor.quispe@roomix.test (inquilina) · luis.quispe@roomix.test (propietario)'
 Write-Host ''
 Write-Host '  Para apagar todo:  .\detener.ps1' -ForegroundColor Cyan
 if (-not ($backOk -and $frontOk)) { exit 1 }

@@ -3,9 +3,32 @@ import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from './auth.service';
-import { authInterceptor } from './auth.interceptor';
+import { authInterceptor, jwtExpired } from './auth.interceptor';
 
-describe('authInterceptor OAuth requests', () => {
+/** JWT sin firma válida: a `jwtExpired` solo le importa el `exp` del payload. */
+function token(payload: object): string {
+  const encode = (value: object) => btoa(JSON.stringify(value)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+  return `${encode({ alg: 'HS256' })}.${encode(payload)}.firma`;
+}
+
+describe('jwtExpired', () => {
+  const now = Date.UTC(2026, 10, 28, 12, 0, 0);
+
+  it('mantiene la sesión si el token aún no vence', () => {
+    expect(jwtExpired(token({ exp: now / 1000 + 3600 }), now)).toBe(false);
+  });
+
+  it('cierra la sesión si el token ya venció', () => {
+    expect(jwtExpired(token({ exp: now / 1000 - 1 }), now)).toBe(true);
+  });
+
+  it('trata como vencido un token ilegible o sin exp', () => {
+    expect(jwtExpired('no-es-un-jwt', now)).toBe(true);
+    expect(jwtExpired(token({ sub: 'ana@roomix.test' }), now)).toBe(true);
+  });
+});
+
+describe('authInterceptor en rutas de acceso', () => {
   let http: HttpClient;
   let requests: HttpTestingController;
 
@@ -20,8 +43,8 @@ describe('authInterceptor OAuth requests', () => {
   });
   afterEach(() => requests.verify());
 
-  for (const url of ['/api/v1/auth/supabase', '/api/auth/supabase', 'https://api.example.com/api/v1/auth/login']) {
-    it(`does not attach an old token to ${url}`, () => {
+  for (const url of ['/api/v1/auth/google', '/api/v1/auth/login', 'https://api.example.com/api/v1/auth/password/reset']) {
+    it(`no adjunta la sesión anterior a ${url}`, () => {
       http.post(url, { credential: 'google-session' }).subscribe();
       const request = requests.expectOne(url);
       expect(request.request.headers.has('Authorization')).toBe(false);
@@ -29,7 +52,7 @@ describe('authInterceptor OAuth requests', () => {
     });
   }
 
-  it('continues authenticating protected dashboard requests', () => {
+  it('sigue autenticando las peticiones protegidas', () => {
     http.get('/api/v1/users/me').subscribe();
     const request = requests.expectOne('/api/v1/users/me');
     expect(request.request.headers.get('Authorization')).toBe('Bearer previous-session');

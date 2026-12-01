@@ -118,26 +118,6 @@ class GoogleAuthIntegrationTest {
     }
 
     @Test
-    void requiresCompleteNamesEvenWhenGoogleProvidesInitials() throws Exception {
-        for (String surname : new String[] { "M", "", "  " }) {
-            email = "google-" + UUID.randomUUID() + "@gmail.com";
-            googleSays(new GoogleIdentity("sub-1", email, true, "D", surname, null));
-            mockMvc.perform(post("/api/v1/auth/google").contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(java.util.Map.of(
-                                    "credential", TOKEN, "role", "ROLE_TENANT", "firstName", "D",
-                                    "lastName", surname, "phone", "999999999"))))
-                    .andExpect(status().isBadRequest());
-            assertThat(userRepository.findByEmail(email)).isEmpty();
-        }
-        google("ROLE_TENANT").andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.session.user.firstName").value("Ana"))
-                .andExpect(jsonPath("$.data.session.user.lastName").value("Quispe"));
-        User saved = userRepository.findByEmail(email).orElseThrow();
-        assertThat(saved.isEmailVerified()).isTrue();
-        assertThat(saved.getOtpCode()).isNull();
-    }
-
-    @Test
     void returningLoginFetchesUserAndRoleWithOneDatabaseQuery() throws Exception {
         userRepository.save(User.builder().firstName("Ana").lastName("Quispe").email(email)
                 .password(passwordEncoder.encode("Clave123!"))
@@ -211,7 +191,7 @@ class GoogleAuthIntegrationTest {
     private ResultActions google(String role) throws Exception {
         String body = role == null
                 ? "{\"credential\":\"" + TOKEN + "\"}"
-                : "{\"credential\":\"" + TOKEN + "\",\"role\":\"" + role + "\",\"firstName\":\"Ana\",\"lastName\":\"Quispe\",\"phone\":\"987654321\"}";
+                : "{\"credential\":\"" + TOKEN + "\",\"role\":\"" + role + "\"}";
         return mockMvc.perform(post("/api/v1/auth/google").contentType(MediaType.APPLICATION_JSON).content(body));
     }
 

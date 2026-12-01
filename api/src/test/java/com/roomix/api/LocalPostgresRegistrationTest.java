@@ -31,7 +31,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
     "app.jwt.secret=${ROOMIX_TEST_JWT_SECRET}"
 })
 class LocalPostgresRegistrationTest {
-    @org.springframework.test.context.bean.override.mockito.MockitoBean private com.roomix.api.service.EmailService emailService;
     @Autowired private AuthService authService;
     @Autowired private MockMvc mockMvc;
     @Autowired private ObjectMapper objectMapper;
@@ -42,7 +41,7 @@ class LocalPostgresRegistrationTest {
         var request = RegisterRequestDto.builder().firstName("Prueba").lastName("Diagnostico")
                 .email("diagnostico." + UUID.randomUUID() + "@example.invalid")
                 .password("PruebaSegura123!").role(UserRole.ROLE_TENANT).build();
-        authService.register(request);
+        assertNotNull(authService.register(request).getAccessToken());
     }
 
     @Test
@@ -53,6 +52,6 @@ class LocalPostgresRegistrationTest {
                 .password("PruebaSegura123!").role(UserRole.ROLE_TENANT).build();
         mockMvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.data.accessToken").isNotEmpty());
     }
 }

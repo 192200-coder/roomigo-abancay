@@ -2,6 +2,10 @@
 
 Estado al 26 de noviembre de 2026. Qué está hecho, qué sigue y en qué orden.
 
+> Del 27 al 30 de noviembre: despliegue en Render y Vercel, Google Analytics y Search Console, integración de
+> `develop-Roger` e indexación. El estado vigente y lo que sigue están en
+> [`pendientes-manuales.md`](pendientes-manuales.md#próxima-sesión-trabajo-de-código).
+
 ## ✅ Completado
 
 | Fase | Resultado |
@@ -11,7 +15,7 @@ Estado al 26 de noviembre de 2026. Qué está hecho, qué sigue y en qué orden.
 | 3. Mercado Pago | Checkout Pro real: pago inicial (1.er mes + depósito) y tarifa de publicación; webhook firmado; verificado en sandbox |
 | 4. Notificaciones | Avisos por eventos y campana en el navbar; se corrigió el aviso de error repetido (`/rooms/my-rooms` no existía) |
 | Documentación | `docs/` técnico + entregables en Word/PDF (informe y manual de usuario) |
-| Publicación | Repo propio, scripts `iniciar.ps1` / `detener.ps1` y configuración por entorno |
+| Publicación | Repo propio, scripts `iniciar.ps1` / `detener.ps1` y datos demo (`scripts/datos-demo.mjs`) |
 | 5. Casas, venta y segmentación | Tipos por público (Cuarto · Minidepartamento · Departamento · Casa entera), alquiler o venta, pedidos de visita en lugar de reserva, filtros e insignias (V5–V7) |
 | Fotos obligatorias | Fachada + habitación + baño validadas en backend y frontend (máx. 8, comprimidas en el navegador), galería en la ficha |
 | Perfil y recuperación de contraseña | Página `/cuenta` con datos en el servidor (`/users/me`), revisión antes de guardar y contraseña para cambiar el teléfono; recuperación por código desde el backend (V8); al cambiar la contraseña se cierran las demás sesiones (observación 1 y Fase 6.1) |
@@ -21,7 +25,7 @@ Estado al 26 de noviembre de 2026. Qué está hecho, qué sigue y en qué orden.
 
 ## 📝 Observaciones de la revisión del 20 de noviembre
 
-Anotadas por el equipo al probar la Fase 5 con una cuenta aislada de pruebas. Todas quedaron resueltas el 26 de
+Anotadas por el equipo al probar la Fase 5 con `kevin.tito@roomix.test`. Todas quedaron resueltas el 26 de
 noviembre: la 1 con la página de cuenta y las demás con las rutas reales.
 
 | # | Observación | Causa probable | Estado |
@@ -57,28 +61,32 @@ La Fase 6 quedó hecha el 26 de noviembre. Queda:
 
 ## 🚀 Despliegue desde este repositorio
 
-Vercel y Render siguen conectados a los repositorios anteriores. Para desplegar desde aquí:
+El backend se publica en Render con una base **Supabase nueva y propia**: guía paso a paso en
+[`despliegue-render.md`](despliegue-render.md) y configuración en [`render.yaml`](../render.yaml) (Blueprint).
+Backend publicado el 27 de noviembre en `https://roomigo-api.onrender.com`. El despliegue anterior (Render y Vercel
+del compañero) sigue apuntando a sus repositorios y no se toca. Lo que solo puede hacer el dueño de las cuentas,
+con las reglas para no pagar nunca: [`pendientes-manuales.md`](pendientes-manuales.md).
 
-1. **Respaldar Supabase** antes del primer despliegue: Flyway registrará la línea base y aplicará V2–V9.
-2. **Render:** nuevo servicio Docker apuntando a este repo, *Root Directory* `api`, health check `/health`
-   y las variables de `api/.env.example` (con un `APP_JWT_SECRET` nuevo). Además:
-   `APP_CORS_ALLOWED_ORIGINS=https://<dominio-de-vercel>` (sin él, el backend rechaza las peticiones del
-   frontend: Vercel reenvía el `Origin` del sitio), `APP_TRUST_FORWARDED_FOR=true`, las credenciales SMTP y
-   `GOOGLE_CLIENT_ID` (el mismo de `api/.env`).
-3. **Vercel:** importar este repo con *Root Directory* `frontend`; revisar en `frontend/vercel.json` que la URL de
-   Render sea la correcta.
-4. **Google Cloud Console:** en el cliente OAuth web de RoomiGo, agregar el dominio de Vercel
-   (`https://<dominio>.vercel.app`) a *Orígenes de JavaScript autorizados*; sin él, el botón de Google
-   no funciona en producción. La CSP de `vercel.json` ya permite `accounts.google.com/gsi`.
-5. **Mercado Pago:** crear una aplicación propia de RoomiGo (separada de la de práctica) y configurar su webhook de
+Queda para después:
+
+1. **Frontend:** Vercel Hobby, plan en [`despliegue-vercel.md`](despliegue-vercel.md) (`vercel.json` ya apunta a
+   `roomigo-api.onrender.com`).
+2. **Mercado Pago:** crear una aplicación propia de RoomiGo (separada de la de práctica) y configurar su webhook de
    producción.
+
+## 📈 Calidad, SEO y analítica (laboratorio de PageSpeed y Search Console)
+
+Hecho el 27/11: mejoras de rendimiento, accesibilidad y SEO medidas con Lighthouse
+([`auditoria/lighthouse-local.md`](auditoria/lighthouse-local.md)) y Google Analytics 4 con consentimiento, listo para
+activar. Guía de PageSpeed Insights, Search Console y GA4: [`analitica-google.md`](analitica-google.md).
+Pendiente de diseño: LCP del inicio en móvil (la primera foto del carrusel llega de la API).
 
 ## 🧹 Deuda técnica menor
 
 - Las fotos se guardan en base64 dentro de la base (`room_images.image_url`): conviene moverlas a un
   almacenamiento de archivos (Supabase Storage o similar) antes de producción.
 - La operación (alquiler/venta) no se cambia al editar: hay que crear otra publicación.
-- Los fallbacks del frontend todavía ocultan errores del backend (ya no al editar una
+- `mock-data.ts` y algunos *fallbacks* del frontend todavía ocultan errores del backend (ya no al editar una
   publicación: `updateRoom` muestra el error real).
 - En el panel del propietario, «Resumen» y «Mis inmuebles» muestran la misma vista (`/propietario`): el mismo caso
   que tenía «Mi vivienda y reservas» en el del inquilino.

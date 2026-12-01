@@ -59,9 +59,9 @@ class ListingSaleAndPhotosIntegrationTest {
     @BeforeEach
     void setUp() {
         String suffix = UUID.randomUUID().toString().substring(0, 8);
-        owner = saveUser("Olga", "owner-" + suffix + "@gmail.com", UserRole.ROLE_OWNER, "+51 987 654 321");
-        otherOwner = saveUser("Omar", "other-" + suffix + "@gmail.com", UserRole.ROLE_OWNER, null);
-        tenant = saveUser("Tito", "tenant-" + suffix + "@gmail.com", UserRole.ROLE_TENANT, null);
+        owner = saveUser("Olga", "owner-" + suffix + "@roomix.test", UserRole.ROLE_OWNER, "+51 987 654 321");
+        otherOwner = saveUser("Omar", "other-" + suffix + "@roomix.test", UserRole.ROLE_OWNER, null);
+        tenant = saveUser("Tito", "tenant-" + suffix + "@roomix.test", UserRole.ROLE_TENANT, null);
         property = propertyRepository.save(Property.builder()
                 .owner(owner).title("Casa " + suffix).address("Jr. Lima 120").city("Abancay").build());
     }
@@ -101,8 +101,8 @@ class ListingSaleAndPhotosIntegrationTest {
         mockMvc.perform(post("/api/v1/rooms").with(as(owner, "OWNER")).contentType(MediaType.APPLICATION_JSON).content(traversal))
                 .andExpect(status().isBadRequest());
         String localAssets = rentBody("ROOM", """
-                [{"url":"/images/landing/room-a.jpg","category":"FACADE"},{"url":"/images/landing/room-b.jpg","category":"ROOM"},
-                 {"url":"/images/landing/room-c.jpg","category":"BATHROOM"}]""");
+                [{"url":"/images/demo/fachada-1.jpg","category":"FACADE"},{"url":"/images/landing/room-a.jpg","category":"ROOM"},
+                 {"url":"/images/demo/bano-1.jpg","category":"BATHROOM"}]""");
         mockMvc.perform(post("/api/v1/rooms").with(as(owner, "OWNER")).contentType(MediaType.APPLICATION_JSON).content(localAssets))
                 .andExpect(status().isCreated());
     }

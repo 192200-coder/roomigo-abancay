@@ -49,19 +49,8 @@ class RoomixIntegrationTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @org.springframework.test.context.bean.override.mockito.MockitoBean
-    private com.roomix.api.service.EmailService emailService;
-
-    private void verifyEmail(String email) throws Exception {
-        var code = org.mockito.ArgumentCaptor.forClass(String.class);
-        org.mockito.Mockito.verify(emailService, org.mockito.Mockito.atLeastOnce()).sendVerificationCode(org.mockito.ArgumentMatchers.eq(email), org.mockito.ArgumentMatchers.anyString(), code.capture());
-        mockMvc.perform(post("/api/v1/auth/verify-otp").contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(java.util.Map.of("email", email, "code", code.getValue()))))
-                .andExpect(status().isOk());
-    }
-
-    private static final String OWNER_EMAIL = "carlos.owner." + System.currentTimeMillis() + "@gmail.com";
-    private static final String TENANT_EMAIL = "ana.tenant." + System.currentTimeMillis() + "@gmail.com";
+    private static final String OWNER_EMAIL = "carlos.owner." + System.currentTimeMillis() + "@test.com";
+    private static final String TENANT_EMAIL = "ana.tenant." + System.currentTimeMillis() + "@test.com";
 
     private static String ownerToken;
     private static String tenantToken;
@@ -70,22 +59,21 @@ class RoomixIntegrationTest {
     private static Long bookingId;
 
     @Test
-    void shouldRegisterAndRejectDuplicate() throws Exception {
+    void shouldRegisterWithoutOptionalPhoneAndRejectDuplicate() throws Exception {
         RegisterRequestDto request = RegisterRequestDto.builder()
                 .firstName("Maria")
                 .lastName("Inquilina")
-                .email("registro." + java.util.UUID.randomUUID() + "@gmail.com")
+                .email("registro." + java.util.UUID.randomUUID() + "@test.com")
                 .password("Password123!")
-                .phone("987654321")
                 .role(UserRole.ROLE_TENANT)
                 .build();
 
         String payload = objectMapper.writeValueAsString(request);
         mockMvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON).content(payload))
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.accessToken").isNotEmpty());
         mockMvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON).content(payload))
                 .andExpect(status().isConflict());
-        verifyEmail(request.getEmail());
         mockMvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(LoginRequestDto.builder()
                                 .email(request.getEmail()).password(request.getPassword()).build())))
@@ -97,7 +85,7 @@ class RoomixIntegrationTest {
     void shouldRejectPublicAdminRegistration() throws Exception {
         RegisterRequestDto request = RegisterRequestDto.builder()
                 .firstName("Maria").lastName("Prueba")
-                .email("admin." + java.util.UUID.randomUUID() + "@gmail.com")
+                .email("admin." + java.util.UUID.randomUUID() + "@test.com")
                 .password("Password123!").role(UserRole.ROLE_ADMIN).build();
         mockMvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
@@ -119,9 +107,9 @@ class RoomixIntegrationTest {
         mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(ownerRegister)))
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.accessToken").isNotEmpty());
 
-        verifyEmail(OWNER_EMAIL);
         LoginRequestDto ownerLogin = LoginRequestDto.builder()
                 .email(OWNER_EMAIL)
                 .password("Password123!")
@@ -153,9 +141,9 @@ class RoomixIntegrationTest {
         mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(tenantRegister)))
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.accessToken").isNotEmpty());
 
-        verifyEmail(TENANT_EMAIL);
         LoginRequestDto tenantLogin = LoginRequestDto.builder()
                 .email(TENANT_EMAIL)
                 .password("Password123!")
@@ -263,7 +251,7 @@ class RoomixIntegrationTest {
 
         // Iniciar sesión como Administrador del sistema para aprobar la habitación
         LoginRequestDto adminLogin = LoginRequestDto.builder()
-                .email("admin@gmail.com")
+                .email("admin@roomix.com")
                 .password("Admin123!")
                 .build();
 
@@ -376,5 +364,32 @@ class RoomixIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data").isArray())
                 .andExpect(jsonPath("$.data[0].rating").value(5));
+    }
+
+    @Test
+    @Order(11)
+    void shouldListUsersOnlyForAdmin() throws Exception {
+        LoginRequestDto adminLogin = LoginRequestDto.builder()
+                .email("admin@roomix.com")
+                .password("Admin123!")
+                .build();
+        MvcResult adminLoginResult = mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(adminLogin)))
+                .andExpect(status().isOk())
+                .andReturn();
+        String adminToken = objectMapper.readTree(adminLoginResult.getResponse().getContentAsString())
+                .path("data").path("accessToken").asText();
+
+        mockMvc.perform(get("/api/v1/admin/users").header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data").isArray())
+                .andExpect(jsonPath("$.data[?(@.email == '" + OWNER_EMAIL + "')]").exists())
+                .andExpect(jsonPath("$.data[0].password").doesNotExist());
+
+        mockMvc.perform(get("/api/v1/admin/users").header("Authorization", "Bearer " + tenantToken))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/admin/users"))
+                .andExpect(status().isUnauthorized());
     }
 }

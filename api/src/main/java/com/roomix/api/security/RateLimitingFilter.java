@@ -23,8 +23,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public class RateLimitingFilter extends OncePerRequestFilter {
 
     private static final int GENERAL_LIMIT_PER_MINUTE = 150;
-    private static final int AUTH_LIMIT_PER_MINUTE = 5;
-    private static final int OTP_LIMIT_PER_MINUTE = 5;
+    private static final int AUTH_LIMIT_PER_MINUTE = 20;
+    private static final int OTP_LIMIT_PER_MINUTE = 6;
 
     private final Map<String, RequestCounter> requestCounts = new ConcurrentHashMap<>();
 
@@ -52,20 +52,13 @@ public class RateLimitingFilter extends OncePerRequestFilter {
         String clientIp = getClientIp(request);
         int maxAllowed = GENERAL_LIMIT_PER_MINUTE;
 
-        boolean limitedAuthEndpoint = path.endsWith("/auth/login")
-                || path.endsWith("/auth/register")
-                || path.endsWith("/auth/verify-otp")
-                || path.endsWith("/auth/resend-otp");
-
-        if (path.endsWith("/auth/verify-otp") || path.endsWith("/auth/resend-otp")) {
+        if (path.contains("/auth/password/forgot")) {
             maxAllowed = OTP_LIMIT_PER_MINUTE;
-        } else if (limitedAuthEndpoint) {
+        } else if (path.startsWith("/api/v1/auth/")) {
             maxAllowed = AUTH_LIMIT_PER_MINUTE;
         }
 
-        // Cada endpoint tiene su propia ventana: login no consume el cupo de registro
-        // ni el de reenvío/verificación de OTP para la misma IP.
-        String key = clientIp + ":" + (limitedAuthEndpoint ? path : "gen");
+        String key = clientIp + ":" + (path.startsWith("/api/v1/auth/") ? "auth" : "gen");
         long currentMinute = System.currentTimeMillis() / 60000;
 
         RequestCounter counter = requestCounts.compute(key, (k, v) -> {

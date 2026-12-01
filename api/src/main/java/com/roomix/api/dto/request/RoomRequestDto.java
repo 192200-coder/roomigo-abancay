@@ -35,10 +35,10 @@ public class RoomRequestDto {
     private Double longitude;
 
     @NotNull(message = "El título es obligatorio")
-    @Size(min = 3, max = 120, message = "El tÃ­tulo debe tener entre 3 y 120 caracteres")
+    @Size(min = 3, max = 120, message = "El título debe tener entre 3 y 120 caracteres")
     private String title;
 
-    @Size(max = 2000, message = "La descripciÃ³n no puede superar los 2000 caracteres")
+    @Size(max = 2000, message = "La descripción no puede superar los 2000 caracteres")
     private String description;
 
     /** Alquiler (por defecto) o venta. */

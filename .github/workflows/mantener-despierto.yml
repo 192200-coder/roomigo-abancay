@@ -1,0 +1,38 @@
+# Mantiene despierto el backend gratuito de Render (se duerme tras 15 min sin visitas) para que Google y los
+# visitantes vean la página con datos en cualquier momento. La consulta a /api/v1/rooms también toca la base de
+# Supabase, que se pausa tras 7 días sin uso.
+#
+# Costo: 0. El repositorio es público y GitHub Actions no cobra en repositorios públicos. En Render, un único
+# servicio encendido todo el mes usa 744 de las 750 horas gratis: NO crear un segundo servicio web gratis.
+# Detalles y respaldo con cron-job.org: docs/pendientes-manuales.md («Que el backend no se duerma»).
+#
+# Nota: GitHub puede retrasar las ejecuciones programadas en horas de mucha carga y las desactiva tras 60 días
+# sin actividad en el repositorio (se reactivan en la pestaña Actions).
+name: Mantener despierto el backend
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: mantener-despierto
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Despertar el backend (/health)
+        run: |
+          curl --silent --show-error --fail --max-time 180 --retry 3 --retry-delay 10 --retry-all-errors \
+            --output /dev/null --write-out 'health: %{http_code} en %{time_total}s\n' \
+            https://roomigo-api.onrender.com/health
+      - name: Tocar la base de datos (una publicación)
+        run: |
+          curl --silent --show-error --fail --max-time 60 --retry 2 --retry-delay 10 --retry-all-errors \
+            --output /dev/null --write-out 'rooms: %{http_code} en %{time_total}s\n' \
+            'https://roomigo-api.onrender.com/api/v1/rooms?page=0&size=1'

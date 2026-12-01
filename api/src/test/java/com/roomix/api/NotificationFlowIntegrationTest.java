@@ -57,8 +57,8 @@ class NotificationFlowIntegrationTest {
     @BeforeEach
     void setUp() {
         String suffix = UUID.randomUUID().toString().substring(0, 8);
-        owner = saveUser("Olga", "owner-" + suffix + "@gmail.com", UserRole.ROLE_OWNER);
-        tenant = saveUser("Tito", "tenant-" + suffix + "@gmail.com", UserRole.ROLE_TENANT);
+        owner = saveUser("Olga", "owner-" + suffix + "@roomix.test", UserRole.ROLE_OWNER);
+        tenant = saveUser("Tito", "tenant-" + suffix + "@roomix.test", UserRole.ROLE_TENANT);
         Property property = propertyRepository.save(Property.builder()
                 .owner(owner).title("Casa " + suffix).address("Jr. Arequipa 300").city("Abancay").build());
         room = roomRepository.save(Room.builder()
@@ -117,7 +117,7 @@ class NotificationFlowIntegrationTest {
         assertThat(types(tenant)).containsExactly("BOOKING_REJECTED");
 
         mockMvc.perform(patch("/api/v1/admin/rooms/" + room.getId() + "/reject").param("reason", "Fotos borrosas")
-                .with(user("admin@gmail.com").roles("ADMIN"))).andExpect(status().isOk());
+                .with(user("admin@roomix.com").roles("ADMIN"))).andExpect(status().isOk());
         assertThat(latest(owner).getType()).isEqualTo("ROOM_REJECTED");
         assertThat(latest(owner).getMessage()).contains("Fotos borrosas");
     }

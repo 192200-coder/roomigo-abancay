@@ -1,0 +1,26 @@
+# Revisa en cada push y pull request las reglas de CONTRIBUTING.md que protegen el sitio publicado:
+# backend al que apunta Vercel, robots.txt, sitemap, GA4, migraciones aplicadas y secretos.
+#
+# Si sale en rojo en un pull request, no lo fusiones. Si sale en rojo en main (por ejemplo, tras un push directo
+# o un force-push), GitHub avisa por correo al dueño: hay que corregirlo antes de que afecte a Google.
+# Costo: 0 (repositorio público). Tarda unos segundos: solo lee archivos, no compila.
+name: Verificar reglas de producción
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  reglas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Reglas de CONTRIBUTING.md
+        run: node scripts/verificar-reglas.mjs

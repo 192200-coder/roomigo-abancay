@@ -44,16 +44,6 @@ public class User {
     @Column(name = "password_changed_at")
     private LocalDateTime passwordChangedAt;
 
-    @Builder.Default
-    @Column(name = "email_verified", nullable = false)
-    private boolean emailVerified = true;
-
-    @Column(name = "otp_code", length = 255)
-    private String otpCode;
-
-    @Column(name = "otp_expires_at")
-    private LocalDateTime otpExpiresAt;
-
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "role_id", nullable = false)
     private Role role;

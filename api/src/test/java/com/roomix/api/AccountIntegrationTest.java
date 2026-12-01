@@ -66,7 +66,7 @@ class AccountIntegrationTest {
     void setUp() {
         String suffix = UUID.randomUUID().toString().substring(0, 8);
         user = userRepository.save(User.builder().firstName("Kevin").lastName("Tito")
-                .email("kevin-" + suffix + "@gmail.com").password(passwordEncoder.encode(PASSWORD))
+                .email("kevin-" + suffix + "@roomix.test").password(passwordEncoder.encode(PASSWORD))
                 .phone("985660123").role(roleRepository.findByName(UserRole.ROLE_TENANT).orElseThrow()).build());
     }
 
@@ -74,7 +74,7 @@ class AccountIntegrationTest {
 
     @Test
     void forgotRespondsTheSameForUnknownEmailsAndSendsNothing() throws Exception {
-        call(post("/api/v1/auth/password/forgot"), "{\"email\":\"nadie@gmail.com\"}")
+        call(post("/api/v1/auth/password/forgot"), "{\"email\":\"nadie@roomix.test\"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.message").value(GENERIC_FORGOT));
         call(post("/api/v1/auth/password/forgot"), "{\"email\":\"" + user.getEmail() + "\"}")
