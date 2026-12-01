@@ -86,6 +86,8 @@
 }
 .rg-nav-link {
   position: relative;
+  display: inline-block;
+  text-decoration: none;
   flex: 0 0 auto;
   padding: 10px 0;
   border: 0;

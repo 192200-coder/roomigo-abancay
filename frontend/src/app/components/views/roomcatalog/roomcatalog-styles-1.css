@@ -161,6 +161,7 @@
 }
 .rg-property-card__title {
   display: block;
+  text-decoration: none;
   max-width: 100%;
   overflow: hidden;
   padding: 0;

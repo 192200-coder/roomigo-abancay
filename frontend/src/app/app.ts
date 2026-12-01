@@ -636,8 +636,12 @@ export class App implements OnInit {
     }
   }
 
-  /** Abre `/inmueble/:id` aunque la publicación no esté en el listado cargado (enlace compartido). */
-  private openRoomPageById(id: number): void {
+  /**
+   * Abre `/inmueble/:id` aunque la publicación no esté en el listado cargado (enlace compartido).
+   * Solo un 404 lleva a la búsqueda. Si el backend está despertando (Render gratuito) o falla la red,
+   * la ficha se queda en su dirección y reintenta: así Google no la confunde con `/buscar`.
+   */
+  private openRoomPageById(id: number, attempt = 0): void {
     const known = this.selectedRoom()?.id === id ? this.selectedRoom() : this.rooms().find(r => r.id === id);
     if (known) {
       this.openRoomPage(known);
@@ -656,7 +660,16 @@ export class App implements OnInit {
           this.showRoomNotFound();
         }
       },
-      error: () => this.showRoomNotFound()
+      error: (err: { status?: number }) => {
+        if (this.detailRoomId() !== id || this.activeTab() !== 'room-detail') return;
+        if (err?.status === 404) {
+          this.showRoomNotFound();
+        } else if (attempt < 4) {
+          window.setTimeout(() => this.openRoomPageById(id, attempt + 1), 5000 * (attempt + 1));
+        } else {
+          this.showToast('No pudimos cargar esta publicación. Recarga la página en unos segundos.', 'error');
+        }
+      }
     });
   }
 
