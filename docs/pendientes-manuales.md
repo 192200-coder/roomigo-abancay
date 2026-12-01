@@ -118,8 +118,11 @@ frontend 9) y check de reglas en verde.
    sitemap de 32 URLs). Reglas para no romperlo: [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 3. Actualizar la tabla de la actividad 2 (`docs/auditoria/informe-laboratorio.md`) con lo que muestre Search
    Console (capturas del 30/11: prueba en tiempo real «se puede indexar»; luego, el estado «Indexada» cuando llegue).
-4. **Peso del frontend:** la carga inicial es de 1,37 MB (el presupuesto es 1 MB). Leaflet y los paneles nuevos se
-   podrían cargar solo cuando se usan (`@defer` / `import()`). Mejora el LCP en móvil.
+4. ✅ **Peso del frontend (30/11):** la carga inicial bajó de 1,37 MB a 977 kB (transferencia 250 → 201 kB), dentro
+   del presupuesto de 1 MB. Los paneles, la cuenta, favoritos e ingreso se descargan al entrar (`@defer` en
+   `app.html`) y los modales cuando el navegador queda libre. El catálogo recibe `App` por el token
+   `core/app-ref.ts`: si un componente que usa `App` en su plantilla también lo importan vistas diferidas, debe
+   hacer lo mismo, o la app arranca en blanco (NG0919). Falta medir de nuevo en PageSpeed tras desplegar.
 5. Opcional: adaptar el **rediseño del modal de acceso** de Roi a nuestro flujo (sin OTP ni Supabase Auth).
 6. Opcional: verificación de correo **opcional** como `V11__…`, enviando el código con Brevo (ya integrado).
 7. Opcional: prerenderizar las páginas públicas para que el HTML inicial ya traiga contenido (hoy Google lo ve tras

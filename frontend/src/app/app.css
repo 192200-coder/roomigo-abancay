@@ -11995,3 +11995,10 @@
     font-size: 12px;
   }
 }
+
+/* Marcador mientras llega el código de una vista diferida (@defer en app.html): reserva alto
+   para que el pie de página no suba y vuelva a bajar. */
+.view-loading {
+  min-height: 60vh;
+  min-height: 60dvh;
+}

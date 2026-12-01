@@ -90,7 +90,8 @@ interface AuthFieldErrors {
   confirmPassword?: string;
 }
 
-import { ViewEncapsulation } from '@angular/core';
+import { ViewEncapsulation, forwardRef } from '@angular/core';
+import { APP_REF } from './core/app-ref';
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -125,6 +126,7 @@ import { ViewEncapsulation } from '@angular/core';
     AuthModalComponent,
     FooterComponent
   ],
+  providers: [{ provide: APP_REF, useExisting: forwardRef(() => App) }],
   templateUrl: './app.html',
   styleUrls: ['./app.css', './mobile-layout.css', './interface-system.css', './mobile-panel-layout.css'], encapsulation: ViewEncapsulation.None
 })
