@@ -14,13 +14,35 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.Set;
 
+/**
+ * Autentica con el JWT del encabezado {@code Authorization: Bearer} (Swagger, scripts) o, si no viene, con el de la
+ * cookie de sesión del navegador ({@link SessionCookie}).
+ *
+ * <p>Con la cookie, las escrituras deben traer {@code X-Requested-With}: un formulario de otro sitio no puede ponerlo
+ * y un {@code fetch} de otro origen necesitaría un permiso CORS que no tiene. Es una segunda barrera contra CSRF,
+ * además de {@code SameSite=Lax}. Sin ese encabezado, la petición sigue como anónima.</p>
+ */
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
+    static final String CSRF_HEADER = "X-Requested-With";
+    private static final Set<String> SAFE_METHODS = Set.of("GET", "HEAD", "OPTIONS");
+
     private final JwtTokenProvider tokenProvider;
     private final CustomUserDetailsService userDetailsService;
+    private final SessionCookie sessionCookie;
+
+    /**
+     * Las rutas de acceso son públicas y no usan la sesión: no se valida la anterior (la cookie también llega ahí)
+     * para no consultar al usuario en cada ingreso.
+     */
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        return request.getRequestURI().startsWith(request.getContextPath() + "/api/v1/auth/");
+    }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -57,6 +79,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (StringUtils.hasText(bearerToken) && bearerToken.startsWith("Bearer ")) {
             return bearerToken.substring(7);
         }
-        return null;
+        boolean safe = SAFE_METHODS.contains(request.getMethod());
+        if (!safe && !StringUtils.hasText(request.getHeader(CSRF_HEADER))) {
+            return null;
+        }
+        return sessionCookie.read(request);
     }
 }

@@ -6,11 +6,13 @@ import com.roomix.api.dto.request.ChangeRoleRequestDto;
 import com.roomix.api.dto.request.UpdateProfileRequestDto;
 import com.roomix.api.dto.response.AuthResponseDto;
 import com.roomix.api.dto.response.UserResponseDto;
+import com.roomix.api.security.SessionCookie;
 import com.roomix.api.service.AccountService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -22,6 +24,7 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
 
     private final AccountService accountService;
+    private final SessionCookie sessionCookie;
 
     @GetMapping
     @Operation(summary = "Ver mi perfil")
@@ -53,7 +56,9 @@ public class UserController {
             description = "Exige la contraseña actual. Devuelve un token nuevo; las demás sesiones se cierran.")
     public ResponseEntity<ApiResponseDto<AuthResponseDto>> changePassword(
             @Valid @RequestBody ChangePasswordRequestDto request, Authentication authentication) {
-        return ResponseEntity.ok(ApiResponseDto.success("Contraseña actualizada",
-                accountService.changePassword(authentication.getName(), request)));
+        AuthResponseDto session = accountService.changePassword(authentication.getName(), request);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, sessionCookie.issue(session.getAccessToken()))
+                .body(ApiResponseDto.success("Contraseña actualizada", session));
     }
 }

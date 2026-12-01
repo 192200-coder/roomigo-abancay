@@ -33,6 +33,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -92,6 +93,7 @@ class GoogleAuthIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.roleRequired").value(true))
                 .andExpect(jsonPath("$.data.session").doesNotExist())
+                .andExpect(header().doesNotExist("Set-Cookie"))
                 .andExpect(jsonPath("$.data.profile.firstName").value("Ana"))
                 .andExpect(jsonPath("$.data.profile.email").value(email));
 
@@ -104,7 +106,8 @@ class GoogleAuthIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.roleRequired").value(false))
                 .andExpect(jsonPath("$.data.session.user.role").value("ROLE_OWNER"))
-                .andExpect(jsonPath("$.data.session.user.email").value(email)));
+                .andExpect(jsonPath("$.data.session.user.email").value(email))
+                .andExpect(header().string("Set-Cookie", org.hamcrest.Matchers.startsWith("roomigo_session=ey"))));
 
         User saved = userRepository.findByEmail(email).orElseThrow();
         assertThat(saved.getFirstName()).isEqualTo("Ana");
