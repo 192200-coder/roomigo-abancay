@@ -57,6 +57,9 @@ cada pull request. Puedes correrlo en tu equipo con `node scripts/verificar-regl
 
 ## Antes de abrir el pull request
 
+El flujo [`pruebas.yml`](.github/workflows/pruebas.yml) corre lo mismo en cada pull request (unos 3–4 minutos).
+Si sale en rojo, no se fusiona. En tu equipo:
+
 - Backend: `cd api && ./mvnw test`.
 - Frontend: `cd frontend && npx ng build` y `npx ng test --watch=false`.
 - Reglas: `node scripts/verificar-reglas.mjs`.
