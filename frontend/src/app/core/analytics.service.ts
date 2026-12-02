@@ -1,6 +1,7 @@
 import { Injectable, computed, signal } from '@angular/core';
 import type { Metric } from 'web-vitals';
 import { GA_MEASUREMENT_ID } from './analytics.config';
+import { campaignQuery } from './campaign-params';
 
 type Consent = 'granted' | 'denied';
 const CONSENT_KEY = 'roomix_consent_analytics';
@@ -36,6 +37,11 @@ export class AnalyticsService {
 
   private started = false;
   private lastPage = '';
+  /**
+   * UTM y gclid de la URL de llegada. Van solo en la primera página vista que se envía (aunque el
+   * consentimiento llegue después de navegar), para que GA4 atribuya la sesión al anuncio.
+   */
+  private landingCampaign = typeof location === 'undefined' ? '' : campaignQuery(location.search);
 
   constructor() {
     if (this.consent() === 'granted') this.start();
@@ -99,9 +105,11 @@ export class AnalyticsService {
   }
 
   private sendPageView(path: string, title: string): void {
+    const campaign = this.landingCampaign;
+    this.landingCampaign = '';
     window.gtag?.('event', 'page_view', {
       page_path: path,
-      page_location: location.origin + path,
+      page_location: location.origin + path + campaign,
       page_title: title
     });
   }
