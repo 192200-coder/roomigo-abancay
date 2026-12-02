@@ -15,6 +15,7 @@
 | [Pendientes manuales](pendientes-manuales.md) | Acciones en paneles externos (Render, Vercel, Google, Mercado Pago) y siguiente sesión |
 | [Despliegue: Render](despliegue-render.md) · [Vercel](despliegue-vercel.md) | Cómo está publicado el backend y el frontend |
 | [Google: Analytics y Search Console](analitica-google.md) · [Auditoría PageSpeed](auditoria/) | Medición, indexación y resultados antes/después |
+| [Campaña SEM (Google Ads)](sem/ficha-sem-roomigo.md) | Laboratorio del curso: campaña de búsqueda simulada, KPI, optimización y cómo se mide en GA4 |
 | [Integración de develop-Roger](integracion-develop-roger.md) | Qué entró de la rama del compañero (28/11 y 30/11) y qué no |
 | [Entregables (Word / PDF)](entregables/) | **Informe de documentación técnica** (con anexos: informe del proyecto e instalación) y **Manual de usuario** |
 
