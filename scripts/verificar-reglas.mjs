@@ -102,6 +102,16 @@ for (const [nombre, huella] of Object.entries(MIGRACIONES_APLICADAS)) {
   regla(actual === huella, `La migración aplicada ${nombre} cambió: Flyway rechazaría el arranque. Revierte el cambio y crea una nueva.`);
 }
 
+// 5b. Flyway debe validar las migraciones aplicadas: apagarlo esconde las diferencias de esquema
+const renderYaml = leer('render.yaml') ?? '';
+const validacion = renderYaml.match(/key:\s*SPRING_FLYWAY_VALIDATE_ON_MIGRATE\b[^\n]*\n\s*value:\s*"?(\w+)"?/);
+regla(!validacion || validacion[1].toLowerCase() === 'true',
+  'render.yaml apaga SPRING_FLYWAY_VALIDATE_ON_MIGRATE: Flyway dejaría de detectar migraciones cambiadas (regla 4). Déjalo en "true".');
+for (const f of fs.existsSync(path.join(RAIZ, 'api/src/main/resources')) ? fs.readdirSync(path.join(RAIZ, 'api/src/main/resources')).filter(f => /^application.*\.properties$/.test(f)) : []) {
+  regla(!/^\s*spring\.flyway\.validate-on-migrate\s*=\s*false/m.test(leer(`api/src/main/resources/${f}`) ?? ''),
+    `${f}: spring.flyway.validate-on-migrate=false esconde migraciones cambiadas (regla 4).`);
+}
+
 // 6. Secretos: el JWT solo por variable de entorno
 const dirRes = path.join(RAIZ, 'api/src/main/resources');
 for (const f of fs.existsSync(dirRes) ? fs.readdirSync(dirRes).filter(f => /^application.*\.properties$/.test(f)) : []) {
@@ -116,4 +126,4 @@ if (fallos.length) {
   console.error('\nDetalle y motivo de cada regla: CONTRIBUTING.md');
   process.exit(1);
 }
-console.log(`✓ Reglas de producción en orden (${OBLIGATORIOS.length} archivos, ${archivos.length} migraciones, robots, vercel.json, GA4, sitemap, secretos).`);
+console.log(`✓ Reglas de producción en orden (${OBLIGATORIOS.length} archivos, ${archivos.length} migraciones, validación de Flyway, robots, vercel.json, GA4, sitemap, secretos).`);

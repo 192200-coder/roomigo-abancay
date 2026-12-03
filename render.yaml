@@ -24,10 +24,10 @@ services:
         sync: false
       - key: SPRING_FLYWAY_BASELINE_ON_MIGRATE  # base nueva: Flyway crea todo desde V1
         value: "false"
-      # La base existente tiene V10 registrada con un checksum histórico distinto.
-      # Permite arrancar mientras se programa un `flyway repair` controlado en Render.
+      # Flyway rechaza arrancar si una migración aplicada cambió (regla 4 de CONTRIBUTING.md). Queda en "true"
+      # explícito: si una base de pruebas tiene otra historia, se vacía y Flyway la recrea desde V1; no se apaga aquí.
       - key: SPRING_FLYWAY_VALIDATE_ON_MIGRATE
-        value: "false"
+        value: "true"
 
       # --- Seguridad ---
       - key: APP_JWT_SECRET              # Base64 de 256 bits, generado por Render

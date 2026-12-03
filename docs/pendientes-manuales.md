@@ -43,6 +43,9 @@ de abajo evitan cualquier cobro. Actualizado el 30 de noviembre de 2026.
 ## Estado y pendientes por servicio
 
 ### GitHub (repositorio) — ✅ público, con el sitio en el campo «Website» (30/11)
+- ✅ Flujo `.github/workflows/pruebas.yml` (1/12): en cada pull request y en cada push a `main` corre las pruebas del
+  backend (`mvnw test`, H2 en memoria) y del frontend (`ng build` + `ng test`). En rojo = no fusionar. Al proteger
+  `main`, marcar *Require status checks to pass* con «Backend (Spring Boot)», «Frontend (Angular)» y «reglas».
 - ✅ Flujo `.github/workflows/verificar-reglas.yml`: en cada push y pull request revisa las reglas de
   `CONTRIBUTING.md` (backend de Vercel, robots, sitemap, GA4, migraciones aplicadas, secretos). En rojo = no fusionar.
 - ✅ Flujo `.github/workflows/mantener-despierto.yml`: cada 10 min consulta `/health` y una publicación
