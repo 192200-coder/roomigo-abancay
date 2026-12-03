@@ -34,6 +34,20 @@ jobs:
           distribution: temurin
           java-version: 25
           cache: maven
+      - name: Preparar Maven Wrapper
+        env:
+          MVNW_VERBOSE: 'true'
+        run: |
+          for intento in 1 2 3; do
+            if bash ./mvnw -v; then
+              exit 0
+            fi
+            if [ "$intento" -lt 3 ]; then
+              echo "Descarga de Maven fallida; reintentando..."
+              sleep 5
+            fi
+          done
+          exit 1
       - name: Pruebas del backend
         run: bash ./mvnw -B test
       - name: Resultados de las pruebas
