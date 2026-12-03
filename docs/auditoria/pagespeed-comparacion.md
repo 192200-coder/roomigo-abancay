@@ -5,6 +5,9 @@ noviembre de 2026: **antes** = versión publicada sin las mejoras (commit `9d270
 mejoras (commit `f4eb96f`). Mismas páginas, mismo método (`scripts/auditoria-pagespeed.mjs`). Detalle completo de
 cada corrida: [`pagespeed-antes.md`](pagespeed-antes.md) y [`pagespeed-despues.md`](pagespeed-despues.md).
 
+> **Seguimiento del 3/12** (mediana de 3 corridas, tras bajar la carga inicial a 977 kB): inicio en móvil 82 → 90.
+> Ver [`pagespeed-3dic.md`](pagespeed-3dic.md).
+
 | Página | Dispositivo | Rendimiento | Accesibilidad | Prácticas | SEO | LCP | CLS | FCP |
 |---|---|---|---|---|---|---|---|---|
 | Inicio | Móvil | 74 → **82** | 93 → **100** | 100 → 100 | 92 → **100** | 9.7 s → 4.1 s | 0.000 → 0.000 | 1.7 s → 2.3 s |
