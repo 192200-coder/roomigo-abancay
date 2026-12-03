@@ -42,8 +42,9 @@ rendimiento para que se vea cuánto varían. La ficha medida es `/inmueble/30` (
   búsqueda: por eso se toma la mediana de 3. Para comparar dos versiones conviene repetir siempre el mismo método.
 - **INP:** sin datos de usuarios reales en PageSpeed (hace falta mucho tráfico); se mide en GA4.
 
-## Para revisar
+## Después de medir
 
-- Las fotos de «Barrios» pesan 281 kB (Abancay), 463 kB (Tamburco) y 578 kB (Patibamba). Tienen `loading="lazy"`,
-  pero en el móvil de prueba se descargan al inicio porque quedan cerca de la pantalla. No son el LCP; aun así,
-  comprimirlas (WebP de ~800 px de ancho) ahorraría ~1 MB en móvil.
+- Las fotos de «Barrios» pesaban 279 kB (Abancay), 461 kB (Tamburco) y 576 kB (Patibamba, a 4160 px de ancho).
+  Tienen `loading="lazy"`, pero en el móvil de prueba se descargan al inicio porque quedan cerca de la pantalla. No
+  son el LCP, pero competían con él por la red. Se recomprimieron a 960 px de ancho (las tarjetas miden unos 400 × 180
+  px), JPEG progresivo y sin metadatos: **1,3 MB → 427 kB**. Se borraron las fotos anteriores, que ya no se usaban.
