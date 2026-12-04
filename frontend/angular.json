@@ -57,7 +57,8 @@
               "node_modules/@fortawesome/fontawesome-free/css/brands.min.css",
               "src/fuentes.css",
               "node_modules/leaflet/dist/leaflet.css",
-              "src/styles.css"
+              "src/styles.css",
+              "src/christmas-theme.css"
             ]
           },
           "configurations": {
