@@ -158,3 +158,41 @@
     justify-items: initial;
   }
 }
+
+/*
+ * Tamaño de letra de los filtros en pantallas táctiles.
+ * interface-system.css fuerza 16 px (!important) en todo campo táctil para que Safari de iPhone no haga zoom al
+ * enfocarlo. Junto a etiquetas de 10 px, los menús del catálogo se veían enormes y se cortaban («Todas las zona…»).
+ * Aquí bajan a 14 px y las etiquetas suben a 12 px; en iPhone se conservan los 16 px (ver @supports abajo).
+ */
+@media (pointer: coarse), (max-width: 767px) {
+  .rg-filter-field select,
+  .rg-price-input,
+  .rg-price-input input,
+  .rg-sort-control select {
+    font-size: 0.875rem !important;
+  }
+
+  .rg-filter-field > span,
+  .rg-filter-options legend,
+  .rg-sort-control,
+  .rg-sort-control > span {
+    font-size: 0.75rem;
+  }
+
+  .rg-sort-control select {
+    max-width: none;
+  }
+}
+
+/* Solo Safari de iOS (WebKit táctil): con menos de 16 px hace zoom al enfocar el campo. */
+@supports (-webkit-touch-callout: none) {
+  @media (pointer: coarse) {
+    .rg-filter-field select,
+    .rg-price-input,
+    .rg-price-input input,
+    .rg-sort-control select {
+      font-size: 1rem !important;
+    }
+  }
+}
