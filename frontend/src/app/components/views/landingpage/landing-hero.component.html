@@ -106,6 +106,7 @@
 
           <!-- Flechas de navegación Anterior / Siguiente -->
           <button type="button"
+                  *ngIf="heroRooms().length > 1"
                   class="rg-carousel-arrow rg-carousel-arrow--prev"
                   (click)="prevSlide(); $event.stopPropagation()"
                   aria-label="Habitación anterior">
@@ -115,6 +116,7 @@
           </button>
 
           <button type="button"
+                  *ngIf="heroRooms().length > 1"
                   class="rg-carousel-arrow rg-carousel-arrow--next"
                   (click)="nextSlide(); $event.stopPropagation()"
                   aria-label="Habitación siguiente">
@@ -124,7 +126,7 @@
           </button>
 
           <!-- Píldoras indicadoras de diapositiva -->
-          <div class="rg-carousel-dots" (click)="$event.stopPropagation()">
+          <div *ngIf="heroRooms().length > 1" class="rg-carousel-dots" (click)="$event.stopPropagation()">
             <button *ngFor="let r of heroRooms(); let idx = index"
                     type="button"
                     class="rg-dot-item"

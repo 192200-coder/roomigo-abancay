@@ -58,8 +58,8 @@
   .rg-carousel-arrow {
     opacity: 0.9;
     pointer-events: auto;
-    width: 32px;
-    height: 32px;
+    width: 44px;
+    height: 44px;
   }
 
   .rg-carousel-arrow--prev {
@@ -92,9 +92,7 @@
   }
 
   .rg-carousel-dots {
-    bottom: 68px;
-    padding: 4px 8px;
-    gap: 5px;
+    display: none;
   }
 
   .rg-dot-item::before {
@@ -129,19 +127,26 @@
 
   .rg-caption-title {
     font-size: 12px;
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: break-word;
   }
 
   .rg-caption-details {
     font-size: 10.5px;
+    flex-wrap: wrap;
+    white-space: normal;
+    overflow: visible;
   }
 
   .rg-caption-cta {
-    padding: 7px 10px;
+    min-height: 44px;
+    padding: 8px 12px;
     font-size: 11px;
   }
 
   .rg-caption-cta span {
-    display: none;
+    display: inline;
   }
 
   .rg-search-panel {
