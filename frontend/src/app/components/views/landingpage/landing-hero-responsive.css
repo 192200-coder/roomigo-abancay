@@ -33,8 +33,17 @@
     gap: 22px;
   }
 
+  /* Siempre dos filas (dos y uno): con flex-wrap, cuántos cabían en la primera fila dependía del ancho de la
+     letra, y al llegar Plus Jakarta Sans (más ancha que su respaldo) la lista pasaba a dos filas y empujaba el
+     carrusel y el buscador 31 px (CLS 0,19 en PageSpeed móvil). */
   .rg-hero-benefits {
-    row-gap: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 12px 24px;
+  }
+
+  .rg-hero-benefits li {
+    white-space: nowrap;
   }
 
   .rg-hero h1 {
