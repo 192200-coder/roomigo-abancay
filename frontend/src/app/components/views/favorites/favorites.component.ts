@@ -1,3 +1,4 @@
+import { SrcsetPipe } from '../../../core/imagen-responsiva';
 import { Component, Inject, forwardRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { App } from '../../../app';
@@ -6,7 +7,7 @@ import { FavoritesService } from '../../../core/favorites.service';
 @Component({
   selector: 'app-favorites',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, SrcsetPipe],
   templateUrl: './favorites.component.html',
   styleUrl: './favorites.component.css'
 })

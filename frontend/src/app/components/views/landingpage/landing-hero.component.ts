@@ -1,6 +1,7 @@
 import { Component, Inject, forwardRef, OnInit, OnDestroy, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { SrcsetPipe } from '../../../core/imagen-responsiva';
 import { App } from '../../../app';
 import { Room } from '../../../core/models';
 import { SEASONAL_THEME } from '../../../seasonal-theme';
@@ -9,7 +10,7 @@ import { ChristmasEffectsComponent } from './christmas-effects.component';
 @Component({
   selector: 'app-landing-hero',
   standalone: true,
-  imports: [CommonModule, FormsModule, ChristmasEffectsComponent],
+  imports: [CommonModule, FormsModule, ChristmasEffectsComponent, SrcsetPipe],
   templateUrl: './landing-hero.component.html',
   styleUrls: ['./landing-hero.component.css', './landing-hero-styles-1.css', './landing-hero-styles-2.css', './landing-hero-responsive.css']
 })

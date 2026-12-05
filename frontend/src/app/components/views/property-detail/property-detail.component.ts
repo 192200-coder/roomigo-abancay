@@ -1,3 +1,4 @@
+import { SrcsetPipe } from '../../../core/imagen-responsiva';
 import { Component, Inject, forwardRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { App } from '../../../app';
@@ -11,7 +12,7 @@ interface GalleryPhoto {
 @Component({
   selector: 'app-property-detail',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, SrcsetPipe],
   templateUrl: './property-detail.component.html',
   styleUrls: ['./property-detail.component.css', './property-detail-styles-1.css']
 })

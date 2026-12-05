@@ -150,7 +150,7 @@
               <button class="rg-property-card__photo" type="button" (click)="app.openRoomPage(room)"
                 [attr.aria-label]="(app.isForSale(room) ? 'En venta' : 'En alquiler') + ': ver ' + room.title">
                 @if (room.mainImageUrl) {
-                  <img [src]="room.mainImageUrl" [alt]="room.title" loading="lazy">
+                  <img [src]="room.mainImageUrl" [attr.srcset]="room.mainImageUrl | srcset" sizes="(max-width: 760px) calc(100vw - 32px), 380px" [alt]="room.title" loading="lazy">
                 } @else {
                   <span class="rg-property-card__placeholder"><i class="fa-regular fa-image" aria-hidden="true"></i><span>Imagen no disponible</span></span>
                 }

@@ -34,7 +34,7 @@
       <div class="rg-detail-gallery">
         <div class="rg-detail-photo">
           @if (activePhoto(room); as photo) {
-            <img [src]="photo.url" [alt]="room.title + (photo.category ? ' · ' + app.photoCategoryLabel(photo.category) : '')">
+            <img [src]="photo.url" [attr.srcset]="photo.url | srcset" sizes="(max-width: 760px) calc(100vw - 40px), 760px" [alt]="room.title + (photo.category ? ' · ' + app.photoCategoryLabel(photo.category) : '')">
             @if (gallery(room).length > 1) {
               <button type="button" class="rg-detail-photo__nav rg-detail-photo__nav--prev" (click)="step(room, -1)" aria-label="Foto anterior">
                 <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
@@ -60,7 +60,7 @@
               <button type="button" role="listitem" class="rg-detail-thumb" [class.is-active]="isActive($index)"
                 (click)="selectPhoto($index)" [attr.aria-current]="isActive($index) ? 'true' : null"
                 [attr.aria-label]="'Ver foto: ' + (photo.category ? app.photoCategoryLabel(photo.category) : 'foto ' + ($index + 1))">
-                <img [src]="photo.url" alt="" loading="lazy">
+                <img [src]="photo.url" [attr.srcset]="photo.url | srcset" sizes="160px" alt="" loading="lazy">
                 @if (photo.category) { <span>{{ app.photoCategoryLabel(photo.category) }}</span> }
               </button>
             }

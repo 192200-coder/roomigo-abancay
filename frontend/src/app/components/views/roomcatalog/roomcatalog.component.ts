@@ -1,3 +1,4 @@
+import { SrcsetPipe } from '../../../core/imagen-responsiva';
 import { Component, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -11,7 +12,7 @@ import { formatPen, mainPrice } from '../../../core/listings';
 @Component({
   selector: 'app-room-catalog',
   standalone: true,
-  imports: [CommonModule, FormsModule, LeafletMapComponent],
+  imports: [CommonModule, FormsModule, LeafletMapComponent, SrcsetPipe],
   templateUrl: './roomcatalog.component.html',
   styleUrls: ['./roomcatalog.component.css', './roomcatalog-styles-1.css', './roomcatalog-styles-2.css', './roomcatalog-styles-3.css']
 })
