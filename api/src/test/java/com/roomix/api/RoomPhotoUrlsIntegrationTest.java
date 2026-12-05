@@ -84,6 +84,24 @@ class RoomPhotoUrlsIntegrationTest {
     }
 
     @Test
+    void publicReadsAreCachedOnlyOnTheCdnAndNeverInTheBrowser() throws Exception {
+        long id = publishWithInlinePhotos();
+        for (var request : java.util.List.of(get("/api/v1/rooms/" + id), get("/api/v1/rooms/search").param("city", "Abancay"),
+                get("/api/v1/rooms").param("size", "50"))) {
+            mockMvc.perform(request)
+                    .andExpect(status().isOk())
+                    .andExpect(header().string("Vercel-CDN-Cache-Control", "max-age=60, stale-while-revalidate=300"))
+                    // El navegador no reutiliza la respuesta (si no, quien edita vería datos viejos).
+                    .andExpect(header().string("Cache-Control", allOf(containsString("max-age=0"), containsString("must-revalidate"),
+                            not(containsString("no-store")), not(containsString("private")))))
+                    .andExpect(header().doesNotExist("Set-Cookie"));
+        }
+        // Las escrituras y lo privado no llevan la caché del CDN.
+        mockMvc.perform(get("/api/v1/rooms/my-rooms").with(user(owner.getEmail()).roles("OWNER")))
+                .andExpect(header().doesNotExist("Vercel-CDN-Cache-Control"));
+    }
+
+    @Test
     void photoEndpointServesTheImageWithLongCacheOnlyForTheCurrentVersion() throws Exception {
         long id = publishWithInlinePhotos();
         String detail = mockMvc.perform(get("/api/v1/rooms/" + id)).andReturn().getResponse().getContentAsString();

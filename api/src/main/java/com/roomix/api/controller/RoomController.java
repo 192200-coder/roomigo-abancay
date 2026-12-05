@@ -32,6 +32,26 @@ import java.time.Duration;
 @Tag(name = "Habitaciones", description = "Búsqueda y gestión de habitaciones para alquiler")
 public class RoomController {
 
+    /**
+     * Caché de las lecturas públicas (búsqueda, listado y ficha) solo en el CDN de Vercel, que reenvía /api/v1 a este
+     * backend: 60 s fresca y hasta 5 min servida mientras se actualiza en segundo plano. Así la mayoría de las visitas
+     * no esperan a Render (0,6–1 s por llamada). Vercel no reenvía esta cabecera al navegador.
+     * Estas respuestas son iguales para todos (no usan la sesión ni traen datos privados) y no llevan Set-Cookie.
+     * Quien acaba de publicar o editar no ve datos viejos: el frontend agrega {@code _v} a sus lecturas tras un
+     * cambio (core/cdn-cache.interceptor.ts), y esa URL no está en caché.
+     */
+    static final String CDN_CACHE_HEADER = "Vercel-CDN-Cache-Control";
+    static final String CDN_CACHE_PUBLIC_READS = "max-age=60, stale-while-revalidate=300";
+    /** El navegador no guarda copia: siempre vuelve a pedir (al CDN). */
+    private static final CacheControl BROWSER_NO_REUSE = CacheControl.maxAge(Duration.ZERO).mustRevalidate().cachePublic();
+
+    private static <T> ResponseEntity<T> publicRead(T body) {
+        return ResponseEntity.ok()
+                .cacheControl(BROWSER_NO_REUSE)
+                .header(CDN_CACHE_HEADER, CDN_CACHE_PUBLIC_READS)
+                .body(body);
+    }
+
     private final RoomService roomService;
 
     @PostMapping
@@ -56,7 +76,7 @@ public class RoomController {
     @GetMapping("/{id}")
     @Operation(summary = "Detalle de habitación por ID")
     public ResponseEntity<ApiResponseDto<RoomResponseDto>> getRoomById(@PathVariable Long id) {
-        return ResponseEntity.ok(ApiResponseDto.success("Detalle de habitación", roomService.getRoomById(id)));
+        return publicRead(ApiResponseDto.success("Detalle de habitación", roomService.getRoomById(id)));
     }
 
     /**
@@ -120,7 +140,7 @@ public class RoomController {
         Sort sort = sortDir.equalsIgnoreCase("ASC") ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
         PageResponseDto<RoomResponseDto> result = roomService.searchRooms(filter, PageRequest.of(page, size, sort));
 
-        return ResponseEntity.ok(ApiResponseDto.success("Resultados de búsqueda", result));
+        return publicRead(ApiResponseDto.success("Resultados de búsqueda", result));
     }
 
     @PatchMapping("/{id}/status")
