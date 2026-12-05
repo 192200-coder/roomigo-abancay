@@ -25,18 +25,69 @@
                 aria-label="Habitaciones destacadas en Abancay">
           
           <!-- Barra de progreso de rotación automática -->
-          <div class="rg-carousel-timer-bar" [class.is-paused]="isPaused()"></div>
+          <div class="rg-carousel-timer-bar" [class.is-running]="autoplayStarted()" [class.is-paused]="isPaused()"></div>
 
           <!-- Riel de desplazamiento horizontal (Slide hacia la izquierda) -->
           <div class="rg-carousel-track" [style.transform]="'translateX(-' + (currentIndexSafe() * 100) + '%)'">
+            <!-- Portada fija: es el contenido principal (LCP) del inicio, igual en cada carga y sin esperar a la API -->
+            <div class="rg-carousel-slide"
+                 [class.is-active]="currentIndexSafe() === 0"
+                 (click)="onSelectPortada()">
+              <img [src]="portadaImage"
+                   [attr.srcset]="portadaImage | srcset"
+                   sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1100px) 45vw, 560px"
+                   alt="Sala luminosa de un departamento en alquiler"
+                   class="rg-slide-img"
+                   width="1200" height="800"
+                   fetchpriority="high">
+
+              <div class="rg-slide-scrim"></div>
+
+              <div class="rg-slide-badges" (click)="$event.stopPropagation()">
+                <div class="rg-hero-badge rg-hero-badge--verified">
+                  <span class="rg-badge-check">✓</span>
+                  <span>Abancay · Apurímac</span>
+                </div>
+              </div>
+
+              <figcaption class="rg-carousel-caption" (click)="onSelectPortada(); $event.stopPropagation()">
+                <div class="rg-caption-icon">
+                  <img src="/figma/landing/house-outline.svg" alt="">
+                </div>
+                <div class="rg-caption-body">
+                  <strong class="rg-caption-title">Cuartos y departamentos en Abancay</strong>
+                  <div class="rg-caption-details">
+                    <span class="rg-detail-zone">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                      </svg>
+                      Centro
+                    </span>
+                    <span class="rg-detail-sep">·</span>
+                    <span class="rg-detail-type">Tamburco</span>
+                    <span class="rg-detail-sep">·</span>
+                    <span class="rg-detail-type">Patibamba</span>
+                  </div>
+                </div>
+                <button type="button" class="rg-caption-cta" (click)="onSelectPortada(); $event.stopPropagation()" aria-label="Ver cuartos disponibles">
+                  <span>Ver cuartos</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </button>
+              </figcaption>
+            </div>
+
             <div *ngFor="let room of heroRooms(); let i = index"
                  class="rg-carousel-slide"
-                 [class.is-active]="i === currentIndexSafe()"
+                 [class.is-active]="i + 1 === currentIndexSafe()"
                  (click)="onSelectRoom(room)">
               
               <!-- Foto del cuarto -->
-              <!-- Solo la foto visible y la siguiente se descargan al entrar (antes eran las 8 a la vez);
-                   la primera con prioridad alta porque es el contenido principal (LCP) del inicio. -->
+              <!-- Solo la foto visible y la siguiente se descargan (antes eran las 8 a la vez); la prioridad alta
+                   la lleva la portada. -->
               <img [src]="getRoomImage(room, i)"
                    [attr.srcset]="getRoomImage(room, i) | srcset"
                    sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1100px) 45vw, 560px"
@@ -44,8 +95,7 @@
                    (error)="handleImageError($event, i)"
                    class="rg-slide-img"
                    width="1200" height="800"
-                   [attr.loading]="i <= currentIndexSafe() + 1 ? 'eager' : 'lazy'"
-                   [attr.fetchpriority]="i === 0 ? 'high' : null"
+                   [attr.loading]="i + 1 <= currentIndexSafe() + 1 ? 'eager' : 'lazy'"
                    decoding="async">
 
               <!-- Degradado multicapa para óptima legibilidad -->
@@ -109,7 +159,7 @@
 
           <!-- Flechas de navegación Anterior / Siguiente -->
           <button type="button"
-                  *ngIf="heroRooms().length > 1"
+                  *ngIf="totalSlides() > 1"
                   class="rg-carousel-arrow rg-carousel-arrow--prev"
                   (click)="prevSlide(); $event.stopPropagation()"
                   aria-label="Habitación anterior">
@@ -119,7 +169,7 @@
           </button>
 
           <button type="button"
-                  *ngIf="heroRooms().length > 1"
+                  *ngIf="totalSlides() > 1"
                   class="rg-carousel-arrow rg-carousel-arrow--next"
                   (click)="nextSlide(); $event.stopPropagation()"
                   aria-label="Habitación siguiente">
@@ -129,12 +179,18 @@
           </button>
 
           <!-- Píldoras indicadoras de diapositiva -->
-          <div *ngIf="heroRooms().length > 1" class="rg-carousel-dots" (click)="$event.stopPropagation()">
+          <div *ngIf="totalSlides() > 1" class="rg-carousel-dots" (click)="$event.stopPropagation()">
+            <button type="button"
+                    class="rg-dot-item"
+                    [class.is-active]="currentIndexSafe() === 0"
+                    (click)="goToSlide(0)"
+                    aria-label="Ir a la portada">
+            </button>
             <button *ngFor="let r of heroRooms(); let idx = index"
                     type="button"
                     class="rg-dot-item"
-                    [class.is-active]="idx === currentIndexSafe()"
-                    (click)="goToSlide(idx)"
+                    [class.is-active]="idx + 1 === currentIndexSafe()"
+                    (click)="goToSlide(idx + 1)"
                     [attr.aria-label]="'Ir a cuarto ' + (idx + 1)">
             </button>
           </div>

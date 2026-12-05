@@ -13,6 +13,10 @@
        una sola letra hay que actualizar ese hash (node scripts/verificar-reglas.mjs da el nuevo).
        La lógica completa vive en src/app/core/theme.service.ts. -->
   <script>(function(){try{var p=localStorage.getItem('roomix_theme'),d=p==='dark'||(p==='system'&&!!window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches),r=document.documentElement,s=document.querySelector('meta[name="color-scheme"]');if(s)s.content=p==='system'?'light dark':d?'dark':'light';r.style.colorScheme=d?'dark':'light';if(d)r.classList.add('dark-theme');var m=document.createElement('meta');m.name='theme-color';m.content=d?'#131c2f':'#ffffff';document.head.appendChild(m)}catch(e){}})();</script>
+  <!-- Solo en el inicio: pide la foto de la portada del carrusel (su contenido principal, LCP) junto con el JS,
+       en vez de esperar a que Angular arranque. srcset y sizes deben ser los mismos que usa la portada en
+       landing-hero.component.html (si no, el navegador la descarga dos veces). Mismo aviso del hash CSP. -->
+  <script>(function(){if(location.pathname!=='/')return;var l=document.createElement('link');l.rel='preload';l.as='image';l.href='/images/landing/hero-room.jpg';l.setAttribute('imagesrcset','/images/landing/hero-room-480.webp 480w, /images/landing/hero-room-800.webp 800w, /images/landing/hero-room-1200.webp 1200w');l.setAttribute('imagesizes','(max-width: 760px) calc(100vw - 40px), (max-width: 1100px) 45vw, 560px');l.setAttribute('fetchpriority','high');document.head.appendChild(l)})();</script>
   
   <!-- Fuentes (Outfit, Plus Jakarta Sans) e íconos (Font Awesome) se sirven desde el propio sitio:
        ver src/fuentes.css y "styles" en angular.json. -->

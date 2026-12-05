@@ -26,6 +26,21 @@ export class LandingHeroComponent implements OnInit, OnDestroy {
   private autoSlideTimer: any = null;
   readonly slideIntervalMs = 4500;
 
+  /**
+   * La rotación automática empieza cuando la página terminó de cargar: antes, el cambio de diapositiva a los
+   * 4,5 s caía dentro de la medición del LCP y competía con la carga de la página.
+   */
+  readonly autoplayStarted = signal<boolean>(false);
+  private readonly onWindowLoad = () => this.startAutoSlide();
+
+  /**
+   * Portada fija: siempre es la primera diapositiva, con una foto del sitio (WebP de 23–81 kB) que se pide con
+   * prioridad alta desde el primer pintado. Los inmuebles llegan después por la API y se barajan, así que si la
+   * primera diapositiva fuera uno de ellos el contenido principal (LCP) sería una foto distinta en cada carga,
+   * descubierta tarde (JS → API → foto).
+   */
+  readonly portadaImage = '/images/landing/hero-room.jpg';
+
   // Fallbacks de alta fidelidad si aún no cargaron los datos del backend
   private readonly fallbackRooms: Room[] = [
     {
@@ -114,6 +129,11 @@ export class LandingHeroComponent implements OnInit, OnDestroy {
   readonly heroRooms = computed<Room[]>(() => {
     const all = this.app.rooms();
     const available = (all || []).filter(r => r.status === 'AVAILABLE');
+    // Mientras llega el primer listado solo se ve la portada: así no se descargan las fotos de respaldo
+    // para tirarlas un momento después (competían con la portada en la red del celular).
+    if (available.length === 0 && this.app.loadingRooms()) {
+      return [];
+    }
     if (!available || available.length === 0) {
       return this.fallbackRooms;
     }
@@ -143,9 +163,12 @@ export class LandingHeroComponent implements OnInit, OnDestroy {
     return ordered.slice(0, 8);
   });
 
-  // Índice seguro que nunca se sale de rango
+  /** Diapositivas en total: la portada más los inmuebles. */
+  readonly totalSlides = computed<number>(() => 1 + this.heroRooms().length);
+
+  // Índice seguro que nunca se sale de rango (0 = portada; 1..n = inmuebles)
   readonly currentIndexSafe = computed<number>(() => {
-    const total = this.heroRooms().length;
+    const total = this.totalSlides();
     if (total === 0) return 0;
     const cur = this.currentIndex();
     return ((cur % total) + total) % total;
@@ -154,15 +177,22 @@ export class LandingHeroComponent implements OnInit, OnDestroy {
   constructor(@Inject(forwardRef(() => App)) public app: App) {}
 
   ngOnInit(): void {
-    this.startAutoSlide();
+    if (typeof window === 'undefined') return;
+    if (document.readyState === 'complete') {
+      this.startAutoSlide();
+    } else {
+      window.addEventListener('load', this.onWindowLoad, { once: true });
+    }
   }
 
   ngOnDestroy(): void {
+    if (typeof window !== 'undefined') window.removeEventListener('load', this.onWindowLoad);
     this.stopAutoSlide();
   }
 
   startAutoSlide(): void {
     this.stopAutoSlide();
+    this.autoplayStarted.set(true);
     this.autoSlideTimer = setInterval(() => {
       if (!this.isPaused()) {
         this.nextSlide();
@@ -186,19 +216,19 @@ export class LandingHeroComponent implements OnInit, OnDestroy {
   }
 
   nextSlide(): void {
-    const total = this.heroRooms().length;
+    const total = this.totalSlides();
     if (total === 0) return;
     this.currentIndex.update(i => (i + 1) % total);
   }
 
   prevSlide(): void {
-    const total = this.heroRooms().length;
+    const total = this.totalSlides();
     if (total === 0) return;
     this.currentIndex.update(i => (i - 1 + total) % total);
   }
 
   goToSlide(index: number): void {
-    const total = this.heroRooms().length;
+    const total = this.totalSlides();
     if (index >= 0 && index < total) {
       this.currentIndex.set(index);
     }
@@ -232,5 +262,10 @@ export class LandingHeroComponent implements OnInit, OnDestroy {
 
   onSelectRoom(room: Room): void {
     this.app.openRoomDetails(room);
+  }
+
+  /** La portada lleva al listado de cuartos del inicio. */
+  onSelectPortada(): void {
+    this.app.scrollToSection('cuartos-section');
   }
 }

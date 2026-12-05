@@ -106,6 +106,10 @@
 .rg-carousel-timer-bar.is-paused::after {
   animation-play-state: paused;
 }
+/* Sin rotación automática todavía (la página sigue cargando): la barra espera quieta */
+.rg-carousel-timer-bar:not(.is-running)::after {
+  animation: none;
+}
 @keyframes heroTimerSlide {
   0% {
     transform: translateX(-100%);
