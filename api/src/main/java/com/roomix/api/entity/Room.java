@@ -127,9 +127,9 @@ public class Room {
     @Column(name = "payment_reference", length = 100)
     private String paymentReference;
 
+    /** Lo que se cobra (o cobró) por publicarla; 0 si salió gratis. Lo fija PublicationFeeService al crearla. */
     @Column(name = "publication_fee_amount", precision = 10, scale = 2)
-    @Builder.Default
-    private BigDecimal publicationFeeAmount = new BigDecimal("15.00");
+    private BigDecimal publicationFeeAmount;
 
     @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("displayOrder ASC, id ASC")

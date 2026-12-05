@@ -9,6 +9,8 @@ export interface ProfileUpdate {
   phone: string;
   profileImage: string | null;
   currentPassword?: string;
+  /** ID token de Google recién emitido: confirma el cambio en lugar de la contraseña. */
+  googleCredential?: string;
 }
 import { getApiBaseUrl } from './api-config';
 import { jwtExpiresAt } from './jwt';
@@ -151,8 +153,10 @@ export class AuthService {
   }
 
   /** Cambia la contraseña; el backend renueva la cookie de sesión y cierra las demás sesiones. */
-  changePassword(currentPassword: string, newPassword: string): Observable<ApiResponse<AuthResponse>> {
-    return this.http.put<ApiResponse<AuthResponse>>(`${this.accountUrl}/password`, { currentPassword, newPassword },
+  /** Con `googleCredential` (cuentas creadas con Google) no hace falta la contraseña actual. */
+  changePassword(currentPassword: string, newPassword: string, googleCredential?: string): Observable<ApiResponse<AuthResponse>> {
+    const body = googleCredential ? { googleCredential, newPassword } : { currentPassword, newPassword };
+    return this.http.put<ApiResponse<AuthResponse>>(`${this.accountUrl}/password`, body,
       { headers: this.getAuthHeaders() }).pipe(
       tap(res => { if (res.success && res.data) this.setSession(res.data); })
     );

@@ -1,7 +1,10 @@
-import { ChangeDetectorRef, Component, Inject, OnInit, forwardRef, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, Inject, OnInit, forwardRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { App } from '../../../app';
 import { AuthService } from '../../../core/auth.service';
+import { GoogleAuthService } from '../../../core/google-auth.service';
+import { GoogleButtonComponent } from '../../ui/google-button/google-button.component';
 import { apiErrorMessage } from '../../../core/api-errors';
 import { compressImage } from '../../../core/listings';
 import { PASSWORD_HINT, passwordWeakness } from '../../../core/password-rules';
@@ -28,12 +31,17 @@ function normalizePhone(value: string | undefined | null): string | null {
 
 /**
  * Página «Mi cuenta» (/cuenta). Los cambios se revisan antes de guardarlos en el servidor y
- * cambiar el teléfono pide la contraseña actual (es el dato con el que te contactan).
+ * cambiar el teléfono pide confirmar que eres tú (es el dato con el que te contactan): con la contraseña
+ * actual o con Google. Las cuentas creadas con Google tienen una contraseña aleatoria que nadie conoce,
+ * así que confirman con Google, y así también pueden crear su contraseña.
  */
+/** El backend acepta la confirmación de Google por 10 minutos; aquí se descarta un poco antes. */
+const GOOGLE_CONFIRMATION_MS = 9 * 60 * 1000;
+
 @Component({
   selector: 'app-account',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, GoogleButtonComponent],
   templateUrl: './account.component.html',
   styleUrls: ['./account.component.css', './account-controls.css']
 })
@@ -56,6 +64,13 @@ export class AccountComponent implements OnInit {
   pwSaving = false;
   pwError = '';
 
+  readonly google = inject(GoogleAuthService);
+  /** Token de Google de la última confirmación (vale para el teléfono y para la contraseña). */
+  readonly googleCredential = signal<string | null>(null);
+  private googleTimer: ReturnType<typeof setTimeout> | null = null;
+
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor(
     @Inject(forwardRef(() => App)) public app: App,
     public auth: AuthService,
@@ -68,6 +83,15 @@ export class AccountComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.google.confirmations.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(credential => {
+      this.googleCredential.set(credential);
+      this.profileError = '';
+      this.pwError = '';
+      if (this.googleTimer) clearTimeout(this.googleTimer);
+      this.googleTimer = setTimeout(() => { this.googleCredential.set(null); this.refresh(); }, GOOGLE_CONFIRMATION_MS);
+      this.refresh();
+    });
+    this.destroyRef.onDestroy(() => { if (this.googleTimer) clearTimeout(this.googleTimer); });
     this.discard();
     // Datos frescos del servidor (otro dispositivo pudo cambiarlos): reemplazan a los guardados en
     // el navegador mientras la persona no haya empezado a editar.
@@ -138,8 +162,9 @@ export class AccountComponent implements OnInit {
 
   saveProfile(): void {
     if (this.profileSaving) return;
-    if (this.phoneChanged && !this.confirmPassword) {
-      this.profileError = 'Escribe tu contraseña actual para cambiar el teléfono.';
+    const googleCredential = this.googleCredential();
+    if (this.phoneChanged && !this.confirmPassword && !googleCredential) {
+      this.profileError = 'Escribe tu contraseña actual o confirma con Google para cambiar el teléfono.';
       return;
     }
     this.profileSaving = true;
@@ -149,7 +174,8 @@ export class AccountComponent implements OnInit {
       lastName: this.lastName.trim(),
       phone: this.phone.trim(),
       profileImage: this.image,
-      currentPassword: this.phoneChanged ? this.confirmPassword : undefined
+      currentPassword: this.phoneChanged && this.confirmPassword ? this.confirmPassword : undefined,
+      googleCredential: this.phoneChanged && !this.confirmPassword && googleCredential ? googleCredential : undefined
     }).subscribe({
       next: () => {
         this.profileSaving = false;
@@ -160,6 +186,7 @@ export class AccountComponent implements OnInit {
       error: err => {
         this.profileSaving = false;
         this.profileError = apiErrorMessage(err, 'No se pudieron guardar los cambios.');
+        if (googleCredential) this.googleCredential.set(null); // vencida o de otra cuenta: hay que confirmar de nuevo
         this.refresh();
       }
     });
@@ -188,8 +215,9 @@ export class AccountComponent implements OnInit {
   changePassword(): void {
     if (this.pwSaving) return;
     this.pwError = '';
-    if (!this.pwCurrent) {
-      this.pwError = 'Escribe tu contraseña actual.';
+    const googleCredential = this.googleCredential();
+    if (!this.pwCurrent && !googleCredential) {
+      this.pwError = 'Escribe tu contraseña actual o confirma con Google.';
       return;
     }
     const weakness = passwordWeakness(this.pwNew);
@@ -202,16 +230,18 @@ export class AccountComponent implements OnInit {
       return;
     }
     this.pwSaving = true;
-    this.auth.changePassword(this.pwCurrent, this.pwNew).subscribe({
+    this.auth.changePassword(this.pwCurrent, this.pwNew, this.pwCurrent ? undefined : googleCredential ?? undefined).subscribe({
       next: () => {
         this.pwSaving = false;
         this.pwCurrent = this.pwNew = this.pwRepeat = '';
+        this.googleCredential.set(null);
         this.app.showToast('Contraseña actualizada. Cerramos las sesiones abiertas en otros dispositivos.', 'success');
         this.refresh();
       },
       error: err => {
         this.pwSaving = false;
         this.pwError = apiErrorMessage(err, 'No se pudo cambiar la contraseña.');
+        if (!this.pwCurrent && googleCredential) this.googleCredential.set(null);
         this.refresh();
       }
     });

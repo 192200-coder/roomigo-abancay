@@ -276,7 +276,16 @@
         @if (app.newRoomOperation === 'SALE') {
           La publicación se enviará al administrador para su revisión. En venta no se reserva ni se cobra por la plataforma: los interesados te pedirán una visita.
         } @else {
-          La publicación se enviará al administrador para su revisión. Por ahora no se requiere ningún pago.
+          La publicación se enviará al administrador para su revisión.
+        }
+        @if (app.publicationFeeQuote(); as fee) {
+          @if (fee.nextPublicationFree) {
+            <span class="pr-fee pr-fee-free"><i class="fa-solid fa-gift" aria-hidden="true"></i>
+              {{ fee.publicationFee > 0 ? 'Esta publicación es gratis: es la primera de tu cuenta.' : 'Publicar no tiene costo.' }}</span>
+          } @else {
+            <span class="pr-fee"><i class="fa-solid fa-receipt" aria-hidden="true"></i>
+              Tarifa de publicación: <strong class="pr-fee-amount">S/ {{ fee.nextPublicationAmount | number:'1.2-2' }}</strong>. La pagas con Mercado Pago desde «Mis inmuebles» y el administrador la aprueba después del pago.</span>
+          }
         }
       </p>
 <div class="modal-actions">

@@ -6,11 +6,66 @@
       <h3 id="gw-title">Pasarela de pagos</h3>
       <p>RoomiGo cobra las reservas y las publicaciones con Mercado Pago. Los datos de tarjeta y de Yape nunca pasan por RoomiGo.</p>
     </div>
-    <button type="button" class="btn btn-secondary" (click)="load()" [disabled]="loading()">
+    <button type="button" class="btn btn-secondary" (click)="refresh()" [disabled]="loading()">
       <i class="fa-solid fa-arrows-rotate" [class.fa-spin]="loading()" aria-hidden="true"></i>
       Actualizar
     </button>
   </header>
+
+  <section class="gw-card gw-fee" aria-labelledby="gw-fee-title">
+    <div class="gw-fee-intro">
+      <h4 id="gw-fee-title"><i class="fa-solid fa-tag" aria-hidden="true"></i> Tarifa de publicación</h4>
+      <p class="gw-muted">Lo que paga un propietario por cada inmueble que publica, con Mercado Pago.</p>
+    </div>
+    @if (feeError()) {
+    <div class="gw-notice gw-notice-danger" role="alert">
+      <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+      <div><strong>No se pudo consultar la tarifa.</strong><span>{{ feeError() }}</span></div>
+    </div>
+    } @else if (fee(); as f) {
+    <form class="gw-fee-form" (ngSubmit)="saveFee()">
+      <div class="gw-field">
+        <label for="gw-fee-input">Precio por publicación</label>
+        <div class="gw-money">
+          <span aria-hidden="true">S/</span>
+          <input id="gw-fee-input" name="publicationFee" type="number" inputmode="decimal" min="0" max="500" step="0.5"
+            [(ngModel)]="feeDraft" aria-describedby="gw-fee-help" [attr.aria-invalid]="feeProblem() ? true : null">
+        </div>
+        <small id="gw-fee-help">0 = publicar es gratis para todos. Si cobras, mínimo S/ {{ f.minimumCharge | number:'1.2-2' }}.</small>
+      </div>
+      <label class="gw-toggle">
+        <input type="checkbox" role="switch" name="firstPublicationFree" [(ngModel)]="firstFreeDraft">
+        <span>
+          <strong>Primera publicación gratis</strong>
+          <small>Cada cuenta publica su primer inmueble sin pagar; desde el segundo paga la tarifa.</small>
+        </span>
+      </label>
+      <label class="gw-toggle gw-toggle-wide">
+        <input type="checkbox" role="switch" name="approveRequiresPayment" [(ngModel)]="requirePaymentDraft">
+        <span>
+          <strong>Exigir el pago para aprobar</strong>
+          <small>{{ requirePaymentDraft ? 'Solo se aprueban publicaciones con la tarifa pagada o gratis.' : 'Apagado (modo de pruebas): puedes aprobar publicaciones aunque el propietario no haya pagado la tarifa.' }}</small>
+        </span>
+      </label>
+      <div class="gw-fee-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="!feeDirty() || !!feeProblem() || feeSaving()">
+          @if (feeSaving()) { <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Guardando… } @else { Guardar tarifa }
+        </button>
+        @if (feeDirty() && feeProblem()) {
+        <small class="gw-fee-problem" role="alert">{{ feeProblem() }}</small>
+        } @else if (feeImpact()) {
+        <small class="gw-fee-impact" role="status">{{ feeImpact() }}</small>
+        }
+      </div>
+    </form>
+    <p class="gw-fee-meta">
+      <span class="gw-num">{{ f.unpaidPublications }}</span> {{ f.unpaidPublications === 1 ? 'publicación aún no paga' : 'publicaciones aún no pagan' }}
+      @if (f.updatedAt) { · Último cambio: {{ f.updatedAt | date:'d MMM y, HH:mm':undefined:'es-PE' }}@if (f.updatedBy) { por {{ f.updatedBy }} } }
+    </p>
+    } @else {
+    <div class="gw-skeleton gw-fee-skeleton" aria-busy="true"></div>
+    }
+  </section>
 
   @if (error()) {
   <div class="gw-notice gw-notice-danger" role="alert">

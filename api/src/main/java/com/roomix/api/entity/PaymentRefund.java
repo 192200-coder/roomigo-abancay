@@ -27,6 +27,8 @@ public class PaymentRefund {
     public static final String REASON_BOOKING_NOT_ACTIVE = "reserva_no_vigente";
     /** Otro cobro aprobado de un concepto que ya estaba pagado (o reembolsado). */
     public static final String REASON_DUPLICATE = "cobro_duplicado";
+    /** Cobro de una publicación que ya no tenía costo (quedó gratis mientras el propietario pagaba). */
+    public static final String REASON_PUBLICATION_FREE = "publicacion_sin_costo";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

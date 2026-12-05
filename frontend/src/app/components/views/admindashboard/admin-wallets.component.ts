@@ -1,8 +1,9 @@
 import { Component, Inject, ViewEncapsulation, computed, effect, forwardRef, inject, signal, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { App } from '../../../app';
 import { RoomixApiService } from '../../../core/roomix-api.service';
-import { PaymentGatewayStatus } from '../../../core/models';
+import { PaymentGatewayStatus, PublicationFeeSettings } from '../../../core/models';
 
 /** Grupos de medios de pago, en el orden en que se muestran. Yape va aparte aunque Mercado Pago lo trate como débito. */
 const METHOD_GROUPS: { key: string; label: string; icon: string }[] = [
@@ -18,18 +19,19 @@ const SITES: Record<string, string> = { MPE: 'Perú', MLA: 'Argentina', MLM: 'M�
 const REFUND_REASONS: Record<string, string> = {
   reserva_no_vigente: 'Se pagó una reserva ya cancelada o rechazada',
   monto_no_coincide: 'Mercado Pago cobró un monto distinto al esperado',
-  cobro_duplicado: 'Cobro adicional de algo que ya estaba pagado'
+  cobro_duplicado: 'Cobro adicional de algo que ya estaba pagado',
+  publicacion_sin_costo: 'Se pagó una publicación que ya no tenía costo'
 };
 
 /**
- * Pasarela de pagos (admin): a qué cuenta de Mercado Pago cobra RoomiGo, con qué medios, si la vuelta del
- * comprador y el webhook están bien configurados y qué cobros hay que reembolsar. Solo lectura: las
- * credenciales viven en las variables de entorno del backend.
+ * Pasarela de pagos (admin): la tarifa de publicación (editable), a qué cuenta de Mercado Pago cobra RoomiGo,
+ * con qué medios, si la vuelta del comprador y el webhook están bien configurados y qué cobros hay que
+ * reembolsar. Las credenciales viven en las variables de entorno del backend.
  */
 @Component({
   selector: 'app-admin-wallets',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './admin-wallets.component.html',
   styleUrl: './admin-wallets.component.css',
   encapsulation: ViewEncapsulation.None
@@ -40,6 +42,14 @@ export class AdminWalletsComponent {
   readonly status = signal<PaymentGatewayStatus | null>(null);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
+
+  /** Tarifa de publicación guardada y el borrador del formulario. */
+  readonly fee = signal<PublicationFeeSettings | null>(null);
+  readonly feeError = signal<string | null>(null);
+  readonly feeSaving = signal(false);
+  feeDraft: number | null = null;
+  firstFreeDraft = true;
+  requirePaymentDraft = false;
 
   readonly methodGroups = computed(() => {
     const methods = this.status()?.paymentMethods ?? [];
@@ -59,8 +69,81 @@ export class AdminWalletsComponent {
     // Se consulta al abrir la sección, no al cargar el panel: cada consulta puede llegar a Mercado Pago.
     effect(() => {
       if (this.app.adminTab() !== 'wallets') return;
-      untracked(() => { if (!this.status() && !this.loading()) this.load(); });
+      untracked(() => {
+        if (!this.status() && !this.loading()) this.load();
+        if (!this.fee()) this.loadFee();
+      });
     });
+  }
+
+  refresh(): void {
+    this.load();
+    this.loadFee();
+  }
+
+  loadFee(): void {
+    this.feeError.set(null);
+    this.api.getPublicationFeeSettings().subscribe({
+      next: res => this.applyFee(res.data),
+      error: err => this.feeError.set(err?.error?.message || 'No se pudo consultar la tarifa de publicación.')
+    });
+  }
+
+  /** Motivo por el que no se puede guardar el borrador, o null si es válido. */
+  feeProblem(): string | null {
+    const value = this.feeDraft;
+    const minimum = this.fee()?.minimumCharge ?? 1;
+    if (value === null || value === undefined || Number.isNaN(value)) return 'Indica un precio (0 para publicar gratis).';
+    if (value < 0) return 'El precio no puede ser negativo.';
+    if (value > 500) return 'El precio no puede superar S/ 500.';
+    if (value > 0 && value < minimum) return `Mercado Pago no cobra menos de S/ ${minimum.toFixed(2)}: usa 0 o al menos ese monto.`;
+    if (Math.round(value * 100) !== value * 100) return 'Usa como máximo dos decimales.';
+    return null;
+  }
+
+  feeDirty(): boolean {
+    const saved = this.fee();
+    return !!saved && (this.feeDraft !== saved.publicationFee || this.firstFreeDraft !== saved.firstPublicationFree
+      || this.requirePaymentDraft !== saved.approveRequiresPayment);
+  }
+
+  /** Qué les pasa a las publicaciones que aún no pagan si se guarda el borrador. */
+  feeImpact(): string | null {
+    const saved = this.fee();
+    if (!saved || !saved.unpaidPublications || this.feeDraft === saved.publicationFee || this.feeProblem()) return null;
+    const n = saved.unpaidPublications;
+    const which = n === 1 ? 'La publicación que aún no paga' : `Las ${n} publicaciones que aún no pagan`;
+    return this.feeDraft === 0
+      ? `${which} ${n === 1 ? 'quedará' : 'quedarán'} sin costo y el administrador podrá aprobarlas.`
+      : `${which} ${n === 1 ? 'pasará' : 'pasarán'} a S/ ${this.feeDraft!.toFixed(2)}.`;
+  }
+
+  saveFee(): void {
+    if (!this.feeDirty() || this.feeProblem() || this.feeSaving()) return;
+    this.feeSaving.set(true);
+    this.api.updatePublicationFeeSettings({
+      publicationFee: this.feeDraft!,
+      firstPublicationFree: this.firstFreeDraft,
+      approveRequiresPayment: this.requirePaymentDraft
+    }).subscribe({
+      next: res => {
+        this.feeSaving.set(false);
+        this.applyFee(res.data);
+        this.app.showToast('Tarifa de publicación actualizada.', 'success');
+        this.app.loadAdminData(); // las publicaciones sin pagar pueden haber cambiado de precio
+      },
+      error: err => {
+        this.feeSaving.set(false);
+        this.app.showToast(err?.error?.message || 'No se pudo guardar la tarifa.', 'error');
+      }
+    });
+  }
+
+  private applyFee(settings: PublicationFeeSettings): void {
+    this.fee.set(settings);
+    this.feeDraft = settings.publicationFee;
+    this.firstFreeDraft = settings.firstPublicationFree;
+    this.requirePaymentDraft = settings.approveRequiresPayment;
   }
 
   load(): void {

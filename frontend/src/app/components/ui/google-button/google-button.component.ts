@@ -1,10 +1,12 @@
-import { Component, ElementRef, effect, inject, input, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, OnInit, effect, inject, input, signal, viewChild } from '@angular/core';
 import { GoogleAuthService } from '../../../core/google-auth.service';
 import { ThemeService } from '../../../core/theme.service';
 
 /**
  * Botón oficial «Acceder con Google» (lo dibuja Google Identity Services en un iframe).
  * No se muestra nada si el backend no tiene GOOGLE_CLIENT_ID.
+ * Con `purpose="confirm"` no inicia sesión: entrega el token en `GoogleAuthService.confirmations`
+ * (para confirmar cambios de la cuenta de quien entra con Google).
  */
 @Component({
   selector: 'app-google-button',
@@ -39,13 +41,21 @@ import { ThemeService } from '../../../core/theme.service';
     .google-btn-fallback { margin: 0; font-size: 0.8rem; color: #64748b; text-align: center; }
   `]
 })
-export class GoogleButtonComponent {
+export class GoogleButtonComponent implements OnInit {
   readonly google = inject(GoogleAuthService);
+  private readonly destroyRef = inject(DestroyRef);
+  readonly purpose = input<'login' | 'confirm'>('login');
   private readonly theme = inject(ThemeService);
   readonly text = input<'signin_with' | 'signup_with' | 'continue_with'>('continue_with');
   readonly loadFailed = signal(false);
 
   private readonly slot = viewChild<ElementRef<HTMLDivElement>>('slot');
+
+  ngOnInit(): void {
+    if (this.purpose() === 'confirm') {
+      this.destroyRef.onDestroy(this.google.registerConfirmButton());
+    }
+  }
 
   constructor() {
     effect(() => {

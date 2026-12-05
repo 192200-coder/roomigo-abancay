@@ -3,9 +3,11 @@ package com.roomix.api.controller;
 import com.roomix.api.dto.common.ApiResponseDto;
 import com.roomix.api.dto.response.CheckoutResponseDto;
 import com.roomix.api.dto.response.PaymentStatusDto;
+import com.roomix.api.dto.response.PublicationFeeQuoteDto;
 import com.roomix.api.exception.PaymentGatewayException;
 import com.roomix.api.payment.WebhookSignatureValidator;
 import com.roomix.api.service.PaymentService;
+import com.roomix.api.service.PublicationFeeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -33,6 +35,7 @@ public class PaymentController {
 
     private final PaymentService paymentService;
     private final WebhookSignatureValidator signatureValidator;
+    private final PublicationFeeService publicationFees;
 
     @PostMapping("/checkout/bookings/{reservationId}")
     @Operation(summary = "Iniciar el pago de una reserva aprobada (primer mes + depósito)")
@@ -40,6 +43,14 @@ public class PaymentController {
             @PathVariable Long reservationId, Authentication authentication) {
         CheckoutResponseDto checkout = paymentService.startBookingCheckout(reservationId, authentication.getName());
         return ResponseEntity.ok(ApiResponseDto.success("Checkout de Mercado Pago creado", checkout));
+    }
+
+    @GetMapping("/publication-fee")
+    @Operation(summary = "Tarifa de publicación del usuario",
+            description = "Precio vigente por publicación y si la próxima publicación del usuario es gratis.")
+    public ResponseEntity<ApiResponseDto<PublicationFeeQuoteDto>> publicationFee(Authentication authentication) {
+        return ResponseEntity.ok(ApiResponseDto.success("Tarifa de publicación",
+                publicationFees.quoteFor(authentication.getName())));
     }
 
     @PostMapping("/checkout/rooms/{roomId}/publication")

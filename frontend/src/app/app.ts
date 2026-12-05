@@ -80,7 +80,10 @@ import {
   User,
   UserRole,
   AdminStats,
-  PaymentStatusResult
+  PaymentStatusResult,
+  PublicationFeeQuote,
+  PublicationFeeSettings,
+  FREE_PUBLICATION_METHODS
 } from './core/models';
 
 /** Errores del formulario de registro, uno por campo (se muestran bajo cada campo). */
@@ -381,16 +384,39 @@ export class App implements OnInit {
   newRoomSize: number | null = 18;
   newRoomWifi = true;
   newRoomPets = false;
-  /** Tarifa de publicación por defecto; el backend la cobra por Mercado Pago (Room.publicationFeeAmount). */
-  readonly publicationFee: number = 15.00;
+  /** Próxima publicación del propietario: precio vigente y si le sale gratis (la primera de cada cuenta). */
+  readonly publicationFeeQuote = signal<PublicationFeeQuote | null>(null);
+  /** Precio vigente por publicación (lo configura el administrador en «Pasarela de pagos»). */
+  get publicationFee(): number {
+    return this.publicationFeeQuote()?.publicationFee ?? 3;
+  }
   newRoomSubmitting = false;
 
   /** Estado del pago de la tarifa de publicación, para la moderación y los reportes. */
   publicationPaymentLabel(room: Room): string {
     if (!room.publicationFeePaid) return 'Sin pagar';
     const method = room.paymentMethod;
+    if (method && FREE_PUBLICATION_METHODS[method]) return FREE_PUBLICATION_METHODS[method];
     if (!method || method === 'MERCADO_PAGO') return 'Mercado Pago';
     return method; // pagos simulados antiguos (YAPE / PLIN)
+  }
+
+  /** La publicación no pagó tarifa: fue la primera de la cuenta o el precio era 0. */
+  isFreePublication(room: Room): boolean {
+    return !!room.publicationFeePaid && !!room.paymentMethod && !!FREE_PUBLICATION_METHODS[room.paymentMethod];
+  }
+
+  /** Tarifa configurada por el administrador (panel de admin). */
+  readonly adminFeeSettings = signal<PublicationFeeSettings | null>(null);
+  /** El administrador solo puede aprobar publicaciones pagadas. Sin dato, se asume que no (modo de pruebas). */
+  readonly approvalRequiresPayment = computed(() => this.adminFeeSettings()?.approveRequiresPayment ?? false);
+
+  loadPublicationFeeQuote(): void {
+    if (!this.auth.isLoggedIn()) return;
+    this.api.getPublicationFeeQuote().subscribe({
+      next: res => { if (res.success) this.publicationFeeQuote.set(res.data); },
+      error: () => this.publicationFeeQuote.set(null)
+    });
   }
 
   // General Administrator Mode State (Abancay)
@@ -1263,6 +1289,7 @@ export class App implements OnInit {
   // ==========================================
   loadOwnerData(): void {
     if (!this.auth.isOwner()) return;
+    this.loadPublicationFeeQuote();
 
     this.api.getMyRooms().subscribe({
       next: res => { if (res.success) this.ownerRooms.set(res.data || []); },
@@ -1549,7 +1576,10 @@ export class App implements OnInit {
         this.newRoomSubmitting = false;
         if (res.success) {
           this.closeNewRoomModal();
-          this.showToast('Publicación enviada para revisión del administrador. Aún no aparece en el catálogo.', 'success');
+          this.showToast(res.data?.publicationFeePaid
+            ? 'Publicación enviada para revisión. No pagas tarifa por esta publicación.'
+            : `Publicación enviada. Paga la tarifa de S/ ${(res.data?.publicationFeeAmount ?? this.publicationFee).toFixed(2)} desde «Mis inmuebles» para que el administrador pueda aprobarla.`,
+            'success');
           this.loadRooms();
           this.loadOwnerData();
         } else {
@@ -1651,7 +1681,7 @@ export class App implements OnInit {
           REFUNDED: ['Este pago fue reembolsado.', 'info']
         };
         const inReview = payment.status === 'FAILED'
-          && (payment.statusDetail === 'reserva_no_vigente' || payment.statusDetail === 'monto_no_coincide');
+          && ['reserva_no_vigente', 'monto_no_coincide', 'publicacion_sin_costo'].includes(payment.statusDetail ?? '');
         const [text, type] = inReview
           ? ['Mercado Pago registró el cobro, pero no se aplicó. Te devolveremos el importe.', 'info' as const]
           : messages[payment.status] || messages['PENDING'];
@@ -1809,6 +1839,10 @@ export class App implements OnInit {
       }
     });
 
+    this.api.getPublicationFeeSettings().subscribe({
+      next: res => { if (res.success) this.adminFeeSettings.set(res.data); }
+    });
+
     this.api.getPendingRooms().subscribe({
       next: res => {
         if (res.success) {
@@ -1928,7 +1962,7 @@ export class App implements OnInit {
     const pending = this.pendingRooms().length;
     // Solo cuentan las tarifas efectivamente pagadas por Mercado Pago (antes se multiplicaba el total de cuartos)
     const feePaidRooms = rooms.filter(r => r.publicationFeePaid);
-    const feesCollected = feePaidRooms.reduce((s, r) => s + (r.publicationFeeAmount ?? this.publicationFee), 0);
+    const feesCollected = feePaidRooms.reduce((s, r) => s + (r.publicationFeeAmount ?? 0), 0);
     const avgPrice = total > 0 ? Math.round(rooms.reduce((s, r) => s + (r.pricePerMonth || 0), 0) / total) : 0;
     const feePaidCount = feePaidRooms.length;
     const feePendingCount = total - feePaidCount;
@@ -2363,7 +2397,7 @@ export class App implements OnInit {
           <div class="summary-item">Total Registros: <strong>${rooms.length} habitaciones</strong></div>
           <div class="summary-item">Disponibles: <strong>${this.adminReportStats.available}</strong></div>
           <div class="summary-item">Ocupados: <strong>${this.adminReportStats.occupied}</strong></div>
-          <div class="summary-item">Recaudación Tarifas (S/. 15): <strong>S/. ${this.adminReportStats.feesCollected}.00</strong></div>
+          <div class="summary-item">Recaudación Tarifas: <strong>S/ ${this.adminReportStats.feesCollected.toFixed(2)}</strong></div>
           <div class="summary-item">Base de Datos: <strong>PostgreSQL</strong></div>
         </div>
 
