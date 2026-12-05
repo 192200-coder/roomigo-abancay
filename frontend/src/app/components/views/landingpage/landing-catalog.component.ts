@@ -1,11 +1,12 @@
 import { Component, Inject, forwardRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { SrcsetPipe } from '../../../core/imagen-responsiva';
 import { App } from '../../../app';
 
 @Component({
   selector: 'app-landing-catalog',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, SrcsetPipe],
   templateUrl: './landing-catalog.component.html',
   styleUrls: ['./landing-catalog.component.css', './landing-catalog-responsive.css']
 })
