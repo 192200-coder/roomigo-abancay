@@ -107,8 +107,8 @@ Mediana de 3 corridas de PageSpeed Insights móvil (método de `docs/auditoria/p
 
 Antes de la fase 1, lo más pesado del inicio y de la búsqueda era el JSON del listado (313 kB comprimido, por las fotos
 en base64). Después venían el paquete principal (224 kB), las fotos demo en JPEG de 130–200 kB (fase 2, punto 5) y la
-fuente de íconos (156 kB, fase 2, punto 4).
-
+fuente de íconos (156 kB, fase 2, punto 4).
+
 Después de la fase 1 el listado pesa 3,6 kB comprimido (antes 320 kB) y la ficha 30 pesa 1,1 kB (antes 197 kB). Las
 fotos tienen URL propia y el CDN de Vercel las guarda (`X-Vercel-Cache: HIT` desde la segunda visita), así que no
 esperan a Render. El peso total del inicio no baja porque las fotos ahora se cuentan aparte; ya no bloquean el
