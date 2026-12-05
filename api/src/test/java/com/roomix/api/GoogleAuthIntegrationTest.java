@@ -24,6 +24,8 @@ import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.UUID;
 import jakarta.persistence.EntityManagerFactory;
 import org.hibernate.SessionFactory;
@@ -33,6 +35,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -185,7 +188,56 @@ class GoogleAuthIntegrationTest {
                 .andExpect(result -> assertThat(result.getResponse().getStatus()).isBetween(400, 499));
     }
 
+    @Test
+    void googleAccountsConfirmWithGoogleToChangeThePhoneAndCreateAPassword() throws Exception {
+        String token = data(google("ROLE_OWNER").andExpect(status().isOk())).path("session").path("accessToken").asText();
+        String confirm = "confirmacion-de-google";
+
+        // Sin contraseña ni Google no se cambia el teléfono (400: un 401 cerraría la sesión en el navegador)
+        account(put("/api/v1/users/me"), token, profile("985660123", null))
+                .andExpect(status().isBadRequest());
+
+        // Confirmación de otra cuenta, vencida o inválida: 400
+        when(verifier.verify(confirm)).thenReturn(fresh("otra@gmail.com", Instant.now()));
+        account(put("/api/v1/users/me"), token, profile("985660123", confirm)).andExpect(status().isBadRequest());
+        when(verifier.verify(confirm)).thenReturn(fresh(email, Instant.now().minus(Duration.ofMinutes(20))));
+        account(put("/api/v1/users/me"), token, profile("985660123", confirm)).andExpect(status().isBadRequest());
+        when(verifier.verify(confirm)).thenThrow(new UnauthorizedException("token inválido"));
+        account(put("/api/v1/users/me"), token, profile("985660123", confirm)).andExpect(status().isBadRequest());
+
+        // Confirmación reciente del mismo correo: cambia el teléfono
+        org.mockito.Mockito.reset(verifier);
+        when(verifier.isEnabled()).thenReturn(true);
+        when(verifier.verify(confirm)).thenReturn(fresh(email, Instant.now()));
+        account(put("/api/v1/users/me"), token, profile("985660123", confirm))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.phone").value("+51985660123"));
+
+        // Y crea una contraseña sin conocer la aleatoria: después se entra con correo y contraseña
+        account(put("/api/v1/users/me/password"), token,
+                "{\"googleCredential\":\"" + confirm + "\",\"newPassword\":\"MiClave2026!\"}")
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"" + email + "\",\"password\":\"MiClave2026!\"}"))
+                .andExpect(status().isOk());
+    }
+
     // ------------------------------------------------------------------ ayudas
+
+    private GoogleIdentity fresh(String mail, Instant issuedAt) {
+        return new GoogleIdentity("sub-1", mail, true, "Ana", "Quispe", null, issuedAt);
+    }
+
+    private static String profile(String phone, String googleCredential) {
+        return "{\"firstName\":\"Ana\",\"lastName\":\"Quispe\",\"phone\":\"" + phone + "\""
+                + (googleCredential == null ? "" : ",\"googleCredential\":\"" + googleCredential + "\"") + "}";
+    }
+
+    private ResultActions account(org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder request,
+                                  String token, String body) throws Exception {
+        return mockMvc.perform(request.header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON).content(body));
+    }
 
     private void googleSays(GoogleIdentity identity) {
         when(verifier.verify(TOKEN)).thenReturn(identity);

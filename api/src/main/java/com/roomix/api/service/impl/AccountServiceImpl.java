@@ -20,6 +20,9 @@ import com.roomix.api.repository.UserRepository;
 import com.roomix.api.security.InputSanitizer;
 import com.roomix.api.security.JwtTokenProvider;
 import com.roomix.api.security.LoginAttemptService;
+import com.roomix.api.security.google.GoogleIdTokenVerifier;
+import com.roomix.api.security.google.GoogleIdentity;
+import com.roomix.api.exception.UnauthorizedException;
 import com.roomix.api.service.AccountService;
 import com.roomix.api.service.EmailService;
 import lombok.RequiredArgsConstructor;
@@ -60,6 +63,10 @@ public class AccountServiceImpl implements AccountService {
     private final InputSanitizer inputSanitizer;
     private final EmailService emailService;
     private final LoginAttemptService loginAttemptService;
+    private final GoogleIdTokenVerifier googleVerifier;
+
+    /** Una confirmación con Google vale si Google emitió el token hace menos de esto. */
+    static final java.time.Duration GOOGLE_CONFIRMATION_MAX_AGE = java.time.Duration.ofMinutes(10);
 
     // ------------------------------------------------------------------ perfil
 
@@ -97,8 +104,8 @@ public class AccountServiceImpl implements AccountService {
 
         String phone = validPhone(request.getPhone());
         if (!Objects.equals(normalizePhone(user.getPhone()), phone)) {
-            requireCurrentPassword(user, request.getCurrentPassword(),
-                    "Confirma con tu contraseña actual para cambiar el teléfono.");
+            confirmIdentity(user, request.getCurrentPassword(), request.getGoogleCredential(),
+                    "Confirma con tu contraseña actual o con Google para cambiar el teléfono.");
         }
 
         user.setFirstName(inputSanitizer.sanitizeText(request.getFirstName()));
@@ -112,7 +119,8 @@ public class AccountServiceImpl implements AccountService {
     @Transactional
     public AuthResponseDto changePassword(String email, ChangePasswordRequestDto request) {
         User user = findUser(email);
-        requireCurrentPassword(user, request.getCurrentPassword(), "Ingresa tu contraseña actual.");
+        confirmIdentity(user, request.getCurrentPassword(), request.getGoogleCredential(),
+                "Ingresa tu contraseña actual o confirma con Google.");
         if (passwordEncoder.matches(request.getNewPassword(), user.getPassword())) {
             throw new BadRequestException("La nueva contraseña debe ser distinta de la actual.");
         }
@@ -192,6 +200,36 @@ public class AccountServiceImpl implements AccountService {
     private User findUser(String email) {
         return userRepository.findByEmail(normalizeEmail(email))
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado."));
+    }
+
+    /**
+     * Confirma que quien pide el cambio es el dueño de la cuenta: con la contraseña actual o, para cuentas creadas
+     * con Google (cuya contraseña es aleatoria y nadie conoce), con un ID token de Google recién emitido para el
+     * mismo correo verificado.
+     */
+    private void confirmIdentity(User user, String currentPassword, String googleCredential, String missingMessage) {
+        if (googleCredential == null || googleCredential.isBlank()) {
+            requireCurrentPassword(user, currentPassword, missingMessage);
+            return;
+        }
+        if (!googleVerifier.isEnabled()) {
+            throw new BadRequestException("La confirmación con Google no está disponible. Usa tu contraseña actual.");
+        }
+        // Siempre 400, nunca 401: en /users/me el navegador entiende 401 como «sesión vencida» y la cierra.
+        GoogleIdentity identity;
+        try {
+            identity = googleVerifier.verify(googleCredential.trim());
+        } catch (UnauthorizedException ex) {
+            throw new BadRequestException("No pudimos validar la confirmación con Google. Vuelve a intentarlo.");
+        }
+        if (!identity.emailVerified() || identity.email() == null
+                || !normalizeEmail(identity.email()).equals(normalizeEmail(user.getEmail()))) {
+            throw new BadRequestException("Confirma con la cuenta de Google de " + user.getEmail() + ".");
+        }
+        java.time.Instant issuedAt = identity.issuedAt();
+        if (issuedAt == null || issuedAt.isBefore(java.time.Instant.now().minus(GOOGLE_CONFIRMATION_MAX_AGE))) {
+            throw new BadRequestException("La confirmación con Google venció. Vuelve a confirmar.");
+        }
     }
 
     private void requireCurrentPassword(User user, String currentPassword, String missingMessage) {

@@ -57,6 +57,12 @@ export class GoogleAuthService {
   readonly signedIn = new Subject<{ user: User; isNew: boolean }>();
   /** Errores fuera del paso de rol (token rechazado, cuenta suspendida, sin conexión). */
   readonly failures = new Subject<string>();
+  /**
+   * Confirmaciones de identidad («Confirmar con Google» en Mi cuenta). Mientras haya un botón de confirmación
+   * en pantalla, el token de Google se entrega aquí en vez de iniciar sesión.
+   */
+  readonly confirmations = new Subject<string>();
+  private confirmButtons = 0;
 
   private clientId = '';
   private scriptPromise: Promise<GoogleAccountsId> | null = null;
@@ -84,7 +90,9 @@ export class GoogleAuthService {
     if (!this.initialized) {
       gis.initialize({
         client_id: this.clientId,
-        callback: response => this.zone.run(() => this.submit(response.credential, null)),
+        callback: response => this.zone.run(() => this.confirmButtons > 0
+          ? this.confirmations.next(response.credential)
+          : this.submit(response.credential, null)),
         ux_mode: 'popup',
         auto_select: false,
         cancel_on_tap_outside: true,
@@ -104,6 +112,13 @@ export class GoogleAuthService {
       locale: 'es-419',
       width: Math.min(400, Math.max(220, Math.round(parent.clientWidth || 320)))
     });
+  }
+
+  /** Un botón de confirmación entra en pantalla; la función devuelta lo da de baja al salir. */
+  registerConfirmButton(): () => void {
+    this.confirmButtons++;
+    let active = true;
+    return () => { if (active) { active = false; this.confirmButtons--; } };
   }
 
   /** Segundo paso de la primera vez: crea la cuenta con el rol elegido. */
