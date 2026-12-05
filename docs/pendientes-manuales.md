@@ -150,7 +150,7 @@ frontend 9) y check de reglas en verde.
    hacer lo mismo, o la app arranca en blanco (NG0919). Medido de nuevo el 3/12: inicio en móvil 82 → 90
    ([`pagespeed-3dic.md`](auditoria/pagespeed-3dic.md)).
 5. Opcional: adaptar el **rediseño del modal de acceso** de Roi a nuestro flujo (sin OTP ni Supabase Auth).
-6. Opcional: verificación de correo **opcional** como `V11__…`, enviando el código con Brevo (ya integrado).
+6. Opcional: verificación de correo **opcional** como `V12__…`, enviando el código con Brevo (ya integrado).
 7. Opcional: prerenderizar las páginas públicas para que el HTML inicial ya traiga contenido (hoy Google lo ve tras
    ejecutar JavaScript, que es suficiente para indexar).
 8. ✅ **Sesión en cookie `HttpOnly` (30/11):** `roomigo_session` (`Secure`, `SameSite=Lax`, `Path=/api`) la emiten el
