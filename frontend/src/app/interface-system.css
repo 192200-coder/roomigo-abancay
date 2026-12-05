@@ -119,7 +119,7 @@ app-root :is(.form-input, .form-select, .form-textarea, .form-input-compact):foc
   outline: none;
   box-shadow: 0 0 0 3px var(--ui-focus-glow, rgba(37, 99, 235, .12)) !important;
 }
-app-root .input-with-icon .form-input { padding-left: 44px; }
+
 app-root .auth-input-password-wrap .auth-modern-input { padding-right: 48px; }
 app-root :is(input, textarea)::placeholder { color: var(--ui-text-subtle, #738096); opacity: 1; }
 app-root :is(input, select, textarea)[aria-invalid='true'],

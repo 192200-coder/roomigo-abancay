@@ -297,14 +297,6 @@ html {
   animation: slideUpFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.animate-float {
-  animation: float 4s ease-in-out infinite;
-}
-
-.animate-pulse {
-  animation: pulseGlow 2s ease-in-out infinite;
-}
-
 /* ==========================================================================
    SURFACES & GLASSMORPHISM — FULL GLASS DESIGN SYSTEM
    ========================================================================== */
@@ -457,15 +449,9 @@ html {
 
 /* Utility Helpers */
 .text-center { text-align: center; }
-.w-full { width: 100%; }
 
 /* Tabular Figures (Emil Kowalski / Impeccable Typography Standard) */
-.tabular-nums,
-.price-value,
-.stat-number,
-.badge-price,
 .room-price,
-.detail-price,
 [class*="price"],
 [class*="precio"] {
   font-feature-settings: 'tnum' 1, 'zero' 1;
