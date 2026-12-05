@@ -5,6 +5,7 @@ import com.roomix.api.dto.common.PageResponseDto;
 import com.roomix.api.dto.request.RoomFilterDto;
 import com.roomix.api.dto.request.RoomRequestDto;
 import com.roomix.api.dto.response.RoomResponseDto;
+import com.roomix.api.mapper.RoomPhotoResizer;
 import com.roomix.api.mapper.RoomPhotoUrls;
 import com.roomix.api.service.RoomService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -61,7 +62,8 @@ public class RoomController {
     /**
      * Una foto de la publicación como imagen. Las respuestas JSON traen esta URL en vez de la foto en base64.
      * Con la versión correcta ({@code ?v=}) la URL no cambia nunca de contenido y se guarda en caché un año;
-     * sin ella (o con una vieja) se responde la foto actual sin guardarla.
+     * sin ella (o con una vieja) se responde la foto actual sin guardarla. Con {@code ?w=480} o {@code ?w=800} se
+     * entrega una versión más angosta (para el {@code srcset} del celular); otro ancho devuelve la original.
      */
     @GetMapping("/{id}/photos/{slot}")
     @Operation(summary = "Foto de la habitación", description = "slot = main (portada) o la posición en la galería (0, 1, 2...).")
@@ -69,22 +71,28 @@ public class RoomController {
             @PathVariable Long id,
             @PathVariable String slot,
             @RequestParam(name = "v", required = false) String version,
+            @RequestParam(name = "w", required = false) Integer width,
             WebRequest webRequest) {
         String stored = roomService.getStoredPhoto(id, slot).orElse(null);
         RoomPhotoUrls.DecodedPhoto photo = RoomPhotoUrls.decode(stored).orElse(null);
         if (photo == null) {
             return ResponseEntity.notFound().build();
         }
+        boolean resized = width != null && RoomPhotoResizer.WIDTHS.contains(width);
         String current = RoomPhotoUrls.version(stored);
+        String etag = resized ? current + "-w" + width : current;
         CacheControl cache = current.equals(version)
                 ? CacheControl.maxAge(Duration.ofDays(365)).sMaxAge(Duration.ofDays(365)).cachePublic().immutable()
                 : CacheControl.noCache().cachePublic();
-        if (webRequest.checkNotModified('"' + current + '"')) {
+        if (webRequest.checkNotModified('"' + etag + '"')) {
             return ResponseEntity.status(HttpStatus.NOT_MODIFIED).cacheControl(cache).build();
+        }
+        if (resized) {
+            photo = RoomPhotoResizer.resize(photo, width);
         }
         return ResponseEntity.ok()
                 .cacheControl(cache)
-                .eTag(current)
+                .eTag(etag)
                 .contentType(MediaType.parseMediaType(photo.mediaType()))
                 .body(photo.bytes());
     }
