@@ -1,0 +1,4 @@
+# Archivos generados por scripts/recortar-iconos.mjs: el script los compara byte a byte (--check),
+# así que el CSS conserva LF también en Windows y las fuentes son binarias.
+*.css text eol=lf
+*.woff2 binary

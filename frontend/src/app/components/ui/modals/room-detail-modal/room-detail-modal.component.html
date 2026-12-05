@@ -44,7 +44,7 @@
               <div class="detail-meta-row">
                 <span class="detail-type-pill">{{ app.getRoomTypeName(r.roomType) }}</span>
                 <span class="detail-status-pill" [ngClass]="statusClass(r.status)"><i aria-hidden="true"></i>{{ app.getRoomStatusName(r.status) }}</span>
-                @if (r.status === 'AVAILABLE') { <span class="detail-verified"><i class="fa-solid fa-shield-check" aria-hidden="true"></i> Verificado</span> }
+                @if (r.status === 'AVAILABLE') { <span class="detail-verified"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Verificado</span> }
               </div>
               <h1 [id]="'detail-title-' + r.id">{{ r.title }}</h1>
               <p class="detail-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>{{ r.propertyAddress || 'Ubicación por confirmar' }}, {{ r.propertyCity || 'Abancay' }}</p>

@@ -8,8 +8,11 @@
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="Encuentra habitaciones y departamentos en Abancay. Compara zonas, precios y servicios, y conversa directamente con propietarios locales.">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
-  <!-- Tema guardado antes de pintar (evita el destello claro al recargar en oscuro) -->
-  <script src="theme-init.js"></script>
+  <!-- Tema guardado antes de pintar (evita el destello claro al recargar en oscuro). Va en línea para no pedir
+       otro archivo antes del primer pintado; la CSP de vercel.json lo permite por su hash, así que si cambias
+       una sola letra hay que actualizar ese hash (node scripts/verificar-reglas.mjs da el nuevo).
+       La lógica completa vive en src/app/core/theme.service.ts. -->
+  <script>(function(){try{var p=localStorage.getItem('roomix_theme'),d=p==='dark'||(p==='system'&&!!window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches),r=document.documentElement,s=document.querySelector('meta[name="color-scheme"]');if(s)s.content=p==='system'?'light dark':d?'dark':'light';r.style.colorScheme=d?'dark':'light';if(d)r.classList.add('dark-theme');var m=document.createElement('meta');m.name='theme-color';m.content=d?'#131c2f':'#ffffff';document.head.appendChild(m)}catch(e){}})();</script>
   
   <!-- Fuentes (Outfit, Plus Jakarta Sans) e íconos (Font Awesome) se sirven desde el propio sitio:
        ver src/fuentes.css y "styles" en angular.json. -->

@@ -3,7 +3,7 @@ import { Injectable, computed, signal } from '@angular/core';
 /** Preferencia que elige la persona; «system» sigue al sistema operativo. */
 export type ThemePreference = 'light' | 'dark' | 'system';
 
-/** Misma clave que lee public/theme-init.js antes de que arranque Angular. */
+/** Misma clave que lee el script en línea de src/index.html antes de que arranque Angular. */
 export const THEME_KEY = 'roomix_theme';
 
 const DARK_CLASS = 'dark-theme';

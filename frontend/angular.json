@@ -51,10 +51,7 @@
               }
             ],
             "styles": [
-              "node_modules/@fortawesome/fontawesome-free/css/fontawesome.min.css",
-              "node_modules/@fortawesome/fontawesome-free/css/solid.min.css",
-              "node_modules/@fortawesome/fontawesome-free/css/regular.min.css",
-              "node_modules/@fortawesome/fontawesome-free/css/brands.min.css",
+              "src/iconos/fontawesome-recortado.css",
               "src/fuentes.css",
               "node_modules/leaflet/dist/leaflet.css",
               "src/styles.css",

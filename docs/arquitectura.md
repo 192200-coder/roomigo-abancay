@@ -97,7 +97,7 @@ otro dominio (Vercel reenvía `/api/*` a Render; en desarrollo con túnel, `prox
 ### Temas claro y oscuro
 
 - `ThemeService` (`core/theme.service.ts`) aplica Claro, Oscuro o Sistema (`prefers-color-scheme`) con la clase
-  `dark-theme` en `<html>` y lo recuerda en `localStorage` (`roomix_theme`). `public/theme-init.js` lo aplica antes
+  `dark-theme` en `<html>` y lo recuerda en `localStorage` (`roomix_theme`). un script en línea de `src/index.html` lo aplica antes
   de que arranque Angular para que no haya destello claro al recargar.
 - Los colores de los componentes usan **tokens semánticos** con el color de claro como respaldo:
   `color: var(--ui-text-strong, #0f172a)`. Los `--ui-*` solo se definen en `html.dark-theme` (`styles.css`), así que

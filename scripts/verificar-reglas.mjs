@@ -75,6 +75,16 @@ if (vercelTexto) {
       'vercel.json debe enviar "X-Robots-Tag: noindex" en /api/(.*) para que Google no indexe el JSON.');
     const csp = cabeceras.find(h => h.key === 'Content-Security-Policy')?.value ?? '';
     regla(/google-analytics\.com/.test(csp), 'La CSP de vercel.json debe permitir Google Analytics (GA4 dejaría de medir).');
+    // Los scripts en línea de index.html (p. ej. el que aplica el tema oscuro antes de pintar) solo corren si su
+    // hash está en script-src. El navegador calcula el hash con los saltos de línea normalizados a LF.
+    const scriptSrc = /(?:^|;)\s*script-src ([^;]*)/.exec(csp)?.[1] ?? '';
+    for (const [, codigo] of (leer('frontend/src/index.html') ?? '').matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+      const normalizado = codigo.replace(/\r\n?/g, '\n');
+      const hash = `'sha256-${crypto.createHash('sha256').update(normalizado).digest('base64')}'`;
+      regla(scriptSrc.split(/\s+/).includes(hash),
+        `Un script en línea de frontend/src/index.html cambió: pon ${hash} en script-src de la CSP de vercel.json ` +
+        '(si no, el navegador lo bloquea) y quita el hash viejo.');
+    }
   }
 }
 
