@@ -34,6 +34,12 @@ export class LandingHeroComponent implements OnInit, OnDestroy {
   /** Lo que le falta a la diapositiva actual y desde cuándo corre (para retomar donde quedó tras una pausa). */
   private remainingMs = this.slideIntervalMs;
   private cycleStartedAt = 0;
+  /**
+   * Diapositivas cuya foto ya se pidió. Las demás no llevan <img>: con loading="lazy" el navegador igual bajaba las
+   * fotos de diapositivas ocultas a los lados (PageSpeed contó ~330 kB en la carga del inicio). Se conservan las ya
+   * vistas para que la que sale no quede en blanco durante la transición.
+   */
+  private readonly visitedSlides = signal<ReadonlySet<number>>(new Set([0]));
   /** Cambia en cada diapositiva: la plantilla vuelve a crear la barra para que su animación empiece de cero. */
   readonly cycle = signal<number>(0);
   private readonly onVisibilityChange = () => {
@@ -221,8 +227,20 @@ export class LandingHeroComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * ¿Se pide ya la foto de esta diapositiva? La visible y las ya vistas, sí. La siguiente, solo cuando la página
+   * terminó de cargar (empezó la rotación), para que no compita con la portada; tiene 4,5 s para llegar.
+   */
+  isSlideLoaded(index: number): boolean {
+    const current = this.currentIndexSafe();
+    if (index === current || this.visitedSlides().has(index)) return true;
+    return this.autoplayStarted() && index === (current + 1) % this.totalSlides();
+  }
+
   /** Diapositiva nueva: la cuenta y la barra vuelven a empezar (si sigue en pausa, esperan quietas en cero). */
   private restartCycle(): void {
+    const current = this.currentIndexSafe();
+    if (!this.visitedSlides().has(current)) this.visitedSlides.update(set => new Set(set).add(current));
     if (!this.autoplayStarted()) return;
     this.remainingMs = this.slideIntervalMs;
     this.cycle.update(n => n + 1);
