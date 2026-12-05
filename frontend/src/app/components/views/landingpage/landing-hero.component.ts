@@ -19,12 +19,27 @@ export class LandingHeroComponent implements OnInit, OnDestroy {
   // Índice actual de diapositiva en el Hero Showcase
   readonly currentIndex = signal<number>(0);
   
-  // Estado de pausa cuando el usuario pasa el cursor sobre el carrusel
-  readonly isPaused = signal<boolean>(false);
+  // Pausa: con el cursor sobre el carrusel o con la pestaña en segundo plano
+  private readonly hoverPaused = signal<boolean>(false);
+  private readonly tabHidden = signal<boolean>(false);
+  readonly isPaused = computed<boolean>(() => this.hoverPaused() || this.tabHidden());
 
-  // Temporizador para rotación continua
-  private autoSlideTimer: any = null;
+  /**
+   * Un solo reloj manda en la rotación y en la barra de progreso. Antes la barra era una animación CSS que se
+   * repetía sola y el cambio de diapositiva un setInterval aparte: al pasar el cursor la barra se congelaba pero el
+   * reloj seguía, y las flechas y los puntos no reiniciaban ninguno de los dos, así que se desfasaban.
+   */
+  private autoSlideTimer: ReturnType<typeof setTimeout> | null = null;
   readonly slideIntervalMs = 4500;
+  /** Lo que le falta a la diapositiva actual y desde cuándo corre (para retomar donde quedó tras una pausa). */
+  private remainingMs = this.slideIntervalMs;
+  private cycleStartedAt = 0;
+  /** Cambia en cada diapositiva: la plantilla vuelve a crear la barra para que su animación empiece de cero. */
+  readonly cycle = signal<number>(0);
+  private readonly onVisibilityChange = () => {
+    this.tabHidden.set(document.visibilityState === 'hidden');
+    this.isPaused() ? this.holdCycle() : this.scheduleCycle();
+  };
 
   /**
    * La rotación automática empieza cuando la página terminó de cargar: antes, el cambio de diapositiva a los
@@ -183,54 +198,94 @@ export class LandingHeroComponent implements OnInit, OnDestroy {
     } else {
       window.addEventListener('load', this.onWindowLoad, { once: true });
     }
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
   }
 
   ngOnDestroy(): void {
-    if (typeof window !== 'undefined') window.removeEventListener('load', this.onWindowLoad);
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('load', this.onWindowLoad);
+      document.removeEventListener('visibilitychange', this.onVisibilityChange);
+    }
     this.stopAutoSlide();
   }
 
   startAutoSlide(): void {
-    this.stopAutoSlide();
     this.autoplayStarted.set(true);
-    this.autoSlideTimer = setInterval(() => {
-      if (!this.isPaused()) {
-        this.nextSlide();
-      }
-    }, this.slideIntervalMs);
+    this.restartCycle();
   }
 
   stopAutoSlide(): void {
     if (this.autoSlideTimer) {
-      clearInterval(this.autoSlideTimer);
+      clearTimeout(this.autoSlideTimer);
       this.autoSlideTimer = null;
     }
   }
 
+  /** Diapositiva nueva: la cuenta y la barra vuelven a empezar (si sigue en pausa, esperan quietas en cero). */
+  private restartCycle(): void {
+    if (!this.autoplayStarted()) return;
+    this.remainingMs = this.slideIntervalMs;
+    this.cycle.update(n => n + 1);
+    this.scheduleCycle();
+  }
+
+  /** Programa el paso a la siguiente diapositiva con lo que le falta a la actual. */
+  private scheduleCycle(): void {
+    this.stopAutoSlide();
+    if (!this.autoplayStarted() || this.isPaused()) return;
+    this.cycleStartedAt = performance.now();
+    this.autoSlideTimer = setTimeout(() => {
+      this.autoSlideTimer = null;
+      this.nextSlide();
+    }, this.remainingMs);
+  }
+
+  /**
+   * La barra empezó a moverse de verdad. Una animación CSS arranca en el siguiente cuadro pintado, que puede tardar
+   * si la página está ocupada (la primera vuelta, mientras llegan las fotos); la cuenta vuelve a empezar con ella
+   * para que lleguen juntas al final. En celular la barra está oculta y no hay evento: manda solo la cuenta.
+   */
+  onTimerBarStart(): void {
+    if (!this.autoSlideTimer || this.remainingMs !== this.slideIntervalMs) return;
+    this.scheduleCycle();
+  }
+
+  /** Detiene la cuenta y guarda lo que falta; la barra se congela en el mismo punto (clase is-paused). */
+  private holdCycle(): void {
+    if (!this.autoSlideTimer) return;
+    this.stopAutoSlide();
+    this.remainingMs = Math.max(0, this.remainingMs - (performance.now() - this.cycleStartedAt));
+  }
+
   pauseCarousel(): void {
-    this.isPaused.set(true);
+    this.hoverPaused.set(true);
+    this.holdCycle();
   }
 
   resumeCarousel(): void {
-    this.isPaused.set(false);
+    this.hoverPaused.set(false);
+    this.scheduleCycle();
   }
 
   nextSlide(): void {
     const total = this.totalSlides();
     if (total === 0) return;
     this.currentIndex.update(i => (i + 1) % total);
+    this.restartCycle();
   }
 
   prevSlide(): void {
     const total = this.totalSlides();
     if (total === 0) return;
     this.currentIndex.update(i => (i - 1 + total) % total);
+    this.restartCycle();
   }
 
   goToSlide(index: number): void {
     const total = this.totalSlides();
     if (index >= 0 && index < total) {
       this.currentIndex.set(index);
+      this.restartCycle();
     }
   }
 

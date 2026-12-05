@@ -100,7 +100,8 @@
   height: 100%;
   background: linear-gradient(90deg, #1264e8, #f59e0b, #10b981);
   transform: translateX(-100%);
-  animation: heroTimerSlide 4.5s linear infinite;
+  /* Una sola pasada por diapositiva, con la misma duración que la cuenta del componente (slideIntervalMs) */
+  animation: heroTimerSlide var(--rg-slide-ms, 4.5s) linear both;
   will-change: transform;
 }
 .rg-carousel-timer-bar.is-paused::after {
