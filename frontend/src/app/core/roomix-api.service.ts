@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import {
   ApiResponse, PageResponse, Room, RoomFilter, RoomRequest, Property, PropertyRequest,
   Booking, BookingRequest, Review, ReviewRequest, AdminStats, VisitRequest,
-  VisitRequestPayload, VisitRequestStatus, User
+  VisitRequestPayload, VisitRequestStatus, User, PaymentGatewayStatus
 } from './models';
 import { AuthService } from './auth.service';
 import { getApiBaseUrl } from './api-config';
@@ -58,6 +58,9 @@ export class RoomixApiService {
 
   getPendingRooms() { return this.http.get<ApiResponse<Room[]>>(`${this.baseUrl}/admin/rooms/pending`, { headers: this.auth.getAuthHeaders() }); }
   getAllRoomsAdmin() { return this.http.get<ApiResponse<Room[]>>(`${this.baseUrl}/admin/rooms`, { headers: this.auth.getAuthHeaders() }); }
+  getPaymentGateway() {
+    return this.http.get<ApiResponse<PaymentGatewayStatus>>(`${this.baseUrl}/admin/payments/gateway`, { headers: this.auth.getAuthHeaders() });
+  }
   approveRoom(id: number) { return this.http.patch<ApiResponse<Room>>(`${this.baseUrl}/admin/rooms/${id}/approve`, null, { headers: this.auth.getAuthHeaders() }); }
   rejectRoom(id: number, reason?: string) {
     let params = new HttpParams();

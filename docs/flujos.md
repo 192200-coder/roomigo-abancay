@@ -13,8 +13,16 @@
 4. El propietario recibe una notificación y **aprueba o rechaza**. Aprobar no alquila el cuarto todavía:
    el cuarto pasa a *Alquilado* cuando se acredita el pago.
 
-Estados de la reserva: `PENDING` → `CONFIRMED` (aprobada) o `REJECTED`; `CANCELLED` y `COMPLETED` existen para el
-ciclo de vida completo.
+Estados de la reserva (el backend rechaza con 409 cualquier otro cambio):
+
+| Desde | Puede pasar a | Condición |
+|---|---|---|
+| `PENDING` | `CONFIRMED`, `REJECTED`, `CANCELLED` | — |
+| `CONFIRMED` | `CANCELLED` | sin pago acreditado (si está pagada, primero se reembolsa en Mercado Pago) |
+| `CONFIRMED` | `COMPLETED` | con pago acreditado |
+| `REJECTED`, `CANCELLED`, `COMPLETED` | — | son finales |
+
+Repetir el mismo estado (doble clic) no es un error ni vuelve a notificar.
 
 ## 2. Pago con Mercado Pago (Checkout Pro)
 
@@ -22,17 +30,34 @@ ciclo de vida completo.
 
 1. Con la reserva aprobada, el inquilino pulsa **Pagar**. El backend comprueba que sea el inquilino de esa reserva y
    que esté `CONFIRMED`, crea o reutiliza el registro de pago (`PENDING`) y pide a Mercado Pago una **preferencia**.
+   La preferencia **vence a las 24 h** (también los códigos de PagoEfectivo/PayCash), lleva la categoría `services`
+   y el nombre del comprador; su correo solo se envía con una cuenta real (con una de prueba, mezclar un correo
+   real hace fallar el checkout).
 2. El usuario paga en la página de Mercado Pago (Yape, tarjetas o PagoEfectivo). RoomiGo no ve datos de tarjeta.
 3. Mercado Pago lo devuelve a `/?pago=resultado&payment_id=…`. El frontend llama a
    `GET /payments/mercadopago/confirm` y el backend **consulta el pago a la API de Mercado Pago**.
 4. `PaymentReconciler` aplica el resultado:
    - bloquea el registro (el webhook puede llegar a la vez),
    - exige que monto y moneda coincidan (si no, `FAILED` con detalle `monto_no_coincide`),
+   - exige que la reserva siga `CONFIRMED`: si el propietario la canceló mientras el inquilino pagaba, el cuarto no
+     cambia y el pago queda `FAILED` con detalle `reserva_no_vigente`,
    - es idempotente y un pago `COMPLETED` no retrocede por un intento rechazado que llega tarde.
 5. Si quedó `COMPLETED`: el cuarto pasa a `RENTED`, se publica `PaymentCompletedEvent` y se notifica a ambas partes.
 6. El **webhook** es la vía de respaldo (PagoEfectivo se acredita después, o el usuario cierra la pestaña):
    valida la firma `x-signature` y usa la misma conciliación. Si Mercado Pago no responde, devuelve 502 para que
    reintente.
+
+7. Si el comprador vuelve **sin sesión** (venció o entró por otro dominio), el frontend guarda el `payment_id` en
+   `sessionStorage`, abre el acceso y lo confirma en cuanto inicia sesión.
+
+**Cobros por reembolsar.** `monto_no_coincide` y `reserva_no_vigente` son cobros que Mercado Pago hizo pero
+RoomiGo no aplicó. Aparecen en *Admin → Pasarela de pagos* hasta que se devuelven desde la cuenta de Mercado Pago;
+el webhook del reembolso los pasa a `REFUNDED`. Un aviso tardío de otro intento no los tapa.
+
+**Pasarela de pagos (admin).** `GET /api/v1/admin/payments/gateway` informa la cuenta que cobra (prueba o real),
+los medios activos, la URL de vuelta, el webhook y su firma, los totales y los cobros por reembolsar. Nunca devuelve
+credenciales; la cuenta y los medios se guardan 10 min en memoria. Reemplaza a la antigua sección de QR de
+Yape/Plin, que guardaba las imágenes solo en el navegador del administrador.
 
 Mapeo de estados: `approved` → COMPLETED · `pending`/`in_process`/`authorized` → PENDING ·
 `rejected`/`cancelled` → FAILED · `refunded`/`charged_back` → REFUNDED.

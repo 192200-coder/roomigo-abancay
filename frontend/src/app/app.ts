@@ -1,4 +1,4 @@
-import { EN_NAVEGADOR, leerLocal } from './core/almacen';
+import { EN_NAVEGADOR } from './core/almacen';
 import { cargarEstilosDiferidos } from './core/estilos-diferidos';
 import { Coordinates } from './core/abancay-location';
 import { AuthModalComponent } from './components/ui/modals/auth-modal/auth-modal.component';
@@ -206,20 +206,6 @@ export class App implements OnInit {
   bookingNotes = '';
   bookingSubmitting = false;
 
-  // Billeteras Digitales Oficiales (Yape & Plin) configurables por Administrador
-  readonly yapeQrImage = signal<string>(
-    leerLocal('roomix_yape_qr') || 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=YAPE_BCP_983456789_ROOMIX_ABANCAY'
-  );
-  readonly plinQrImage = signal<string>(
-    leerLocal('roomix_plin_qr') || 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=PLIN_INTERBANK_983456789_ROOMIX_ABANCAY'
-  );
-  readonly walletPhone = signal<string>(
-    leerLocal('roomix_wallet_phone') || '983 456 789'
-  );
-  readonly walletBeneficiary = signal<string>(
-    leerLocal('roomix_wallet_beneficiary') || 'Roomix Abancay Oficial'
-  );
-
   // Pagos con Mercado Pago Checkout Pro: comprobante al volver de la pasarela
   readonly showMpSuccessReceipt = signal<boolean>(false);
   mpReceiptData: PaymentStatusResult | null = null;
@@ -359,56 +345,11 @@ export class App implements OnInit {
     window.open(`https://wa.me/${num}?text=${msg}`, '_blank');
   }
 
-  // ==========================================
-  // GESTIÓN DE CÓDIGOS QR Y BILLETERAS DIGITALES
-  // ==========================================
-  uploadYapeQr(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (input.files && input.files[0]) {
-      const file = input.files[0];
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const base64 = e.target?.result as string;
-        this.yapeQrImage.set(base64);
-        localStorage.setItem('roomix_yape_qr', base64);
-        this.showToast('¡Código QR de Yape cargado con éxito!', 'success');
-      };
-      reader.readAsDataURL(file);
-    }
-  }
-
-  uploadPlinQr(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (input.files && input.files[0]) {
-      const file = input.files[0];
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const base64 = e.target?.result as string;
-        this.plinQrImage.set(base64);
-        localStorage.setItem('roomix_plin_qr', base64);
-        this.showToast('¡Código QR de Plin cargado con éxito!', 'success');
-      };
-      reader.readAsDataURL(file);
-    }
-  }
-
-  updateWalletInfo(phone: string, beneficiary: string): void {
-    if (phone.trim()) {
-      this.walletPhone.set(phone.trim());
-      localStorage.setItem('roomix_wallet_phone', phone.trim());
-    }
-    if (beneficiary.trim()) {
-      this.walletBeneficiary.set(beneficiary.trim());
-      localStorage.setItem('roomix_wallet_beneficiary', beneficiary.trim());
-    }
-    this.showToast('Datos de Billeteras actualizados correctamente', 'success');
-  }
-
   getRoomsForProperty(propertyId: number): Room[] {
     return this.ownerRooms().filter(r => r.propertyId === propertyId);
   }
 
-  // New Room Form State con Pasarela de Pago Obligatoria (Yape / Plin)
+  // Formulario de nueva publicación (la tarifa se paga después con Mercado Pago)
   newRoomPropertyId: number | null = null;
   newRoomPropertyMode: 'select' | 'manual' = 'select';
   newRoomPropertyPoint: Coordinates | null = null;
@@ -443,7 +384,13 @@ export class App implements OnInit {
   readonly publicationFee: number = 15.00;
   newRoomSubmitting = false;
 
-  // Billeteras Digitales Publicación Fields (Yape / Plin / Tarjetas)
+  /** Estado del pago de la tarifa de publicación, para la moderación y los reportes. */
+  publicationPaymentLabel(room: Room): string {
+    if (!room.publicationFeePaid) return 'Sin pagar';
+    const method = room.paymentMethod;
+    if (!method || method === 'MERCADO_PAGO') return 'Mercado Pago';
+    return method; // pagos simulados antiguos (YAPE / PLIN)
+  }
 
   // General Administrator Mode State (Abancay)
   readonly pendingRooms = signal<Room[]>([]);
@@ -540,7 +487,22 @@ export class App implements OnInit {
     this.setupUrlSync();
     this.setupGoogleSignIn();
     this.setupDeferredListing();
+    this.setupPendingPaymentConfirmation();
     cargarEstilosDiferidos();
+  }
+
+  /**
+   * Si el comprador volvió de Mercado Pago sin sesión (venció, o entró por otro dominio), el pago queda
+   * guardado en la pestaña y se confirma en cuanto inicie sesión, sea con correo, Google o registro.
+   */
+  private setupPendingPaymentConfirmation(): void {
+    effect(() => {
+      if (!this.auth.isLoggedIn()) return;
+      untracked(() => {
+        const paymentId = this.mpService.takePendingPayment();
+        if (paymentId) this.confirmReturnedPayment(paymentId);
+      });
+    });
   }
 
   /**
@@ -1657,12 +1619,17 @@ export class App implements OnInit {
       return;
     }
     if (!this.auth.isLoggedIn()) {
+      this.mpService.rememberPendingPayment(result.paymentId);
       this.showToast('Inicia sesión para ver el resultado de tu pago.', 'info');
+      this.openAuth('login');
       return;
     }
+    this.confirmReturnedPayment(result.paymentId);
+  }
 
+  private confirmReturnedPayment(paymentId: string): void {
     this.confirmingPayment = true;
-    this.mpService.confirmPayment(result.paymentId).subscribe({
+    this.mpService.confirmPayment(paymentId).subscribe({
       next: payment => {
         this.confirmingPayment = false;
         this.mpReceiptData = payment;
@@ -1682,7 +1649,11 @@ export class App implements OnInit {
           FAILED: ['El pago no fue aprobado. Puedes intentarlo con otro medio de pago.', 'error'],
           REFUNDED: ['Este pago fue reembolsado.', 'info']
         };
-        const [text, type] = messages[payment.status] || messages['PENDING'];
+        const inReview = payment.status === 'FAILED'
+          && (payment.statusDetail === 'reserva_no_vigente' || payment.statusDetail === 'monto_no_coincide');
+        const [text, type] = inReview
+          ? ['Mercado Pago registró el cobro, pero no se aplicó. Te devolveremos el importe.', 'info' as const]
+          : messages[payment.status] || messages['PENDING'];
         this.showToast(text, type);
       },
       error: err => {
@@ -2143,7 +2114,7 @@ export class App implements OnInit {
               <th style="width: 190px;">Propietario</th>
               <th style="width: 240px;">Dirección en Abancay</th>
               <th style="width: 130px; text-align: right;">Precio / Mes (PEN)</th>
-              <th style="width: 110px; text-align: center;">Billetera</th>
+              <th style="width: 110px; text-align: center;">Publicación</th>
               <th style="width: 140px; text-align: center;">Código Op.</th>
               <th style="width: 130px; text-align: center;">Estado</th>
             </tr>
@@ -2155,7 +2126,7 @@ export class App implements OnInit {
       const price = Number(r.pricePerMonth || 0).toFixed(2);
       const owner = r.ownerName || 'Propietario';
       const address = r.propertyAddress || 'Abancay';
-      const wallet = r.paymentMethod || 'YAPE';
+      const wallet = this.publicationPaymentLabel(r);
       const opCode = r.paymentReference || 'N/A';
       const statusText = r.status === 'AVAILABLE' ? 'DISPONIBLE' : (r.status === 'RENTED' ? 'ALQUILADO' : r.status);
 
@@ -2221,7 +2192,7 @@ export class App implements OnInit {
       const price = Number(r.pricePerMonth || 0).toFixed(2);
       const owner = r.ownerName || 'Propietario';
       const address = r.propertyAddress || 'Abancay';
-      const wallet = r.paymentMethod || 'YAPE';
+      const wallet = this.publicationPaymentLabel(r);
       const opCode = r.paymentReference || 'N/A';
       const statusLabel = r.status === 'AVAILABLE' ? 'Disponible' : (r.status === 'RENTED' ? 'Alquilado' : r.status);
       const statusClass = r.status === 'AVAILABLE' ? 'status-available' : 'status-rented';
@@ -2402,7 +2373,7 @@ export class App implements OnInit {
               <th style="width: 18%;">Propietario</th>
               <th style="width: 20%;">Dirección (Abancay)</th>
               <th style="width: 10%; text-align: right;">Precio / Mes</th>
-              <th style="width: 7%; text-align: center;">Billetera</th>
+              <th style="width: 7%; text-align: center;">Publicación</th>
               <th style="width: 8%; text-align: center;">Código Op.</th>
               <th style="width: 7%; text-align: center;">Estado</th>
             </tr>

@@ -15,5 +15,5 @@ export const OWNER_SECTIONS: Record<OwnerSection, string> = {
 };
 export const ADMIN_SECTIONS: Record<AdminSection, string> = {
   crud: 'Resumen', pending: 'Verificación y moderación', reports: 'Reportes',
-  wallets: 'Billeteras QR', users: 'Usuarios', explore: 'Explorar inmuebles'
+  wallets: 'Pasarela de pagos', users: 'Usuarios', explore: 'Explorar inmuebles'
 };

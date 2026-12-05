@@ -2,8 +2,11 @@ package com.roomix.api;
 
 import com.roomix.api.entity.*;
 import com.roomix.api.entity.enums.*;
+import com.roomix.api.payment.MercadoPagoAccount;
 import com.roomix.api.payment.MercadoPagoClient;
+import com.roomix.api.payment.MercadoPagoModels.AccountInfo;
 import com.roomix.api.payment.MercadoPagoModels.PaymentInfo;
+import com.roomix.api.payment.MercadoPagoModels.PaymentMethodInfo;
 import com.roomix.api.payment.MercadoPagoModels.PreferenceRequest;
 import com.roomix.api.payment.MercadoPagoModels.PreferenceResponse;
 import com.roomix.api.payment.PaymentCompletedEvent;
@@ -33,6 +36,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -58,6 +62,8 @@ class PaymentFlowIntegrationTest {
     @Autowired private ReservationRepository reservationRepository;
     @Autowired private PaymentRepository paymentRepository;
 
+    @Autowired private MercadoPagoAccount mercadoPagoAccount;
+
     @MockitoBean private MercadoPagoClient mercadoPago;
 
     private User tenant;
@@ -66,6 +72,7 @@ class PaymentFlowIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        mercadoPagoAccount.clearCache();
         String suffix = UUID.randomUUID().toString().substring(0, 8);
         owner = saveUser("owner-" + suffix + "@roomix.test", UserRole.ROLE_OWNER);
         tenant = saveUser("tenant-" + suffix + "@roomix.test", UserRole.ROLE_TENANT);
@@ -123,6 +130,35 @@ class PaymentFlowIntegrationTest {
         assertThat(sent.notificationUrl()).isEqualTo("https://roomix.test/api/v1/payments/mercadopago/webhook");
     }
 
+    @Test
+    void preferenceExpiresAndCarriesBuyerWithoutEmailOnTestAccounts() throws Exception {
+        checkedOutReservation();
+
+        ArgumentCaptor<PreferenceRequest> captor = ArgumentCaptor.forClass(PreferenceRequest.class);
+        verify(mercadoPago).createPreference(captor.capture(), anyString());
+        PreferenceRequest sent = captor.getValue();
+        assertThat(sent.items()).singleElement().satisfies(item -> assertThat(item.categoryId()).isEqualTo("services"));
+        assertThat(sent.payer().name()).isEqualTo("Test");
+        assertThat(sent.payer().surname()).isEqualTo("User");
+        // Sin confirmar que la cuenta es real, no se envía el correo (mezclar real y prueba rompe el checkout)
+        assertThat(sent.payer().email()).isNull();
+        assertThat(sent.expires()).isTrue();
+        OffsetDateTime from = OffsetDateTime.parse(sent.expirationDateFrom());
+        OffsetDateTime to = OffsetDateTime.parse(sent.expirationDateTo());
+        assertThat(java.time.Duration.between(from, to)).isEqualTo(java.time.Duration.ofHours(24));
+        assertThat(sent.dateOfExpiration()).isEqualTo(sent.expirationDateTo());
+    }
+
+    @Test
+    void preferenceSendsBuyerEmailOnlyForConfirmedLiveAccounts() throws Exception {
+        when(mercadoPago.getAccount()).thenReturn(new AccountInfo(1L, "ROOMIGO", "MPE", java.util.List.of("normal")));
+        checkedOutReservation();
+
+        ArgumentCaptor<PreferenceRequest> captor = ArgumentCaptor.forClass(PreferenceRequest.class);
+        verify(mercadoPago).createPreference(captor.capture(), anyString());
+        assertThat(captor.getValue().payer().email()).isEqualTo(tenant.getEmail());
+    }
+
     // -------------------------------------------------------------- conciliación
 
     @Test
@@ -176,6 +212,77 @@ class PaymentFlowIntegrationTest {
     }
 
     @Test
+    void paymentForACancelledReservationIsNotAppliedAndIsFlaggedForRefund() throws Exception {
+        Reservation reservation = checkedOutReservation();
+        String ref = "BOOKING-" + reservation.getId();
+        // El propietario cancela mientras el inquilino todavía está en la página de Mercado Pago
+        reservation.setStatus(ReservationStatus.CANCELLED);
+        reservationRepository.save(reservation);
+        when(mercadoPago.getPayment("8001")).thenReturn(mpPayment(8001L, "approved", ref, "750.00"));
+        when(mercadoPago.getPayment("8002")).thenReturn(mpPayment(8002L, "rejected", ref, "750.00"));
+
+        mockMvc.perform(get("/api/v1/payments/mercadopago/confirm").param("paymentId", "8001").with(asTenant()))
+                .andExpect(jsonPath("$.data.status").value("FAILED"))
+                .andExpect(jsonPath("$.data.statusDetail").value("reserva_no_vigente"));
+        assertThat(roomRepository.findById(room.getId()).orElseThrow().getStatus()).isEqualTo(RoomStatus.AVAILABLE);
+        assertThat(events.stream(PaymentCompletedEvent.class)).isEmpty();
+
+        // Un intento rechazado posterior no tapa el cobro que hay que devolver
+        signedWebhook("8002").andExpect(status().isOk());
+        Payment payment = paymentRepository.findByExternalReference(ref).orElseThrow();
+        assertThat(payment.getProviderPaymentId()).isEqualTo("8001");
+        assertThat(payment.getStatusDetail()).isEqualTo("reserva_no_vigente");
+
+        mockMvc.perform(get("/api/v1/admin/payments/gateway").with(user("admin@roomix.com").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.needsRefund[?(@.providerPaymentId == '8001')].statusDetail").value("reserva_no_vigente"));
+
+        // Al reembolsarlo en Mercado Pago sale de la lista
+        when(mercadoPago.getPayment("8001")).thenReturn(mpPayment(8001L, "refunded", ref, "750.00"));
+        signedWebhook("8001").andExpect(status().isOk());
+        assertThat(paymentRepository.findByExternalReference(ref).orElseThrow().getStatus()).isEqualTo(PaymentStatus.REFUNDED);
+        mockMvc.perform(get("/api/v1/admin/payments/gateway").with(user("admin@roomix.com").roles("ADMIN")))
+                .andExpect(jsonPath("$.data.needsRefund[?(@.providerPaymentId == '8001')]").isEmpty());
+    }
+
+    @Test
+    void ownerCannotCancelAPaidReservationUntilItIsRefunded() throws Exception {
+        Reservation reservation = checkedOutReservation();
+        String ref = "BOOKING-" + reservation.getId();
+        when(mercadoPago.getPayment("9101")).thenReturn(mpPayment(9101L, "approved", ref, "750.00"));
+        mockMvc.perform(get("/api/v1/payments/mercadopago/confirm").param("paymentId", "9101").with(asTenant()))
+                .andExpect(jsonPath("$.data.status").value("COMPLETED"));
+
+        mockMvc.perform(patch("/api/v1/bookings/" + reservation.getId() + "/status").param("status", "CANCELLED").with(asOwner()))
+                .andExpect(status().isConflict());
+        assertThat(reservationRepository.findById(reservation.getId()).orElseThrow().getStatus()).isEqualTo(ReservationStatus.CONFIRMED);
+        assertThat(roomRepository.findById(room.getId()).orElseThrow().getStatus()).isEqualTo(RoomStatus.RENTED);
+
+        // Reembolso en Mercado Pago -> el cuarto se libera y la reserva ya se puede anular
+        when(mercadoPago.getPayment("9101")).thenReturn(mpPayment(9101L, "refunded", ref, "750.00"));
+        signedWebhook("9101").andExpect(status().isOk());
+        assertThat(roomRepository.findById(room.getId()).orElseThrow().getStatus()).isEqualTo(RoomStatus.AVAILABLE);
+        mockMvc.perform(patch("/api/v1/bookings/" + reservation.getId() + "/status").param("status", "CANCELLED").with(asOwner()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("CANCELLED"));
+    }
+
+    @Test
+    void finishedReservationsCannotBeReopened() throws Exception {
+        Reservation rejected = saveReservation(ReservationStatus.REJECTED);
+        mockMvc.perform(patch("/api/v1/bookings/" + rejected.getId() + "/status").param("status", "CONFIRMED").with(asOwner()))
+                .andExpect(status().isConflict());
+
+        Reservation confirmed = saveReservation(ReservationStatus.CONFIRMED);
+        mockMvc.perform(patch("/api/v1/bookings/" + confirmed.getId() + "/status").param("status", "PENDING").with(asOwner()))
+                .andExpect(status().isConflict());
+        mockMvc.perform(patch("/api/v1/bookings/" + confirmed.getId() + "/status").param("status", "COMPLETED").with(asOwner()))
+                .andExpect(status().isConflict()); // sin pago acreditado
+        mockMvc.perform(patch("/api/v1/bookings/" + confirmed.getId() + "/status").param("status", "CONFIRMED").with(asOwner()))
+                .andExpect(status().isOk()); // repetir la aprobación (doble clic) no es un error
+    }
+
+    @Test
     void otherUsersCannotReadThePayment() throws Exception {
         Reservation reservation = checkedOutReservation();
         when(mercadoPago.getPayment("4001")).thenReturn(mpPayment(4001L, "pending", "BOOKING-" + reservation.getId(), "750.00"));
@@ -209,6 +316,32 @@ class PaymentFlowIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("processed"));
         assertThat(paymentRepository.findByExternalReference(ref).orElseThrow().getStatus()).isEqualTo(PaymentStatus.COMPLETED);
+    }
+
+    @Test
+    void onlyAdminsSeeTheGatewayStatusAndItNeverExposesCredentials() throws Exception {
+        mockMvc.perform(get("/api/v1/admin/payments/gateway").with(asOwner()))
+                .andExpect(status().isForbidden());
+
+        when(mercadoPago.getAccount()).thenReturn(new AccountInfo(7L, "TESTUSER123", "MPE", java.util.List.of("test_user", "normal")));
+        when(mercadoPago.getPaymentMethods()).thenReturn(java.util.List.of(
+                new PaymentMethodInfo("yape", "yape", "debit_card", "active"),
+                new PaymentMethodInfo("visa", "Visa", "credit_card", "active"),
+                new PaymentMethodInfo("old", "Retirado", "ticket", "deactive")));
+
+        String body = mockMvc.perform(get("/api/v1/admin/payments/gateway").with(user("admin@roomix.com").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.configured").value(true))
+                .andExpect(jsonPath("$.data.siteId").value("MPE"))
+                .andExpect(jsonPath("$.data.returnUrl").value("https://roomix.test/?pago=resultado"))
+                .andExpect(jsonPath("$.data.autoReturnEnabled").value(true))
+                .andExpect(jsonPath("$.data.webhookEnabled").value(true))
+                .andExpect(jsonPath("$.data.webhookSecretConfigured").value(true))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(body).doesNotContain("TEST-token-de-pruebas").doesNotContain(WEBHOOK_SECRET);
+        assertThat(body).contains("\"testAccount\":true").contains("\"accountNickname\":\"TESTUSER123\"");
+        // Solo los medios activos
+        assertThat(body).contains("\"id\":\"yape\"").contains("\"id\":\"visa\"").doesNotContain("Retirado");
     }
 
     @Test
@@ -260,6 +393,10 @@ class PaymentFlowIntegrationTest {
 
     private org.springframework.test.web.servlet.request.RequestPostProcessor asTenant() {
         return user(tenant.getEmail()).roles("TENANT");
+    }
+
+    private org.springframework.test.web.servlet.request.RequestPostProcessor asOwner() {
+        return user(owner.getEmail()).roles("OWNER");
     }
 
     private Reservation checkedOutReservation() throws Exception {

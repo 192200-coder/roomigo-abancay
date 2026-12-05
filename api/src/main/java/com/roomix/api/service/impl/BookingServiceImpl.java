@@ -5,6 +5,7 @@ import com.roomix.api.dto.response.BookingResponseDto;
 import com.roomix.api.entity.Reservation;
 import com.roomix.api.entity.Room;
 import com.roomix.api.entity.User;
+import com.roomix.api.entity.enums.PaymentStatus;
 import com.roomix.api.entity.enums.ReservationStatus;
 import com.roomix.api.entity.enums.RoomStatus;
 import com.roomix.api.exception.BadRequestException;
@@ -12,6 +13,7 @@ import com.roomix.api.exception.ConflictException;
 import com.roomix.api.exception.ResourceNotFoundException;
 import com.roomix.api.exception.UnauthorizedException;
 import com.roomix.api.mapper.BookingMapper;
+import com.roomix.api.repository.PaymentRepository;
 import com.roomix.api.repository.ReservationRepository;
 import com.roomix.api.repository.RoomRepository;
 import com.roomix.api.repository.UserRepository;
@@ -32,6 +34,7 @@ import java.util.stream.Collectors;
 public class BookingServiceImpl implements BookingService {
 
     private final ReservationRepository reservationRepository;
+    private final PaymentRepository paymentRepository;
     private final RoomRepository roomRepository;
     private final UserRepository userRepository;
     private final BookingMapper bookingMapper;
@@ -143,19 +146,71 @@ public class BookingServiceImpl implements BookingService {
             throw new BadRequestException("Estado de reserva no válido: " + newStatus);
         }
 
+        ReservationStatus current = reservation.getStatus();
+        if (current == status) {
+            return bookingMapper.toDto(reservation); // doble clic o reintento: sin cambios ni avisos
+        }
+        ensureTransitionAllowed(reservation, current, status);
         reservation.setStatus(status);
 
         // Al aprobar (CONFIRMED) el cuarto sigue publicado: pasa a RENTED recién cuando el
-        // inquilino paga por Mercado Pago (ver PaymentServiceImpl). Las fechas ya quedan
+        // inquilino paga por Mercado Pago (ver PaymentReconciler). Las fechas ya quedan
         // protegidas porque existsOverlappingReservation considera reservas confirmadas.
+        // Solo se libera un cuarto alquilado: uno en moderación o en mantenimiento sigue igual.
         if (status == ReservationStatus.REJECTED || status == ReservationStatus.CANCELLED) {
             Room room = reservation.getRoom();
-            room.setStatus(RoomStatus.AVAILABLE);
-            roomRepository.save(room);
+            if (room.getStatus() == RoomStatus.RENTED) {
+                room.setStatus(RoomStatus.AVAILABLE);
+                roomRepository.save(room);
+            }
         }
 
         Reservation updated = reservationRepository.save(reservation);
         events.publishEvent(new DomainEvents.BookingStatusChanged(updated.getId(), status));
         return bookingMapper.toDto(updated);
+    }
+
+    /**
+     * Ciclo de vida de una reserva:
+     * <pre>
+     * PENDING   -> CONFIRMED | REJECTED | CANCELLED
+     * CONFIRMED -> CANCELLED (solo sin pago acreditado) | COMPLETED (solo con pago acreditado)
+     * REJECTED, CANCELLED, COMPLETED: finales
+     * </pre>
+     * Una reserva pagada no se cancela desde RoomiGo: el cobro está en Mercado Pago y primero hay que
+     * reembolsarlo; al llegar el reembolso (webhook) el pago pasa a REFUNDED y ya se puede cancelar.
+     */
+    private void ensureTransitionAllowed(Reservation reservation, ReservationStatus from, ReservationStatus to) {
+        boolean allowed = switch (from) {
+            case PENDING -> to == ReservationStatus.CONFIRMED || to == ReservationStatus.REJECTED
+                    || to == ReservationStatus.CANCELLED;
+            case CONFIRMED -> to == ReservationStatus.CANCELLED || to == ReservationStatus.COMPLETED;
+            case REJECTED, CANCELLED, COMPLETED -> false;
+        };
+        if (!allowed) {
+            throw new ConflictException("La reserva está " + label(from) + " y no puede pasar a " + label(to) + ".");
+        }
+        if (from != ReservationStatus.CONFIRMED) return;
+
+        boolean paid = paymentRepository.findByReservationId(reservation.getId())
+                .map(p -> p.getStatus() == PaymentStatus.COMPLETED)
+                .orElse(false);
+        if (to == ReservationStatus.CANCELLED && paid) {
+            throw new ConflictException("Esta reserva ya fue pagada por Mercado Pago. Para anularla, primero hay que "
+                    + "reembolsar el pago desde la cuenta de Mercado Pago de RoomiGo.");
+        }
+        if (to == ReservationStatus.COMPLETED && !paid) {
+            throw new ConflictException("Solo se puede dar por concluida una reserva con el pago acreditado.");
+        }
+    }
+
+    private static String label(ReservationStatus status) {
+        return switch (status) {
+            case PENDING -> "pendiente";
+            case CONFIRMED -> "aprobada";
+            case REJECTED -> "rechazada";
+            case CANCELLED -> "cancelada";
+            case COMPLETED -> "concluida";
+        };
     }
 }

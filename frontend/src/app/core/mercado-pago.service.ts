@@ -6,6 +6,8 @@ import { AuthService } from './auth.service';
 import { ApiResponse, CheckoutSession, PaymentStatusResult } from './models';
 import { getApiBaseUrl } from './api-config';
 
+const PENDING_PAYMENT_KEY = 'roomix_mp_pago_pendiente';
+
 /** Parámetros con los que Mercado Pago devuelve al comprador desde Checkout Pro. */
 export interface CheckoutReturnParams {
   paymentId: string | null;
@@ -68,6 +70,28 @@ export class MercadoPagoService {
       status: clean(params.get('status') || params.get('collection_status')),
       externalReference: clean(params.get('external_reference'))
     };
+  }
+
+  /**
+   * Guarda en la pestaña el pago con el que volvió un usuario sin sesión, para confirmarlo al iniciar sesión.
+   * sessionStorage: no sobrevive a cerrar la pestaña ni se comparte con otras.
+   */
+  rememberPendingPayment(paymentId: string): void {
+    try {
+      sessionStorage.setItem(PENDING_PAYMENT_KEY, paymentId);
+    } catch { /* almacenamiento bloqueado: queda el webhook como respaldo */ }
+  }
+
+  /** Devuelve y olvida el pago pendiente de confirmar, si lo hay. */
+  takePendingPayment(): string | null {
+    if (typeof sessionStorage === 'undefined') return null;
+    try {
+      const id = sessionStorage.getItem(PENDING_PAYMENT_KEY);
+      sessionStorage.removeItem(PENDING_PAYMENT_KEY);
+      return id && /^\d{1,20}$/.test(id) ? id : null;
+    } catch {
+      return null;
+    }
   }
 
   /** Quita de la barra de direcciones los parámetros de Mercado Pago. */

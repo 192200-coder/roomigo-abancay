@@ -60,7 +60,7 @@
         <i class="fa-regular fa-clipboard" aria-hidden="true"></i> {{ adminSections.reports }}
       </button>
       <button type="button" class="panel-link" [attr.aria-current]="(app.adminTab() === 'wallets') ? 'page' : null" (click)="app.adminTab.set('wallets')">
-        <i class="fa-solid fa-qrcode" aria-hidden="true"></i> {{ adminSections.wallets }}
+        <i class="fa-solid fa-credit-card" aria-hidden="true"></i> {{ adminSections.wallets }}
       </button>
       <button type="button" class="panel-link" [attr.aria-current]="(app.adminTab() === 'users') ? 'page' : null"
         (click)="app.adminTab.set('users'); app.loadAdminUsers()">

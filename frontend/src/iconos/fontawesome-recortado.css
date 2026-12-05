@@ -4,7 +4,7 @@
  * Copyright 2024 Fonticons, Inc.
  */
 /* ARCHIVO GENERADO por scripts/recortar-iconos.mjs: no editar a mano.
- * 127 íconos de Font Awesome 6.7.2.
+ * 133 íconos de Font Awesome 6.7.2.
  * font-display: swap (el paquete trae block): el texto no espera a la fuente de íconos. */
 .fa {
   font-family: var(--fa-style-family, "Font Awesome 6 Free");
@@ -420,6 +420,9 @@ readers do not read off random characters that represent icons */
 .fa-building-circle-check {
   --fa: "\e4d2"; }
 
+.fa-building-columns {
+  --fa: "\f19c"; }
+
 .fa-building-user {
   --fa: "\e4da"; }
 
@@ -558,6 +561,9 @@ readers do not read off random characters that represent icons */
 .fa-filter {
   --fa: "\f0b0"; }
 
+.fa-flask {
+  --fa: "\f0c3"; }
+
 .fa-floppy-disk {
   --fa: "\f0c7"; }
 
@@ -645,6 +651,9 @@ readers do not read off random characters that represent icons */
 .fa-money-bill-transfer {
   --fa: "\e528"; }
 
+.fa-money-check {
+  --fa: "\f53c"; }
+
 .fa-moon {
   --fa: "\f186"; }
 
@@ -669,6 +678,9 @@ readers do not read off random characters that represent icons */
 .fa-phone {
   --fa: "\f095"; }
 
+.fa-plug-circle-xmark {
+  --fa: "\e560"; }
+
 .fa-plus {
   --fa: "\2b"; }
 
@@ -683,6 +695,9 @@ readers do not read off random characters that represent icons */
 
 .fa-rotate-left {
   --fa: "\f2ea"; }
+
+.fa-route {
+  --fa: "\f4d7"; }
 
 .fa-ruler-combined {
   --fa: "\f546"; }
@@ -707,6 +722,9 @@ readers do not read off random characters that represent icons */
 
 .fa-star {
   --fa: "\f005"; }
+
+.fa-store {
+  --fa: "\f54e"; }
 
 .fa-sun {
   --fa: "\f185"; }
