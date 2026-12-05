@@ -111,6 +111,13 @@ de abajo evitan cualquier cobro. Actualizado el 30 de noviembre de 2026.
 
 ## Próxima sesión (trabajo de código)
 
+> **Empezar aquí (al cierre del 5/12, tarde): fase 3, opción A = prerenderizar solo el inicio (`/`).** El usuario lo
+> aprobó para esta sesión. El ensayo está en la rama `spike/prerender` (funciona) y los 7 pasos que faltan están en
+> el [plan](plan-rendimiento-movil.md), sección «Fase 3» («Opción elegida para la próxima sesión»). Lo más delicado:
+> la canónica (sale `http://ng-localhost/`), la CSP (quitar `withEventReplay`) y el rewrite a `/index.csr.html`.
+> PageSpeed móvil hoy: inicio 93, búsqueda 88, ficha 88 (tras el #26); agentes 100. La caché de la API en Vercel
+> (PR #28) ya está en producción.
+>
 > **Prioridad (al cierre del 5/12):** el [plan de rendimiento en celulares](plan-rendimiento-movil.md). Las fases 1
 > y 2 están hechas (PR #9–#20). Carga inicial 999,8 → 748 kB. PageSpeed móvil: inicio ~80 (varía entre 68 y 93 por el
 > carrusel al azar), búsqueda ~87, ficha ~88. **Empezar por**, en este orden:
@@ -119,7 +126,7 @@ de abajo evitan cualquier cobro. Actualizado el 30 de noviembre de 2026.
 > 3. Hallazgos de PageSpeed del 5/12: hechos las imágenes del carrusel, el reflujo forzado y `width`/`height` (PR #26
 >    y #27), y `llms.txt` y el manifiesto ARD (PR #23 y #24). Inicio 93, búsqueda 88, ficha 88. Quedan, según el plan
 >    («Pendientes tras la parte 2»): caché de `/images` y `/figma`, 110–150 ms de CSS bloqueante y JS sin usar.
-> 4. Después, la fase 3 (prerenderizar las páginas públicas).
+> 4. Fase 3: punto 9 (caché de la API en Vercel) hecho en el PR #28; punto 8 (prerender) ensayado, ver arriba.
 >
 > Al medir, anotar el `benchmarkIndex` de cada corrida (ver la tabla «Seguimiento» del plan).
 
