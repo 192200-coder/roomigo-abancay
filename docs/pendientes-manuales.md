@@ -114,8 +114,10 @@ de abajo evitan cualquier cobro. Actualizado el 30 de noviembre de 2026.
 > **Empezar aquí (5/12, tarde): fase 3, opción A en producción (PR #30)**: el inicio se prerenderiza; verificado
 > en producción. Con la red y la CPU limitadas (Edge real) la portada aparece a ~3,9 s frente a ~6,2 s sin
 > prerender. PSI dio inicio 97 con servidor rápido y 84–86 con lento, pero luego falló casi siempre
-> (`FAILED_DOCUMENT_REQUEST`): volver a medir cuando responda. Siguiente vuelta, a elegir: hidratación incremental,
-> bajar el paquete inicial (720 kB) u opción B. Detalle en el [plan](plan-rendimiento-movil.md), «Comparación con la
+> (`FAILED_DOCUMENT_REQUEST`) en casi todas las corridas: **revisar el Firewall de Vercel y la inspección de URL de
+> Search Console** (si Google no puede bajar la página, también se afecta la indexación). La hidratación incremental
+> se probó y no mejoró (rama `perf/hidratacion-incremental`, sin fusionar). Lo que queda: medir en PSI o en un
+> teléfono real antes de optimizar más, y decidir la opción B. Detalle en el [plan](plan-rendimiento-movil.md), «Comparación con la
 > red y la CPU limitadas».
 > PageSpeed móvil hoy: inicio 93, búsqueda 88, ficha 88 (tras el #26); agentes 100. La caché de la API en Vercel
 > (PR #28) ya está en producción.
