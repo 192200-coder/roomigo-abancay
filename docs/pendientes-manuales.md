@@ -111,6 +111,9 @@ de abajo evitan cualquier cobro. Actualizado el 30 de noviembre de 2026.
 
 ## Próxima sesión (trabajo de código)
 
+> **Prioridad desde el 4/12:** el [plan de rendimiento en celulares](plan-rendimiento-movil.md). Empezar por la fase 1
+> (fotos por URL en vez de base64 dentro del JSON, y quitar `ownerEmail`/`paymentReference` del listado público).
+
 Estado al cierre del 30/11: `main` = `origin/main`, desplegado en Vercel y Render, pruebas en verde (backend 68,
 frontend 9) y check de reglas en verde.
 

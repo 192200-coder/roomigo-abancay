@@ -1,0 +1,84 @@
+# Plan para mejorar el rendimiento en celulares
+
+Diagnóstico del 4 de diciembre de 2026 con la API de PageSpeed Insights (perfil móvil: Moto G Power, 4G lenta
+simulada de ~1,6 Mbps, CPU ×4) sobre el sitio publicado. Escritorio ya está en 98–99; el problema es solo el móvil.
+
+| Página | Rendimiento móvil (mediana 3/12) | LCP |
+|---|---|---|
+| Inicio | 90 (una corrida del 4/12 dio 74) | 3,6 s (5,9 s en esa corrida) |
+| Búsqueda | 78 | 6,0 s |
+| Ficha | 76 | 6,6 s |
+
+## ¿Estamos en el límite de Angular?
+
+**No.** Angular no es lo que frena: su ejecución suma 0,2–0,7 s de CPU, y el bloqueo del hilo principal (TBT) está entre
+0 y 210 ms, dentro de lo bueno. Lo que hunde el puntaje en celular es **cuántos bytes hay que bajar antes de mostrar lo
+principal** y que ese contenido **solo existe después** de que el JavaScript arranca y la API responde. Angular tiene
+herramientas para las dos cosas (prerenderizado con hidratación, `NgOptimizedImage`, `@defer`) que aún no usamos.
+
+## Qué encontró el diagnóstico (de mayor a menor impacto)
+
+1. **Las fotos subidas desde la app viajan dentro del JSON en base64.** De los 447 kB que devuelve la búsqueda, **419 kB
+   (94 %) son las fotos de solo 4 inmuebles** (ids 27–30); los 26 de demostración usan archivos y pesan poco. La ficha
+   30 pesa 263 kB y manda la foto principal dos veces (`mainImageUrl` y `photos[0]`). Con la red de la prueba, 420 kB
+   son unos **2 s de descarga** que no se pueden guardar en caché, ni pedir en tamaño pequeño, ni empezar antes de que
+   llegue el JSON. Cada inmueble nuevo con fotos empeora todas las páginas.
+2. **Toda página baja la lista completa de 50 inmuebles al arrancar** (`loadRooms()` en `app.ts`), incluso la ficha de
+   uno solo, que además pide su propio detalle.
+3. **El contenido principal depende de JS + API.** El LCP espera 1,0–1,4 s de «retraso de pintado» después de que
+   todo llegó: primero arranca Angular, luego se pide la API, luego se pinta. Google no puede descubrir la foto
+   principal en el HTML porque no está ahí.
+4. **Fuente de íconos completa:** `fa-solid-900.woff2` pesa **156 kB** para unos 130 íconos que usa el sitio.
+5. **Fotos sin tamaños para celular:** `fachada-2.jpg` (203 kB), `hero-room.jpg`, `room-*.jpg` se sirven a tamaño
+   completo; PageSpeed estima 316 kB de ahorro solo en el inicio.
+6. **Peticiones que bloquean el primer pintado:** `theme-init.js` (2 kB, pero es un viaje más de red) y
+   `styles-*.css` (31 kB). `inlineCritical` está apagado en `angular.json` porque su truco (`onload=`) choca con la CSP.
+7. **CSS sin usar:** ~40 kB del componente `App` (`app.css` tiene 12 000 líneas) y ~27 kB de los estilos globales.
+
+De paso, la respuesta pública de la búsqueda incluye **`ownerEmail` y `paymentReference`** de cada propietario: no se
+muestran en la página, pero cualquiera puede leerlos en la API. Se corrige en la fase 1.
+
+## Plan
+
+### Fase 1: datos más livianos (backend + frontend, ~1 sesión, el mayor salto)
+
+1. **Servir las fotos por URL, no dentro del JSON.** Nuevo `GET /api/v1/rooms/{id}/photos/{n}` que lee la foto que
+   ya está en la base, la devuelve como imagen con `Cache-Control: public, max-age=31536000, immutable` y una versión
+   en la URL. Los DTO devuelven esa URL en vez del `data:`. No hace falta migrar datos ni un servicio nuevo (nada que
+   pagar). La foto principal deja de repetirse.
+2. **Listado público más corto:** quitar `ownerEmail`, `paymentReference`, `publicationFee*` y la descripción completa
+   del resultado de búsqueda (la ficha sí los usa donde corresponda).
+3. **Cada página pide solo lo que muestra:** la ficha no descarga la lista de 50; el inicio pide los que pinta.
+
+Efecto esperado: la búsqueda pasa de ~447 kB a unos 30 kB y la ficha de 263 kB a unos 5 kB, y las fotos se descargan
+en paralelo y quedan en caché. Es el cambio que más mueve el LCP de búsqueda y ficha.
+
+### Fase 2: lo que pesa en el navegador (frontend, ~1 sesión, riesgo bajo)
+
+4. **Fuente de íconos recortada** a los íconos usados (156 kB → ~15–20 kB), generada con un script y con prueba que
+   avise si se usa un ícono que no está.
+5. **Fotos en WebP y varios anchos** (400/800/1200 px) generados una vez con un script; `srcset` + `sizes`, y
+   `NgOptimizedImage` con `priority` en la foto principal del carrusel y de la ficha.
+6. **`theme-init.js` en línea** dentro de `index.html`, permitido en la CSP con su hash (un viaje de red menos antes
+   del primer pintado). Probar `autoCsp` de Angular para volver a activar el CSS crítico en línea.
+7. **Repartir `app.css`** entre los componentes que de verdad usan cada regla, para que el primer CSS sea más chico.
+   Es el paso más largo; conviene hacerlo por partes.
+
+### Fase 3: que el HTML ya traiga el contenido (estructural, 2+ sesiones)
+
+8. **Prerenderizar las páginas públicas** (`/`, `/buscar`, `/inmueble/:id`) con `@angular/ssr` al compilar, con
+   hidratación: Google y el visitante reciben el HTML con la foto y el texto, y Angular toma el control después. Es el
+   cambio que rompe el techo actual del LCP y además ayuda a la indexación. Requiere que `App` no toque `window` ni
+   `localStorage` fuera del navegador; hoy `app.ts` (3 000 líneas) lo hace en muchos sitios, por eso va al final.
+9. **Caché en el borde de Vercel** para las lecturas públicas de la API (`s-maxage` + `stale-while-revalidate`):
+   menos dependencia de que Render responda rápido. Verificar antes cómo cachea Vercel un `rewrite` a otro dominio.
+
+## Cómo se mide
+
+- Mismo método que el 3/12: `docs/auditoria/pagespeed-3dic.md` (mediana de 3 corridas por página, URL con parámetro
+  distinto para evitar resultados guardados, clave PSI en `api/.env.render`).
+- Medir **antes y después de cada fase** y anotar el resultado aquí.
+- **Meta:** 90 o más en móvil en las tres páginas y LCP de 2,5 s o menos. Con la fase 1 se espera bajar el LCP de
+  búsqueda y ficha en unos 2 s; las fases 2 y 3 llevan el resto.
+- Vigilar el presupuesto de 1 MB de carga inicial (hoy 997 kB): las fases 2 y 3 lo bajan, pero cualquier adorno nuevo
+  debe ir diferido.
