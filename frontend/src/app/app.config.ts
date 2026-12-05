@@ -6,6 +6,7 @@ import localeEsPE from '@angular/common/locales/es-PE';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth.interceptor';
 import { cdnCacheInterceptor } from './core/cdn-cache.interceptor';
+import { provideClientHydration } from '@angular/platform-browser';
 
 // Datos de idioma para mostrar fechas en español de Perú (pipe date con 'es-PE').
 // No se cambia LOCALE_ID global para no alterar el formato numérico existente.
@@ -15,6 +16,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
-    provideHttpClient(withFetch(), withInterceptors([authInterceptor, cdnCacheInterceptor]))
-  ]
+    provideHttpClient(withFetch(), withInterceptors([authInterceptor, cdnCacheInterceptor])),
+    provideClientHydration(),
+  ],
 };

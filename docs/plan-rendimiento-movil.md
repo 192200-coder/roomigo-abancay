@@ -146,6 +146,32 @@ datos al compilar; C: SSR en cada visita con funciones de Vercel. Se decide B co
    archivos; la mayoría solo en eventos) y el tema oscuro, el banner de cookies y los favoritos.
 7. Verificar con `cdp.mjs`/`cajas.mjs` (LCP, fotos pedidas, CSP, tamaños), `ng test`, reglas, y medir PageSpeed.
 
+**Opción A hecha (5/12, tarde; rama `perf/prerender-inicio`).** Pasos 1–7 resueltos así:
+- Corrección al ensayo: la portada del HTML salía **sin `src` ni `srcset`**. `ChristmasEffectsComponent` usaba
+  `window` al construirse y un `effect` de `App` leía `document.title`: el prerender solo escribía «ERROR» en el log
+  y la compilación terminaba bien. La foto llegaba igual por la precarga de `index.html`.
+- `core/almacen.ts` exporta `EN_NAVEGADOR`; con ella, la nieve no se anima en el servidor, Analytics no envía la
+  página vista, el aviso de cookies no se pinta (aparece al hidratar; es fijo y no mueve la página) y `loadRooms()`
+  no pide la API: deja `loadingRooms` en true, así el HTML trae la portada y el esqueleto del catálogo, sin cuartos
+  de respaldo ni el aviso «Error al cargar habitaciones».
+- `SeoService` usa `SITE_ORIGIN` (dominio fijo) para la canónica y `og:url`; `verificar-reglas.mjs` lo comprueba.
+- Sin `withEventReplay()`: los 2 scripts en línea del HTML son los de siempre y sus hashes ya están en la CSP.
+- `vercel.json`: rewrite general a `/index.csr.html` (2,8 kB, sin el inicio). `verificar-reglas.mjs` lo exige
+  cuando `angular.json` tiene `outputMode: "static"`.
+- Navidad: `app.config.server.ts` pone `theme-christmas` en el `<body>` del HTML. Sin la clase, los renos del menú
+  se pintaban en flujo normal (239 px) y al hidratar todo subía: **CLS 0,79 en escritorio**. Ahora 0,002 a 1280 px
+  y 0 a 768 y 412 px. El HTML usa la fecha de compilación; si el visitante está en otra temporada, la hidratación
+  quita o agrega los bloques `*ngIf="christmas"` sin error.
+- Lock: `npm install --package-lock-only` (sin `--legacy-peer-deps`) lo sincronizó; `npm ci` ya lo acepta.
+- Control nuevo en CI: `frontend/scripts/verificar-prerender.mjs` (tras `ng build`) falla si la portada sale sin
+  `srcset`, si el HTML trae el aviso de error o «Aún no hay inmuebles», si la canónica no es la del sitio o si hay un
+  script en línea sin hash en la CSP.
+- Verificado en local (servidor que aplica `vercel.json`, Edge sin interfaz por CDP): la portada del HTML se
+  reutiliza al hidratar (no se vuelve a pintar), LCP = portada, sin errores de consola ni de CSP, como visitante y
+  con sesión («Kevin» en el menú), tema oscuro desde el primer cuadro; `/buscar` y `/inmueble/30` reciben
+  `index.csr.html` y funcionan como antes. `ng test` 26 OK. HTML del inicio: 145 kB (~26 kB comprimido).
+- Falta: medir PageSpeed tras el despliegue (mediana de 3) y decidir la opción B con esos números.
+
 ## Cómo se mide
 
 - Mismo método que el 3/12: `docs/auditoria/pagespeed-3dic.md` (mediana de 3 corridas por página, URL con parámetro

@@ -8,6 +8,10 @@ export function isChristmasSeason(date: Date): boolean {
   return month === 11 || (month === 0 && date.getDate() <= 6);
 }
 
+/*
+ * Al prerenderizar el inicio (@angular/ssr) se usa la fecha de compilación. Si el visitante ya está en otra
+ * temporada, la hidratación descarta o agrega los bloques *ngIf="christmas" sin error: no hace falta volver a publicar.
+ */
 export const SEASONAL_THEME = { christmas: isChristmasSeason(new Date()) } as const;
 
 const CHRISTMAS_PAUSED_KEY = 'roomigo-navidad-pausada';

@@ -85,10 +85,19 @@ if (vercelTexto) {
         `Un script en línea de frontend/src/index.html cambió: pon ${hash} en script-src de la CSP de vercel.json ` +
         '(si no, el navegador lo bloquea) y quita el hash viejo.');
     }
+    // Con el inicio prerenderizado, dist/.../index.html ES el inicio: las demás rutas deben recibir la página vacía
+    // (index.csr.html). Si no, /buscar, /inmueble/:id y los paneles mostrarían el inicio hasta que cargue Angular.
+    const prerender = /"outputMode"\s*:\s*"static"/.test(leer('frontend/angular.json') ?? '');
+    const general = (vercel.rewrites ?? []).find(r => r.source === '/(.*)');
+    regla(!prerender || general?.destination === '/index.csr.html',
+      'vercel.json: con el prerender del inicio (outputMode "static"), el rewrite "/(.*)" debe ir a /index.csr.html.');
   }
 }
 
 // 4. GA4 y Search Console
+// La canónica y og:url salen de una constante: al prerenderizar no hay dominio real (saldría http://ng-localhost/).
+regla((leer('frontend/src/app/core/seo.service.ts') ?? '').includes(`SITE_ORIGIN = '${SITIO}'`),
+  `seo.service.ts debe tener SITE_ORIGIN = '${SITIO}' (canónicas estables; regla 1).`);
 regla((leer('frontend/src/app/core/analytics.config.ts') ?? '').includes(GA_ID), `analytics.config.ts debe usar ${GA_ID}.`);
 const sitemap = leer('frontend/public/sitemap.xml') ?? '';
 regla(sitemap.includes(`<loc>${SITIO}/</loc>`) && sitemap.includes(`<loc>${SITIO}/inmueble/`),

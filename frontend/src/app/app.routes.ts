@@ -6,5 +6,7 @@ import { Routes } from '@angular/router';
  * (las inexistentes se corrigen a la página de inicio).
  */
 export const routes: Routes = [
+  // El inicio va aparte para que el prerender (app.routes.server.ts) lo encuentre.
+  { path: '', pathMatch: 'full', children: [] },
   { path: '**', children: [] }
 ];

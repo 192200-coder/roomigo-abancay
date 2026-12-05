@@ -1,6 +1,7 @@
 import { Injectable, computed, signal } from '@angular/core';
 import type { Metric } from 'web-vitals';
 import { GA_MEASUREMENT_ID } from './analytics.config';
+import { EN_NAVEGADOR } from './almacen';
 
 type Consent = 'granted' | 'denied';
 const CONSENT_KEY = 'roomix_consent_analytics';
@@ -32,7 +33,8 @@ export class AnalyticsService {
   /** true si hay ID configurado: sin él no se muestra el aviso ni la opción en Configuración. */
   readonly available = !!GA_MEASUREMENT_ID;
   readonly consent = signal<Consent | null>(this.readConsent());
-  readonly showBanner = computed(() => this.available && this.consent() === null);
+  // Al prerenderizar no se sabe si ya respondió: el aviso aparece al hidratar (es fijo, no mueve la página).
+  readonly showBanner = computed(() => EN_NAVEGADOR && this.available && this.consent() === null);
 
   private started = false;
   private lastPage = '';

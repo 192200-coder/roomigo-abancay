@@ -93,5 +93,7 @@ jobs:
         run: node scripts/recortar-iconos.mjs --check
       - name: Compilación de producción
         run: npx ng build
+      - name: Inicio prerenderizado completo
+        run: node scripts/verificar-prerender.mjs
       - name: Pruebas del frontend
         run: npx ng test --watch=false
