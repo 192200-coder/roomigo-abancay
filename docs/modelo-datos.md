@@ -90,6 +90,26 @@ Pagos por Mercado Pago: pago inicial de una reserva o tarifa de publicación de 
 
 Restricciones: `payments_purpose_check`, `payments_status_check`.
 
+### `payment_refunds`
+
+Cobros de Mercado Pago que RoomiGo no aplicó y hay que devolver (V11): uno por cobro, aunque sean del mismo pago.
+
+| Columna | Tipo | Nulo | Clave |
+|---|---|---|---|
+| `id` | bigint | no | PK |
+| `payment_id` | bigint | no | FK → `payments.id` |
+| `provider_payment_id` | varchar(40) | no | UQ |
+| `amount` | numeric | no |  |
+| `currency` | varchar(3) | no |  |
+| `payment_method` | varchar(40) | sí |  |
+| `reason` | varchar(40) | no |  |
+| `charged_at` | timestamp | sí |  |
+| `created_at` | timestamp | sí |  |
+| `refunded_at` | timestamp | sí |  |
+
+Restricciones: `payment_refunds_reason_check` (`monto_no_coincide`, `reserva_no_vigente`, `cobro_duplicado`).
+Pendientes de devolver = `refunded_at IS NULL`.
+
 ### `properties`
 
 Inmueble (casa o edificio) de un propietario, con dirección y coordenadas.

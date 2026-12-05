@@ -246,6 +246,59 @@ class PaymentFlowIntegrationTest {
     }
 
     @Test
+    void everyChargeToRefundIsListedEvenOnTheSameReservation() throws Exception {
+        Reservation reservation = checkedOutReservation();
+        String ref = "BOOKING-" + reservation.getId();
+        reservation.setStatus(ReservationStatus.CANCELLED);
+        reservationRepository.save(reservation);
+        // Dos cobros aprobados de la misma reserva ya cancelada: uno con otro monto y otro con el monto correcto
+        when(mercadoPago.getPayment("8101")).thenReturn(mpPayment(8101L, "approved", ref, "1.00"));
+        when(mercadoPago.getPayment("8102")).thenReturn(mpPayment(8102L, "approved", ref, "750.00"));
+        signedWebhook("8101").andExpect(status().isOk());
+        signedWebhook("8102").andExpect(status().isOk());
+        signedWebhook("8102").andExpect(status().isOk()); // aviso repetido: no se duplica
+
+        mockMvc.perform(get("/api/v1/admin/payments/gateway").with(asAdmin()))
+                .andExpect(jsonPath("$.data.needsRefund[?(@.providerPaymentId == '8101')].statusDetail").value("monto_no_coincide"))
+                .andExpect(jsonPath("$.data.needsRefund[?(@.providerPaymentId == '8101')].amount").value(1.0))
+                .andExpect(jsonPath("$.data.needsRefund[?(@.providerPaymentId == '8102')].statusDetail").value("reserva_no_vigente"))
+                .andExpect(jsonPath("$.data.needsRefund[?(@.providerPaymentId == '8102')].amount").value(750.0));
+
+        // Devolver el primero no saca al segundo de la lista
+        when(mercadoPago.getPayment("8101")).thenReturn(mpPayment(8101L, "refunded", ref, "1.00"));
+        signedWebhook("8101").andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/admin/payments/gateway").with(asAdmin()))
+                .andExpect(jsonPath("$.data.needsRefund[?(@.providerPaymentId == '8101')]").isEmpty())
+                .andExpect(jsonPath("$.data.needsRefund[?(@.providerPaymentId == '8102')].statusDetail").value("reserva_no_vigente"));
+    }
+
+    @Test
+    void duplicateChargeIsListedAndItsRefundDoesNotUndoThePayment() throws Exception {
+        Reservation reservation = checkedOutReservation();
+        String ref = "BOOKING-" + reservation.getId();
+        when(mercadoPago.getPayment("9201")).thenReturn(mpPayment(9201L, "approved", ref, "750.00"));
+        when(mercadoPago.getPayment("9202")).thenReturn(mpPayment(9202L, "approved", ref, "750.00"));
+        signedWebhook("9201").andExpect(status().isOk());
+        signedWebhook("9202").andExpect(status().isOk()); // el inquilino pagó dos veces
+
+        Payment payment = paymentRepository.findByExternalReference(ref).orElseThrow();
+        assertThat(payment.getStatus()).isEqualTo(PaymentStatus.COMPLETED);
+        assertThat(payment.getProviderPaymentId()).isEqualTo("9201");
+        mockMvc.perform(get("/api/v1/admin/payments/gateway").with(asAdmin()))
+                .andExpect(jsonPath("$.data.needsRefund[?(@.providerPaymentId == '9202')].statusDetail").value("cobro_duplicado"))
+                .andExpect(jsonPath("$.data.needsRefund[?(@.providerPaymentId == '9201')]").isEmpty());
+
+        // Devolver el cobro duplicado no deshace el pago bueno
+        when(mercadoPago.getPayment("9202")).thenReturn(mpPayment(9202L, "refunded", ref, "750.00"));
+        signedWebhook("9202").andExpect(status().isOk());
+        payment = paymentRepository.findByExternalReference(ref).orElseThrow();
+        assertThat(payment.getStatus()).isEqualTo(PaymentStatus.COMPLETED);
+        assertThat(roomRepository.findById(room.getId()).orElseThrow().getStatus()).isEqualTo(RoomStatus.RENTED);
+        mockMvc.perform(get("/api/v1/admin/payments/gateway").with(asAdmin()))
+                .andExpect(jsonPath("$.data.needsRefund[?(@.providerPaymentId == '9202')]").isEmpty());
+    }
+
+    @Test
     void ownerCannotCancelAPaidReservationUntilItIsRefunded() throws Exception {
         Reservation reservation = checkedOutReservation();
         String ref = "BOOKING-" + reservation.getId();
@@ -393,6 +446,10 @@ class PaymentFlowIntegrationTest {
 
     private org.springframework.test.web.servlet.request.RequestPostProcessor asTenant() {
         return user(tenant.getEmail()).roles("TENANT");
+    }
+
+    private static org.springframework.test.web.servlet.request.RequestPostProcessor asAdmin() {
+        return user("admin@roomix.com").roles("ADMIN");
     }
 
     private org.springframework.test.web.servlet.request.RequestPostProcessor asOwner() {

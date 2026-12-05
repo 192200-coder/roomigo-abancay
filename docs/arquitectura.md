@@ -86,7 +86,7 @@ vista. `app.routes.ts` acepta cualquier ruta; las inexistentes o sin permiso se 
 | `/inquilino` · `/inquilino/reservas` | Resumen (métricas y 3 reservas recientes) · Mi vivienda y todas las reservas |
 | `/inquilino/reservas/confirmadas` · `/en-espera` · `/rechazadas` · `/inquilino/visitas` | Reservas por estado · visitas |
 | `/propietario` · `/solicitudes` · `/ingresos` · `/visitas` | Panel del propietario por sección |
-| `/admin` · `/moderacion` · `/reportes` · `/billeteras` | Panel del administrador por sección |
+| `/admin` · `/moderacion` · `/reportes` · `/pasarela-pagos` | Panel del administrador por sección (la antigua `/admin/billeteras` lleva a `/admin/pasarela-pagos`) |
 
 Vercel ya reescribe toda ruta a `index.html` (`frontend/vercel.json`), así que los enlaces directos funcionan en
 producción.

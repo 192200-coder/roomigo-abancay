@@ -9,8 +9,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
-import java.util.Collection;
-import java.util.List;
 import java.util.Optional;
 
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
@@ -25,9 +23,6 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
     @Query("select coalesce(sum(p.amount), 0) from Payment p where p.status = :status")
     BigDecimal sumAmountByStatus(@Param("status") PaymentStatus status);
-
-    /** Pagos con un detalle dado (p. ej. cobros pendientes de reembolso), del más reciente al más antiguo. */
-    List<Payment> findByStatusDetailInOrderByUpdatedAtDesc(Collection<String> details);
 
     /**
      * Bloquea la fila mientras se concilia: el webhook y la vuelta del comprador pueden

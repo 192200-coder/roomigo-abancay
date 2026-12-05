@@ -121,7 +121,7 @@
     <p class="gw-muted">Mercado Pago cobró estas operaciones pero RoomiGo no las aplicó. Devuélvelas desde la cuenta de Mercado Pago
       (Actividad → el pago → Devolver dinero); al hacerlo, RoomiGo las marcará como reembolsadas.</p>
     <ul class="gw-refund-list">
-      @for (p of s.needsRefund; track p.paymentId) {
+      @for (p of s.needsRefund; track p.providerPaymentId) {
       <li>
         <div>
           <strong>{{ p.concept }}</strong>

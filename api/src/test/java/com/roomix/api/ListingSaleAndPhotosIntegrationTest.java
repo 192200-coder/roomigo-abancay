@@ -312,6 +312,25 @@ class ListingSaleAndPhotosIntegrationTest {
         assertThat(roomRepository.findById(sale.getId())).isEmpty();
     }
 
+    @Test
+    void editingASaleListingWithoutResendingTheOperationKeepsItForSale() throws Exception {
+        // Regresión: el DTO traía operation = RENT por defecto y la edición fallaba con «Indica la renta mensual»
+        Room sale = saleRoom("Casa en venta", "250000");
+        mockMvc.perform(put("/api/v1/rooms/" + sale.getId()).with(as(owner, "OWNER"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"Casa en venta editada\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.operation").value("SALE"))
+                .andExpect(jsonPath("$.data.salePrice").value(250000));
+
+        // El administrador también puede editarla desde su panel (antes respondía 401: no se lo reconocía como admin)
+        mockMvc.perform(put("/api/v1/admin/rooms/" + sale.getId()).with(user("admin@roomix.com").roles("ADMIN"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"Casa revisada\",\"salePrice\":260000,\"roomType\":\"HOUSE\",\"status\":\"AVAILABLE\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.title").value("Casa revisada"))
+                .andExpect(jsonPath("$.data.operation").value("SALE"));
+    }
+
     // ------------------------------------------------------------------ helpers
 
     private String rentBody(String type, String photosJson) {

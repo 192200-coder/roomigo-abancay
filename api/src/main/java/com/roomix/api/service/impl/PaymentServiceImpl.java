@@ -4,6 +4,7 @@ import com.roomix.api.dto.response.CheckoutResponseDto;
 import com.roomix.api.dto.response.PaymentGatewayStatusDto;
 import com.roomix.api.dto.response.PaymentStatusDto;
 import com.roomix.api.entity.Payment;
+import com.roomix.api.entity.PaymentRefund;
 import com.roomix.api.entity.Reservation;
 import com.roomix.api.entity.Room;
 import com.roomix.api.entity.User;
@@ -24,6 +25,7 @@ import com.roomix.api.payment.MercadoPagoModels.PreferenceRequest;
 import com.roomix.api.payment.MercadoPagoModels.PreferenceResponse;
 import com.roomix.api.payment.MercadoPagoProperties;
 import com.roomix.api.payment.PaymentReconciler;
+import com.roomix.api.repository.PaymentRefundRepository;
 import com.roomix.api.repository.PaymentRepository;
 import com.roomix.api.repository.ReservationRepository;
 import com.roomix.api.repository.RoomRepository;
@@ -64,6 +66,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final ReservationRepository reservationRepository;
     private final RoomRepository roomRepository;
     private final PaymentRepository paymentRepository;
+    private final PaymentRefundRepository refundRepository;
     private final MercadoPagoClient mercadoPago;
     private final MercadoPagoProperties properties;
     private final PaymentReconciler reconciler;
@@ -173,10 +176,28 @@ public class PaymentServiceImpl implements PaymentService {
                 .failedCount(paymentRepository.countByStatus(PaymentStatus.FAILED))
                 .refundedCount(paymentRepository.countByStatus(PaymentStatus.REFUNDED))
                 .totalCollected(paymentRepository.sumAmountByStatus(PaymentStatus.COMPLETED))
-                .needsRefund(paymentRepository.findByStatusDetailInOrderByUpdatedAtDesc(PaymentReconciler.NEEDS_REFUND_DETAILS)
-                        .stream()
-                        .map(p -> PaymentReconciler.describe(p).status())
+                .needsRefund(refundRepository.findByRefundedAtIsNullOrderByCreatedAtDesc().stream()
+                        .map(PaymentServiceImpl::describeRefund)
                         .toList())
+                .build();
+    }
+
+    /** Un cobro por devolver, con el concepto de su pago y los datos del cobro (no los del último intento). */
+    private static PaymentStatusDto describeRefund(PaymentRefund refund) {
+        PaymentStatusDto concept = PaymentReconciler.describe(refund.getPayment()).status();
+        return PaymentStatusDto.builder()
+                .paymentId(concept.getPaymentId())
+                .purpose(concept.getPurpose())
+                .reservationId(concept.getReservationId())
+                .roomId(concept.getRoomId())
+                .concept(concept.getConcept())
+                .status(PaymentStatus.FAILED)
+                .statusDetail(refund.getReason())
+                .amount(refund.getAmount())
+                .currency(refund.getCurrency())
+                .paymentMethod(refund.getPaymentMethod())
+                .providerPaymentId(refund.getProviderPaymentId())
+                .paidAt(refund.getChargedAt())
                 .build();
     }
 

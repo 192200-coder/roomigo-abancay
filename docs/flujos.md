@@ -41,6 +41,7 @@ Repetir el mismo estado (doble clic) no es un error ni vuelve a notificar.
    - exige que monto y moneda coincidan (si no, `FAILED` con detalle `monto_no_coincide`),
    - exige que la reserva siga `CONFIRMED`: si el propietario la canceló mientras el inquilino pagaba, el cuarto no
      cambia y el pago queda `FAILED` con detalle `reserva_no_vigente`,
+   - un segundo cobro aprobado de algo ya pagado no cambia el pago: queda como `cobro_duplicado` para devolverlo,
    - es idempotente y un pago `COMPLETED` no retrocede por un intento rechazado que llega tarde.
 5. Si quedó `COMPLETED`: el cuarto pasa a `RENTED`, se publica `PaymentCompletedEvent` y se notifica a ambas partes.
 6. El **webhook** es la vía de respaldo (PagoEfectivo se acredita después, o el usuario cierra la pestaña):
@@ -50,9 +51,11 @@ Repetir el mismo estado (doble clic) no es un error ni vuelve a notificar.
 7. Si el comprador vuelve **sin sesión** (venció o entró por otro dominio), el frontend guarda el `payment_id` en
    `sessionStorage`, abre el acceso y lo confirma en cuanto inicia sesión.
 
-**Cobros por reembolsar.** `monto_no_coincide` y `reserva_no_vigente` son cobros que Mercado Pago hizo pero
-RoomiGo no aplicó. Aparecen en *Admin → Pasarela de pagos* hasta que se devuelven desde la cuenta de Mercado Pago;
-el webhook del reembolso los pasa a `REFUNDED`. Un aviso tardío de otro intento no los tapa.
+**Cobros por reembolsar.** `monto_no_coincide`, `reserva_no_vigente` y `cobro_duplicado` son cobros que Mercado
+Pago hizo pero RoomiGo no aplicó. Cada uno se guarda aparte en la tabla `payment_refunds` (V11), así que dos cobros
+de la misma reserva no se tapan entre sí. Aparecen en *Admin → Pasarela de pagos* con su número de operación y el
+monto realmente cobrado hasta que se devuelven desde la cuenta de Mercado Pago; el webhook del reembolso los marca
+como devueltos. Devolver un cobro que no es el aplicado (p. ej. el duplicado) no deshace el pago bueno.
 
 **Pasarela de pagos (admin).** `GET /api/v1/admin/payments/gateway` informa la cuenta que cobra (prueba o real),
 los medios activos, la URL de vuelta, el webhook y su firma, los totales y los cobros por reembolsar. Nunca devuelve
@@ -65,10 +68,15 @@ Mapeo de estados: `approved` → COMPLETED · `pending`/`in_process`/`authorized
 ## 3. Publicación y moderación de un cuarto
 
 1. El propietario registra su inmueble (propiedad) y publica cuartos con precio, depósito, tipo, servicios y fotos.
-2. La publicación queda **`PENDING_APPROVAL`** hasta que el administrador la **aprueba** (`AVAILABLE`, visible en el
-   catálogo) o la **rechaza** con un motivo (`REJECTED`). El propietario recibe una notificación en ambos casos.
-3. El propietario paga la **tarifa de publicación** (S/ 15 por defecto) desde *Mis inmuebles* con el mismo flujo de
-   Mercado Pago.
+2. La publicación queda **`PENDING_APPROVAL`**. El propietario paga la **tarifa de publicación** (S/ 15 por
+   defecto) desde *Mis inmuebles* con el mismo flujo de Mercado Pago.
+3. El administrador la **aprueba** (`AVAILABLE`, visible en el catálogo) o la **rechaza** con un motivo (`REJECTED`).
+   El propietario recibe una notificación en ambos casos. **Solo se aprueba con la tarifa pagada** (decisión del
+   5/12/2026): sin pago, el botón «Aprobar» está desactivado y el backend responde 409.
+
+Los estados de moderación (`PENDING_APPROVAL`, `REJECTED`) solo los asigna el administrador, y sacar una publicación
+de ellos exige la tarifa pagada, sea con «Aprobar», con `PATCH /rooms/{id}/status` o al editar el anuncio. El
+propietario no puede publicarse solo (403).
 
 ## 4. Notificaciones
 

@@ -49,9 +49,17 @@ const ADMIN_PATHS: Record<AdminSection, string> = {
   crud: '',
   pending: 'moderacion',
   reports: 'reportes',
-  wallets: 'billeteras',
+  wallets: 'pasarela-pagos',
   users: 'usuarios',
   explore: 'explorar'
+};
+
+/**
+ * Direcciones antiguas del panel que se siguen aceptando (marcadores, enlaces compartidos). `App` las
+ * reemplaza por la canónica sin agregar historial.
+ */
+const ADMIN_LEGACY_PATHS: Readonly<Record<string, AdminSection>> = {
+  billeteras: 'wallets' // la sección se llamaba «Billeteras QR» hasta el 5/12/2026
 };
 
 const SIMPLE_TABS: Partial<Record<AppTab, string>> = {
@@ -118,7 +126,8 @@ export function urlToView(url: string): Partial<ViewState> & { tab: AppTab } | n
     return owner ? { tab: 'owner-panel', owner } : null;
   }
   if (root === 'admin') {
-    const admin = findSection(ADMIN_PATHS, section);
+    const admin = findSection(ADMIN_PATHS, section)
+      ?? (Object.hasOwn(ADMIN_LEGACY_PATHS, section) ? ADMIN_LEGACY_PATHS[section] : null);
     return admin ? { tab: 'admin-panel', admin } : null;
   }
   return null;

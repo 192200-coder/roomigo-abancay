@@ -358,6 +358,26 @@
   border-color: rgba(245, 158, 11, 0.3);
 }
 
+.pending-fee-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--ui-warning-text, #b45309);
+}
+
+.pending-fee-hint i {
+  margin-top: 2px;
+}
+
+.btn-admin-act:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
 .dashboard-header {
   display: flex;
   flex-shrink: 0;

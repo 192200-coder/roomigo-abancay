@@ -1,6 +1,6 @@
 # Aviso para el equipo: cambios del 3 al 5 de diciembre de 2026
 
-Resumen de lo que entró a `main` desde tu último aporte (PR #5 del 3/12) hasta el PR #33, qué tienes que hacer para
+Resumen de lo que entró a `main` desde tu último aporte (PR #5 del 3/12) hasta el PR #37, qué tienes que hacer para
 ponerte al día y qué cuidar al programar a partir de ahora. El detalle técnico está en el
 [plan de rendimiento](plan-rendimiento-movil.md) y en las [reglas para contribuir](../CONTRIBUTING.md).
 
@@ -16,8 +16,9 @@ npx ng test --watch=false
 cd .. && node scripts/verificar-reglas.mjs
 ```
 
-- **Backend:** no hay migraciones nuevas (la última sigue siendo V10) ni variables nuevas en Render. Basta con
-  compilar de nuevo (`cd api && ./mvnw test`).
+- **Backend:** hay una migración nueva, **V11** (`payment_refunds`, PR #37); Flyway la aplica sola al arrancar. No
+  hay variables nuevas en Render. Basta con compilar de nuevo (`cd api && ./mvnw test`). Si tu rama ya tenía una
+  V11 propia, renómbrala a V12 (ver regla 4 de CONTRIBUTING).
 - Si tienes una rama propia empezada antes del 5/12, actualízala con `main` (`git merge main`) antes de seguir:
   `vercel.json`, `app.config.ts`, `app.ts` y los estilos cambiaron bastante.
 - Ramas que **no** se fusionan: `perf/hidratacion-incremental` (experimento sin mejora, ver punto 4) y
@@ -39,6 +40,18 @@ puede indexar.
 | Prerender del inicio | `/` se arma al compilar (`@angular/ssr`, `outputMode: "static"`) y Angular lo hidrata. Las demás rutas reciben `index.csr.html` (rewrite de `vercel.json`). | #30 |
 | Agentes y CI | `llms.txt` y `.well-known/ard.json`. CI con caché de Maven y reintentos, y control nuevo del prerender (`frontend/scripts/verificar-prerender.mjs`). | #17, #23, #24, #30 |
 | Otros | Barra del carrusel sincronizada, nieve sin reflujo, CLS 0 en el inicio. | #12, #25, #26 |
+
+### Pagos, seguridad y moderación (PR #35–#37)
+
+| Tema | Qué se hizo | PR |
+|---|---|---|
+| Reservas pagadas | Transiciones con 409: una reserva pagada no se cancela sin reembolsar antes en Mercado Pago; un pago que llega para una reserva ya cancelada no alquila el cuarto y queda para devolver (`reserva_no_vigente`). | #35 |
+| Checkout | La preferencia vence a las 24 h, lleva `category_id` y el comprador; si vuelve sin sesión, el pago se confirma al iniciar sesión (`sessionStorage`). | #35 |
+| Pasarela de pagos (admin) | Reemplaza a «Billeteras QR»: cuenta que cobra (prueba o real), medios activos, URLs, webhook y cobros por reembolsar (`GET /api/v1/admin/payments/gateway`). Su dirección ahora es `/admin/pasarela-pagos` (la vieja `/admin/billeteras` redirige). | #35, #37 |
+| Reportes del admin | Los datos de usuario se escapan en el PDF y el Excel (`core/escapar-html.ts`): un título con HTML ya no se ejecuta. | #36 |
+| Cobros por reembolsar | Tabla nueva `payment_refunds` (V11): un registro por cobro, así dos cobros de la misma reserva no se tapan. Los cobros duplicados ahora se listan, y devolverlos ya no deshace el pago bueno. | #37 |
+| Moderación | **Solo se aprueba un anuncio con la tarifa de publicación pagada** (409 si no). El propietario ya no puede publicarse solo cambiando el estado (403). | #37 |
+| Permisos del admin | `RoomServiceImpl` comparaba el rol (enum) con el texto `"ROLE_ADMIN"` y nunca reconocía al admin: editar o borrar anuncios ajenos desde el panel respondía 401. Corregido. | #37 |
 
 ## 3. Qué cuidar al programar ahora
 
@@ -73,6 +86,14 @@ todo. Lo nuevo de estos días:
    navegador corrige los adornos al hidratar; no hace falta volver a publicar.
 9. **Probar el inicio:** en escritorio **y** a 412 px de ancho, en claro y oscuro, con y sin sesión. El salto de
    0,79 de CLS de estos días solo se veía en escritorio.
+10. **Pagos:** el estado de un pago solo lo cambia `PaymentReconciler` (webhook y vuelta del comprador). No marques
+    pagos ni `publicationFeePaid` a mano en otro lado. Para probar, la cuenta configurada es **de prueba** (la
+    sección Pasarela de pagos lo indica).
+11. **Estado de un anuncio:** pasa siempre por `changeStatus()` de `RoomServiceImpl` (aprobación con tarifa pagada,
+    estados de moderación solo del admin). Para saber si alguien es admin, compara con `UserRole.ROLE_ADMIN`, no
+    con un texto.
+12. **Colores fijos a propósito** (p. ej. blanco sobre una foto, igual en ambos temas): agrega
+    `/* color-fijo: motivo */` en la misma línea y `tokenizar-colores.py --report` lo deja pasar.
 
 ## 4. Decisiones tomadas y cosas archivadas
 
