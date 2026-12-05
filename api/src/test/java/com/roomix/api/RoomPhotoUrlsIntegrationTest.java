@@ -247,14 +247,66 @@ class RoomPhotoUrlsIntegrationTest {
         // Un ancho no permitido no genera tamaños a pedido: devuelve la original.
         mockMvc.perform(get(url + "&w=333")).andExpect(content().bytes(big));
 
-        // Una foto ya angosta no se agranda ni se recodifica.
+        // Una foto ya angosta no se agranda; si no se puede leer, sale tal cual.
         long small = publishWithInlinePhotos();
         String smallUrl = JsonPath.read(mockMvc.perform(get("/api/v1/rooms/" + small)).andReturn().getResponse().getContentAsString(),
                 "$.data.photos[0].url");
         mockMvc.perform(get(smallUrl + "&w=480")).andExpect(content().bytes(FACADE));
     }
 
+    @Test
+    void narrowButHeavyPhotosAreRecompressedAndLightOnesKeptAsIs() throws Exception {
+        // 720 px, ya más angosta que 800, pero guardada casi sin compresión (como una subida real de 158 kB)
+        byte[] heavy = jpeg(noisyImage(720, 960), 1.0f);
+        String heavyUrl = photoUrlOf(heavy);
+        byte[] served = mockMvc.perform(get(heavyUrl + "&w=800"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("image/jpeg"))
+                .andReturn().getResponse().getContentAsByteArray();
+        assertThat(widthOf(served)).isEqualTo(720);
+        assertThat(served.length).isLessThan((int) (heavy.length * 0.9));
+
+        // Una ya liviana no se recodifica (no se pierde calidad por nada)
+        byte[] light = jpeg(noisyImage(720, 960), 0.6f);
+        mockMvc.perform(get(photoUrlOf(light) + "&w=800")).andExpect(content().bytes(light));
+    }
+
     // ------------------------------------------------------------------ ayudantes
+
+    private String photoUrlOf(byte[] jpeg) throws Exception {
+        Room room = roomRepository.save(Room.builder().property(property).title("Foto").pricePerMonth(java.math.BigDecimal.TEN)
+                .depositPrice(java.math.BigDecimal.ONE).roomType(RoomType.ROOM).status(RoomStatus.AVAILABLE)
+                .mainImageUrl(inline("image/jpeg", jpeg)).build());
+        return JsonPath.read(mockMvc.perform(get("/api/v1/rooms/" + room.getId())).andReturn().getResponse().getContentAsString(),
+                "$.data.mainImageUrl");
+    }
+
+    private static java.awt.image.BufferedImage noisyImage(int width, int height) {
+        java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(width, height, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        java.util.Random random = new java.util.Random(7);
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int base = (x / 3 + y / 5) % 200;
+                image.setRGB(x, y, new java.awt.Color(base + random.nextInt(40), 120 + random.nextInt(60), 90 + random.nextInt(50)).getRGB());
+            }
+        }
+        return image;
+    }
+
+    private static byte[] jpeg(java.awt.image.BufferedImage image, float quality) throws java.io.IOException {
+        javax.imageio.ImageWriter writer = javax.imageio.ImageIO.getImageWritersByFormatName("jpeg").next();
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        try (javax.imageio.stream.ImageOutputStream stream = javax.imageio.ImageIO.createImageOutputStream(out)) {
+            writer.setOutput(stream);
+            javax.imageio.ImageWriteParam params = writer.getDefaultWriteParam();
+            params.setCompressionMode(javax.imageio.ImageWriteParam.MODE_EXPLICIT);
+            params.setCompressionQuality(quality);
+            writer.write(null, new javax.imageio.IIOImage(image, null, null), params);
+        } finally {
+            writer.dispose();
+        }
+        return out.toByteArray();
+    }
 
     private static byte[] realJpeg(int width, int height) throws java.io.IOException {
         java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(width, height, java.awt.image.BufferedImage.TYPE_INT_RGB);

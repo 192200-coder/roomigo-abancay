@@ -1,7 +1,7 @@
 # Lo que solo puede hacer el dueño de las cuentas
 
 Acciones en paneles externos que no se pueden automatizar desde el repositorio. Todo es **gratis**; las reglas
-de abajo evitan cualquier cobro. Actualizado el 30 de noviembre de 2026.
+de abajo evitan cualquier cobro. Actualizado el 5 de diciembre de 2026.
 
 ## Reglas para no pagar nunca
 
@@ -23,7 +23,7 @@ de abajo evitan cualquier cobro. Actualizado el 30 de noviembre de 2026.
 
 ## Para hacer primero (orden sugerido)
 
-1. [ ] **Search Console, el 1/12** (el cupo de «Solicitar indexación» se agotó el 30/11 y se renueva cada día):
+1. [ ] **Search Console** (el cupo de «Solicitar indexación» se renueva cada día):
    - El 30/11, «Probar URL publicada» del inicio salió **«La página se puede indexar»**, con los inmuebles en la
      captura y la canónica declarada. Ya no falta nada en el sitio; solo pedir la indexación y esperar.
    - **Inspección de URLs** → `https://roomigo-abancay-4u1s.vercel.app/` → **Solicitar indexación**. Si queda cupo,
@@ -32,8 +32,9 @@ de abajo evitan cualquier cobro. Actualizado el 30 de noviembre de 2026.
      sigue la fila `/` enviada por error, bórrala (clic en la fila → **⋮** → **Eliminar sitemap**).
    - Google puede tardar desde días hasta un par de semanas en indexar un sitio nuevo en `vercel.app`.
 2. [ ] **Avisar a Roi** (y al resto del equipo):
-   - Que haga `git switch main && git pull` antes de seguir, y que **lea [`CONTRIBUTING.md`](../CONTRIBUTING.md)**:
-     ramas + pull request, nunca `git push --force` a `main`.
+   - Que haga `git switch main && git pull` antes de seguir, y que **lea el [aviso del 5/12](aviso-companero-5dic.md)**
+     (qué cambió hasta el PR #39, `npm ci`, migración V11, 12 cuidados nuevos) y
+     [`CONTRIBUTING.md`](../CONTRIBUTING.md): ramas + pull request, nunca `git push --force` a `main`.
    - Que **cambie el secreto JWT** de su backend: la clave fija de su rama es pública.
 3. [ ] **Decidir si se protege `main`** en GitHub (**Settings → Branches → Add rule** → `main` → *Require a pull
    request before merging* y dejar desmarcado *Allow force pushes*). El 30/11 se decidió esperar. Mientras tanto, el
@@ -111,25 +112,49 @@ de abajo evitan cualquier cobro. Actualizado el 30 de noviembre de 2026.
 
 ## Próxima sesión (trabajo de código)
 
-> **Empezar aquí (cierre del 5/12, noche):** `main` = PR #38. Pagos: los PR #35–#37 están desplegados (cobros por
-> reembolsar en `payment_refunds`, V11 aplicada; solo se aprueban anuncios con la tarifa pagada). **Pospuesto por
-> decisión del dueño:** pasar a la cuenta real de Mercado Pago (en Render, `MP_ACCESS_TOKEN` y `MP_WEBHOOK_SECRET` de
-> la aplicación real; la sección *Pasarela de pagos* debe decir «Cuenta real»).
->
-> El plan de rendimiento quedó cerrado
-> por ahora: PageSpeed móvil del inicio **97** (accesibilidad, recomendaciones y SEO 100; agentes 4/4) y Search
-> Console dice «La URL está disponible para Google». Las opciones B y C del prerender y la hidratación incremental
-> están **archivadas** (ver el [plan](plan-rendimiento-movil.md)). El compañero debe leer el
+> **Empezar aquí (cierre del 5/12, noche):** `main` = PR #39, desplegado en Vercel y Render, CI en verde
+> (backend 91 pruebas, frontend 34). No hay PRs abiertos. Pagos (#35–#37), reportes del admin (#36), huella de V11
+> (#38) y mejoras de PageSpeed (#39) están en producción. El compañero debe leer el
 > [aviso del 5/12](aviso-companero-5dic.md) al hacer pull.
->
-> Pendientes de código, sin prisa y de bajo riesgo (del informe de PageSpeed del 5/12):
-> 1. Caché de `/images` y `/figma` (hoy 7 días porque los nombres no tienen huella; ~48 KiB).
-> 2. Entrega de imágenes (~48 KiB).
-> 3. JS sin usar (~68 KiB) y CSS sin usar (~15 KiB).
-> 4. ~70 ms de bloqueo del primer pintado.
->
-> Medir desde la web de PageSpeed: la API de PSI falló a rachas con `net::ERR_CONNECTION_FAILED` hacia
-> `*.vercel.app`. Al medir, anotar el `benchmarkIndex` de cada corrida (tabla «Seguimiento» del plan).
+
+### Pendientes de código, por prioridad
+
+1. **Medir PageSpeed tras el PR #39** desde la web (pagespeed.web.dev; la API de PSI falla a rachas con
+   `net::ERR_CONNECTION_FAILED` hacia `*.vercel.app`). Anotar la mediana de 3 y el `benchmarkIndex` en la tabla
+   «Seguimiento» del [plan](plan-rendimiento-movil.md). Referencia antes del #39: inicio 97.
+2. **Pospuesto por decisión del dueño — cuenta real de Mercado Pago.** En Render, `MP_ACCESS_TOKEN` y
+   `MP_WEBHOOK_SECRET` de la aplicación real; reiniciar y comprobar que *Admin → Pasarela de pagos* diga «Cuenta
+   real». No hace falta tocar código. Ver la regla 5 de arriba: hasta entonces, solo credenciales de prueba.
+3. Opcional, riesgo medio — **JS sin usar (~68 KiB)** en el trozo principal: casi todo es `App` (`app.ts`, ~2000
+   líneas), que concentra la lógica de paneles y modales. Bajarlo exige repartir esa lógica en servicios o
+   componentes diferidos; no compensa mientras el inicio siga en 97.
+4. Opcional: adaptar el **rediseño del modal de acceso** de Roi a nuestro flujo (sin OTP ni Supabase Auth).
+5. Opcional: verificación de correo **opcional** como `V12__…`, enviando el código con Brevo (ya integrado).
+
+### Decidido o archivado (no retomar sin que el equipo lo pida)
+
+- **Prerender de `/buscar` y las fichas (opción B)** y **SSR en cada visita (opción C)**: archivadas el 5/12.
+- **Hidratación incremental:** probada y descartada (rama `perf/hidratacion-incremental`, sin fusionar).
+- **Recomprimir las fotos estáticas del sitio:** probado el 5/12 con `sharp`: −2 % sin perder calidad, −10 % con
+  pérdida visible. Ya están bien comprimidas; lo que marca Lighthouse en «entrega de imágenes» es sobre todo la
+  densidad de pantalla del celular que simula (1,75×), no peso de más.
+- **CSS crítico en línea (`inlineCritical`)**: sigue apagado porque carga el resto con un `onload` en línea que la
+  CSP bloquea.
+
+### Hecho el 5/12 (PR #39: mejoras de PageSpeed)
+
+- **Caché de un año para las fotos estáticas:** el `srcset` pide las WebP con `?v=<huella>` (la arma
+  `scripts/optimizar-imagenes.mjs` en `imagenes-responsivas.generated.ts`) y `vercel.json` responde `immutable` a
+  `/images/*.webp` con `?v`. Sin `?v` siguen los 7 días. Los SVG de `/figma` (menos de 1 kB cada uno) se quedan en
+  7 días.
+- **Menos CSS que frena el primer pintado:** `leaflet.css` salió de la hoja global (42 → 31 kB; 6,9 kB comprimida) y
+  llega con el mapa (`LeafletStylesComponent`).
+- **Precarga de la portada quitada de `index.html`:** el inicio prerenderizado ya trae la `<img>` con
+  `fetchpriority="high"`; su hash salió de la CSP.
+- **Fotos subidas poco comprimidas:** si una foto ya es más angosta que el ancho pedido, la API la recodifica a JPEG
+  cuando así pesa al menos un 10 % menos (la del inmueble 29, de 720 px, pesaba 158 kB).
+
+### Historial
 
 Estado al cierre del 5/12: `main` = `origin/main`, desplegado en Vercel y Render, pruebas en verde y check de reglas en
 verde. CI comprueba además que la fuente de íconos recortada esté al día (`node scripts/recortar-iconos.mjs --check`).
@@ -154,11 +179,7 @@ frontend 9) y check de reglas en verde.
    `core/app-ref.ts`: si un componente que usa `App` en su plantilla también lo importan vistas diferidas, debe
    hacer lo mismo, o la app arranca en blanco (NG0919). Medido de nuevo el 3/12: inicio en móvil 82 → 90
    ([`pagespeed-3dic.md`](auditoria/pagespeed-3dic.md)).
-5. Opcional: adaptar el **rediseño del modal de acceso** de Roi a nuestro flujo (sin OTP ni Supabase Auth).
-6. Opcional: verificación de correo **opcional** como `V12__…`, enviando el código con Brevo (ya integrado).
-7. Opcional: prerenderizar las páginas públicas para que el HTML inicial ya traiga contenido (hoy Google lo ve tras
-   ejecutar JavaScript, que es suficiente para indexar).
-8. ✅ **Sesión en cookie `HttpOnly` (30/11):** `roomigo_session` (`Secure`, `SameSite=Lax`, `Path=/api`) la emiten el
+5. ✅ **Sesión en cookie `HttpOnly` (30/11):** `roomigo_session` (`Secure`, `SameSite=Lax`, `Path=/api`) la emiten el
    ingreso, el registro, Google y el cambio de contraseña; `POST /api/v1/auth/logout` la borra. Con la cookie, las
    escrituras exigen `X-Requested-With` (CSRF). El `Bearer` sigue valiendo para Swagger y `scripts/datos-demo.mjs`.
    Al desplegar, las sesiones abiertas se cierran una vez (guardaban el token en `localStorage`). Regla 10 de
