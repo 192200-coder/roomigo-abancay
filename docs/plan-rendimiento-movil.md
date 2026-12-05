@@ -72,6 +72,14 @@ en paralelo y quedan en caché. Es el cambio que más mueve el LCP de búsqueda 
    avise si se usa un ícono que no está.
 5. **Fotos en WebP y varios anchos** (400/800/1200 px) generados una vez con un script; `srcset` + `sizes`, y
    `NgOptimizedImage` con `priority` en la foto principal del carrusel y de la ficha.
+   **Hecho (4/12, PR #13–#15)** con un `srcset` simple, sin `NgOptimizedImage`:
+   - `scripts/optimizar-imagenes.mjs` genera WebP de 480/800/1200 px de `public/images/{landing,demo}` y el índice
+     `core/imagenes-responsivas.generated.ts`.
+   - El pipe `srcset` las usa en el inicio, el catálogo, la ficha y favoritos.
+   - Para las fotos subidas, la API entrega `&w=480|800`. Hoy ahorra poco porque las subidas miden 720 px o menos,
+     pero cubre las futuras de hasta 1600 px.
+   - De paso se corrigió el CLS del inicio (0,178 → 0, PR #12): la lista de beneficios del hero pasaba a dos filas al
+     cargar Plus Jakarta Sans.
 6. **`theme-init.js` en línea** dentro de `index.html`, permitido en la CSP con su hash (un viaje de red menos antes
    del primer pintado). Probar `autoCsp` de Angular para volver a activar el CSS crítico en línea.
 7. **Repartir `app.css`** entre los componentes que de verdad usan cada regla, para que el primer CSS sea más chico.
@@ -104,6 +112,13 @@ Mediana de 3 corridas de PageSpeed Insights móvil (método de `docs/auditoria/p
 |---|---|---|---|---|
 | 4/12, 22:10 | Antes de la fase 1 | 67 · LCP 6,6 s · 2 171 kB (59/67/73) | 75 · LCP 6,1 s · 1 607 kB | 74 · LCP 6,6 s · 1 217 kB |
 | 4/12, 22:30 | Después de la fase 1 (PR #9) | **79** · LCP **4,0 s** · 2 173 kB (70/79/79) | **82** · LCP **4,2 s** · 1 610 kB | **79** · LCP **5,0 s** · 858 kB |
+| 4/12, 22:45 | CLS + fotos WebP (PR #12, #13) | **88** · LCP 3,8 s · CLS 0 (85/88/88) | **87** · LCP 3,9 s (92/79/87) | **82** · LCP 4,5 s (82/82/84) |
+| 4/12, 23:10 | Fotos subidas con `&w=` (PR #14, #15) | 85 (88/81/85)* | 83 (99/83/83)* | 81 (82/81/79)* |
+
+\* En estas corridas el servidor de PageSpeed fue unas 2,4 veces más lento (`benchmarkIndex` ~450–500, contra ~1 070
+en las de las 22:45). Con el mismo código, el inicio dio 88 en un servidor rápido y 81 en uno lento. **Al comparar,
+anotar el `benchmarkIndex`** (`lighthouseResult.environment.benchmarkIndex`) y no tomar una baja como retroceso si
+cambió el servidor.
 
 Antes de la fase 1, lo más pesado del inicio y de la búsqueda era el JSON del listado (313 kB comprimido, por las fotos
 en base64). Después venían el paquete principal (224 kB), las fotos demo en JPEG de 130–200 kB (fase 2, punto 5) y la
@@ -114,3 +129,7 @@ fotos tienen URL propia y el CDN de Vercel las guarda (`X-Vercel-Cache: HIT` des
 esperan a Render. El peso total del inicio no baja porque las fotos ahora se cuentan aparte; ya no bloquean el
 JSON. Lo que más pesa ahora es lo de la fase 2: el paquete principal (224 kB), las fotos en JPEG de 100–200 kB
 (demo, barrios y portadas subidas, sin `srcset`) y la fuente de íconos (156 kB).
+
+Después de la fase 2 (imágenes), lo que queda por hacer es: la fuente de íconos (156 kB, punto 4), `theme-init.js` en
+línea (punto 6), repartir `app.css` (punto 7) y bajar el paquete inicial, que está en 999,8 kB, al borde del
+presupuesto de 1 MB.
