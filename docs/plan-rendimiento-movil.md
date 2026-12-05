@@ -182,6 +182,32 @@ datos al compilar; C: SSR en cada visita con funciones de Vercel. Se decide B co
   Repartirlos para que el HTML solo traiga los del inicio.
 - Después: decidir la opción B (prerender de `/buscar` y fichas) con números firmes.
 
+**Comparación con la red y la CPU limitadas (5/12, tarde).** PSI siguió fallando (`FAILED_DOCUMENT_REQUEST` casi
+siempre, también con corridas espaciadas cada 2 minutos y en `/buscar`), así que se midió en Edge real contra
+producción, en 412 px, con 4G lento (150 ms de RTT, 1,6 Mbps), la CPU ×4 y sin caché, 4 corridas por versión.
+`/index.csr.html` es el mismo inicio armado solo en el navegador:
+
+| Inicio | FCP = LCP (portada) | CLS |
+|---|---|---|
+| Prerenderizado (`/`) | 3,6 / 3,7 / 4,0 / 4,3 s (mediana ~3,9 s) | 0–0,0003 |
+| Sin prerender (`/index.csr.html`) | 6,0 / 6,1 / 6,2 / 6,3 s (mediana ~6,2 s) | 0 |
+
+El prerender adelanta la portada **unos 2,3 s**. El FCP de 0,9 s que daba PSI antes era un efecto de su simulación:
+en una carga real, sin prerender, no se pinta nada hasta que corre Angular.
+
+Lo que queda en el camino (cascada de la carga lenta): el HTML llega a los 0,7 s, `styles.css` a los 0,8 s y la
+portada a los 1,4 s, pero el primer pintado es a los 3,6–4,3 s. El cuello es el hilo principal. El paquete inicial
+(720 kB, 197 kB comprimido) llega a los ~2,7 s y, si se ejecuta antes del primer cuadro, la hidratación lo retrasa.
+En una corrida se pintó antes (FCP 2,3 s), así que la carrera existe. Los 108 kB de estilos incrustados están
+repartidos entre los componentes (el mayor es el de `App`, 24 kB) y son los mismos que la versión sin prerender
+inyecta desde el JS: recortarlos rinde poco. Opciones para la siguiente vuelta:
+1. **Hidratación incremental** (`withIncrementalHydration()` + `@defer (hydrate on viewport)` en las secciones de
+   abajo): menos trabajo al arrancar. Exige `withEventReplay()`, que agrega scripts en línea: sus hashes irían a la
+   CSP (`verificar-prerender.mjs` ya avisa si falta alguno).
+2. **Bajar el paquete inicial** (720 kB): mover a trozos diferidos lo que el inicio no usa al pintar.
+3. Opción B (prerender de `/buscar` y fichas): da el mismo salto en esas páginas, pero sus datos quedarían fijos
+   hasta el siguiente despliegue (habría que volver a compilar al publicar o usar ISR con funciones de Vercel).
+
 ## Cómo se mide
 
 - Mismo método que el 3/12: `docs/auditoria/pagespeed-3dic.md` (mediana de 3 corridas por página, URL con parámetro

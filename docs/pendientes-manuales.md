@@ -112,10 +112,11 @@ de abajo evitan cualquier cobro. Actualizado el 30 de noviembre de 2026.
 ## Próxima sesión (trabajo de código)
 
 > **Empezar aquí (5/12, tarde): fase 3, opción A en producción (PR #30)**: el inicio se prerenderiza; verificado
-> en producción. PageSpeed: inicio 97 con servidor rápido y 84–86 con lento (FCP 2,0 s); PSI falló en casi todas las
-> corridas, así que **falta volver a medir** y, si el FCP lento se confirma, sacar del HTML los 111 kB de estilos de
-> componentes que no usa el inicio. Luego decidir la opción B. Detalle en el [plan](plan-rendimiento-movil.md),
-> «Opción A hecha».
+> en producción. Con la red y la CPU limitadas (Edge real) la portada aparece a ~3,9 s frente a ~6,2 s sin
+> prerender. PSI dio inicio 97 con servidor rápido y 84–86 con lento, pero luego falló casi siempre
+> (`FAILED_DOCUMENT_REQUEST`): volver a medir cuando responda. Siguiente vuelta, a elegir: hidratación incremental,
+> bajar el paquete inicial (720 kB) u opción B. Detalle en el [plan](plan-rendimiento-movil.md), «Comparación con la
+> red y la CPU limitadas».
 > PageSpeed móvil hoy: inicio 93, búsqueda 88, ficha 88 (tras el #26); agentes 100. La caché de la API en Vercel
 > (PR #28) ya está en producción.
 >
