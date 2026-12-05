@@ -1,0 +1,18 @@
+# RoomiGo Abancay
+
+> RoomiGo es un sitio para encontrar y publicar habitaciones, minidepartamentos, departamentos y casas en alquiler o venta en Abancay (Apurímac, Perú). Muestra precios en soles, zonas como el Centro, Tamburco y Patibamba, y el contacto directo con los propietarios.
+
+El sitio es una aplicación web: las páginas se arman con JavaScript a partir de la API pública de solo lectura que se indica abajo. Las vistas privadas (paneles de propietario, inquilino y administración, cuenta, favoritos e inicio de sesión) no están pensadas para agentes ni buscadores.
+
+## Páginas
+
+- [Inicio](https://roomigo-abancay-4u1s.vercel.app/): portada con inmuebles destacados y buscador por zona, tipo y presupuesto.
+- [Buscar inmuebles](https://roomigo-abancay-4u1s.vercel.app/buscar): listado completo con filtros (zona, tipo, precio, baño privado, wifi, mascotas).
+- [Mapa del sitio](https://roomigo-abancay-4u1s.vercel.app/sitemap.xml): todas las fichas públicas, una por inmueble, con la forma `/inmueble/{id}`.
+
+## Datos (API pública de solo lectura)
+
+- [Búsqueda de inmuebles](https://roomigo-abancay-4u1s.vercel.app/api/v1/rooms/search?city=Abancay&size=20): JSON paginado; admite `city`, `roomType`, `operation` (`RENT` o `SALE`), `maxPrice`, `page` y `size`.
+- Ficha de un inmueble: `https://roomigo-abancay-4u1s.vercel.app/api/v1/rooms/{id}` (JSON).
+
+La API tiene un límite de solicitudes por minuto; para recorrer el catálogo, pide páginas grandes en lugar de una ficha por vez.
