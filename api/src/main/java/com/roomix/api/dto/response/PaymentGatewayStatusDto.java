@@ -44,7 +44,10 @@ public class PaymentGatewayStatusDto {
     /** Suma de los pagos acreditados (PEN). */
     private BigDecimal totalCollected;
 
-    /** Cobros hechos en Mercado Pago que RoomiGo no aplicó y hay que reembolsar. */
+    /**
+     * Cobros hechos en Mercado Pago que RoomiGo no aplicó y hay que reembolsar: uno por cobro (pueden ser varios
+     * del mismo pago). statusDetail = motivo, providerPaymentId y amount = los del cobro a devolver.
+     */
     private List<PaymentStatusDto> needsRefund;
 
     @Getter

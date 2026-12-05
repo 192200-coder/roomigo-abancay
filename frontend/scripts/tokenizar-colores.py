@@ -5,6 +5,11 @@ solo se definen en html.dark-theme, así que en claro se usa el color original t
 
 Uso (desde frontend/): python scripts/tokenizar-colores.py src [--write] [--report]
 Sin --write solo muestra qué cambiaría. Es idempotente: no toca valores que ya usan var(--ui-*).
+
+Excepciones a propósito:
+- un color que debe ser igual en ambos temas (p. ej. blanco sobre una foto) lleva el comentario
+  /* color-fijo: <motivo> */ en la misma línea de la declaración;
+- las carpetas de SKIP_DIRS (código de terceros, como el subset de Font Awesome) no se revisan.
 """
 import colorsys
 import re
@@ -15,6 +20,9 @@ from pathlib import Path
 ROOT = Path(sys.argv[1])
 WRITE = '--write' in sys.argv
 REPORT = '--report' in sys.argv
+SKIP_DIRS = {'iconos'}
+FIXED_MARK = 'color-fijo'
+EOL_RE = re.compile(r'[\r\n]')  # hay CSS con saltos CR sueltos
 
 COLOR_RE = re.compile(r'#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3,4}\b|rgba?\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*(?:,\s*[\d.]+%?\s*)?\)|\bwhite\b')
 DECL_RE = re.compile(r'(?P<prop>(?<![\w-])(?:color|background(?:-color)?|border(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?(?:-color)?|outline(?:-color)?|fill|stroke|caret-color|text-decoration-color|column-rule-color))\s*:\s*(?P<val>[^;{}]+)')
@@ -176,6 +184,9 @@ def transform(css):
     def repl(m):
         if any(s <= m.start() < e for s, e in comments):
             return m.group(0)
+        line_end = EOL_RE.search(css, m.end())
+        if FIXED_MARK in css[m.end():line_end.start() if line_end else len(css)]:
+            return m.group(0)
         prop = m.group('prop').lower()
         return f"{m.group('prop')}{m.group(0)[len(m.group('prop')):m.start('val') - m.start()]}{transform_value(prop, m.group('val'))}"
 
@@ -184,6 +195,8 @@ def transform(css):
 
 changed = 0
 for path in sorted(ROOT.rglob('*.css')):
+    if SKIP_DIRS.intersection(path.relative_to(ROOT).parts):
+        continue
     css = path.read_bytes().decode('utf-8')
     new = transform(css)
     if new != css:

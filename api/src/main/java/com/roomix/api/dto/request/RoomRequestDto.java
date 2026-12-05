@@ -41,9 +41,11 @@ public class RoomRequestDto {
     @Size(max = 2000, message = "La descripción no puede superar los 2000 caracteres")
     private String description;
 
-    /** Alquiler (por defecto) o venta. */
-    @Builder.Default
-    private ListingOperation operation = ListingOperation.RENT;
+    /**
+     * Alquiler o venta. Al crear, null = alquiler. Al editar, null conserva la operación actual: con un valor por
+     * defecto, editar una publicación en venta sin reenviar este campo la volvía alquiler y fallaba la validación.
+     */
+    private ListingOperation operation;
 
     @Positive(message = "El precio mensual debe ser un valor positivo")
     private BigDecimal pricePerMonth;

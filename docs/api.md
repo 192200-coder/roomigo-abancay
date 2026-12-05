@@ -122,7 +122,7 @@ propia publicación.
 | `GET` | `/api/v1/admin/rooms` | ADMIN | Obtener todas las habitaciones (para gestión de administrador) |
 | `DELETE` | `/api/v1/admin/rooms/{id}` | ADMIN | Eliminar anuncio de habitación permanentemente (Administrador) |
 | `PUT` | `/api/v1/admin/rooms/{id}` | ADMIN | Actualizar anuncio de habitación (Administrador) |
-| `PATCH` | `/api/v1/admin/rooms/{id}/approve` | ADMIN | Aprobar anuncio de habitación y habilitarlo al público |
+| `PATCH` | `/api/v1/admin/rooms/{id}/approve` | ADMIN | Aprobar anuncio de habitación y habilitarlo al público (409 si la tarifa de publicación no está pagada) |
 | `PATCH` | `/api/v1/admin/rooms/{id}/location` | ADMIN | Actualizar manualmente la ubicación de una habitación (Administrador) |
 | `PATCH` | `/api/v1/admin/rooms/{id}/reject` | ADMIN | Rechazar anuncio de habitación |
 | `GET` | `/api/v1/admin/rooms/pending` | ADMIN | Obtener anuncios de habitaciones pendientes de aprobación |

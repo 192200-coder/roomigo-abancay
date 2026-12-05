@@ -3,9 +3,11 @@ package com.roomix.api;
 import tools.jackson.databind.ObjectMapper;
 import com.roomix.api.dto.request.*;
 import com.roomix.api.dto.common.RoomPhotoDto;
+import com.roomix.api.entity.Room;
 import com.roomix.api.entity.enums.PhotoCategory;
 import com.roomix.api.entity.enums.RoomType;
 import com.roomix.api.entity.enums.UserRole;
+import com.roomix.api.repository.RoomRepository;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -48,6 +50,9 @@ class RoomixIntegrationTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private RoomRepository roomRepository;
 
     private static final String OWNER_EMAIL = "carlos.owner." + System.currentTimeMillis() + "@test.com";
     private static final String TENANT_EMAIL = "ana.tenant." + System.currentTimeMillis() + "@test.com";
@@ -263,12 +268,37 @@ class RoomixIntegrationTest {
 
         String adminToken = objectMapper.readTree(adminLoginResult.getResponse().getContentAsString()).path("data").path("accessToken").asText();
 
+        // El propietario no puede aprobarse solo, ni por el cambio de estado ni al editar
+        mockMvc.perform(patch("/api/v1/rooms/" + roomId + "/status").param("status", "AVAILABLE")
+                        .header("Authorization", "Bearer " + ownerToken))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(put("/api/v1/rooms/" + roomId)
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\": \"AVAILABLE\"}"))
+                .andExpect(status().isForbidden());
+
+        // Sin la tarifa de publicación pagada, el administrador tampoco puede aprobarla
+        mockMvc.perform(patch("/api/v1/admin/rooms/" + roomId + "/approve")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isConflict());
+        mockMvc.perform(put("/api/v1/admin/rooms/" + roomId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\": \"AVAILABLE\"}"))
+                .andExpect(status().isConflict());
+
+        // Tarifa acreditada (en producción la marca la conciliación de Mercado Pago)
+        Room room = roomRepository.findById(roomId).orElseThrow();
+        room.setPublicationFeePaid(true);
+        roomRepository.save(room);
+
         // Aprobar la publicación para dejarla en estado AVAILABLE
         mockMvc.perform(patch("/api/v1/admin/rooms/" + roomId + "/approve")
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value("AVAILABLE"))
-                .andExpect(jsonPath("$.data.publicationFeePaid").value(false));
+                .andExpect(jsonPath("$.data.publicationFeePaid").value(true));
     }
 
     @Test

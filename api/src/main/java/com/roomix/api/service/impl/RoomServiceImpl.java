@@ -13,7 +13,9 @@ import com.roomix.api.entity.Property;
 import com.roomix.api.entity.Room;
 import com.roomix.api.entity.RoomImage;
 import com.roomix.api.entity.enums.RoomStatus;
+import com.roomix.api.entity.enums.UserRole;
 import com.roomix.api.exception.BadRequestException;
+import com.roomix.api.exception.ConflictException;
 import com.roomix.api.exception.ResourceNotFoundException;
 import com.roomix.api.exception.UnauthorizedException;
 import com.roomix.api.mapper.RoomMapper;
@@ -25,6 +27,7 @@ import com.roomix.api.service.RoomService;
 import com.roomix.api.event.DomainEvents;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -55,6 +58,9 @@ public class RoomServiceImpl implements RoomService {
     private final VisitRequestRepository visitRequestRepository;
     private final RoomMapper roomMapper;
     private final ApplicationEventPublisher events;
+
+    /** Estados en los que una publicación está en revisión y no se ve en el catálogo. */
+    private static final Set<RoomStatus> MODERATION_STATUSES = EnumSet.of(RoomStatus.PENDING_APPROVAL, RoomStatus.REJECTED);
 
     /** Máximo de fotos por publicación (3 obligatorias + hasta 5 adicionales). */
     static final int MAX_PHOTOS = 8;
@@ -201,12 +207,36 @@ public class RoomServiceImpl implements RoomService {
         if (room.getProperty().getOwner().getEmail().equals(userEmail)) {
             return;
         }
-        User user = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
-        boolean isAdmin = user.getRole() != null && "ROLE_ADMIN".equals(user.getRole().getName());
-        if (!isAdmin) {
+        if (!isAdmin(userEmail)) {
             throw new UnauthorizedException("No posee permisos sobre esta publicación");
         }
+    }
+
+    private boolean isAdmin(String email) {
+        return userRepository.findByEmail(email)
+                .map(u -> u.getRole() != null && u.getRole().getName() == UserRole.ROLE_ADMIN)
+                .orElse(false);
+    }
+
+    /**
+     * Único punto que cambia el estado de una publicación. Una publicación en revisión (pendiente o rechazada)
+     * solo pasa a un estado visible si la aprueba el administrador y la tarifa de publicación ya está pagada;
+     * los estados de moderación solo los asigna el administrador.
+     */
+    private static void changeStatus(Room room, RoomStatus target, boolean admin) {
+        RoomStatus current = room.getStatus();
+        if (target == current) {
+            return;
+        }
+        boolean moderationTarget = MODERATION_STATUSES.contains(target);
+        boolean leavesReview = MODERATION_STATUSES.contains(current) && !moderationTarget;
+        if (!admin && (moderationTarget || leavesReview)) {
+            throw new AccessDeniedException("Solo el administrador aprueba o rechaza publicaciones.");
+        }
+        if (leavesReview && !room.isPublicationFeePaid()) {
+            throw new ConflictException("No se puede aprobar: el propietario aún no pagó la tarifa de publicación.");
+        }
+        room.setStatus(target);
     }
 
     private static boolean hasText(String value) {
@@ -313,7 +343,7 @@ public class RoomServiceImpl implements RoomService {
     public RoomResponseDto approveRoom(Long id, String adminEmail) {
         Room room = roomRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Habitación no encontrada"));
-        room.setStatus(RoomStatus.AVAILABLE);
+        changeStatus(room, RoomStatus.AVAILABLE, true);
         Room saved = roomRepository.save(room);
         events.publishEvent(new DomainEvents.RoomModerated(saved.getId(), true, null));
         return roomMapper.toDto(saved);
@@ -340,19 +370,20 @@ public class RoomServiceImpl implements RoomService {
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
 
         boolean isOwner = room.getProperty().getOwner().getEmail().equals(userEmail);
-        boolean isAdmin = user.getRole() != null && "ROLE_ADMIN".equals(user.getRole().getName());
+        boolean isAdmin = user.getRole() != null && user.getRole().getName() == UserRole.ROLE_ADMIN;
 
         if (!isOwner && !isAdmin) {
             throw new UnauthorizedException("No posee permisos sobre esta habitación");
         }
 
+        RoomStatus newStatus;
         try {
-            RoomStatus newStatus = RoomStatus.valueOf(status.toUpperCase());
-            room.setStatus(newStatus);
-            return roomMapper.toDto(roomRepository.save(room));
+            newStatus = RoomStatus.valueOf(status.toUpperCase());
         } catch (IllegalArgumentException e) {
             throw new BadRequestException("Estado de habitación inválido: " + status);
         }
+        changeStatus(room, newStatus, isAdmin);
+        return roomMapper.toDto(roomRepository.save(room));
     }
 
     @Override
@@ -414,9 +445,15 @@ public class RoomServiceImpl implements RoomService {
             room.setMainImageUrl(resolveOwnPhotoUrl(room, request.getMainImageUrl().trim()));
         }
         if (request.getStatus() != null && !request.getStatus().isBlank()) {
+            RoomStatus requested = null;
             try {
-                room.setStatus(RoomStatus.valueOf(request.getStatus().trim()));
-            } catch (Exception ignored) {}
+                requested = RoomStatus.valueOf(request.getStatus().trim());
+            } catch (IllegalArgumentException ignored) {
+                // Estado desconocido: se conserva el actual (comportamiento anterior).
+            }
+            if (requested != null) {
+                changeStatus(room, requested, isAdmin(userEmail));
+            }
         }
         PropertyCoordinates.apply(room.getProperty(), request.getLatitude(), request.getLongitude());
         return roomMapper.toDto(roomRepository.save(room));
