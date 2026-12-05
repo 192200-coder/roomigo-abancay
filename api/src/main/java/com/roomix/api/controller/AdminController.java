@@ -31,7 +31,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('ADMIN')")
 @SecurityRequirement(name = "BearerAuth")
-@Tag(name = "Administrador General", description = "Endpoints de control y aprobación para la plataforma Roomix Abancay")
+@Tag(name = "Administrador General", description = "Endpoints de control y aprobación para la plataforma RoomiGo Abancay")
 public class AdminController {
 
     private final RoomService roomService;
@@ -94,7 +94,7 @@ public class AdminController {
     }
 
     @GetMapping("/stats")
-    @Operation(summary = "Métricas y estadísticas de la plataforma Roomix Abancay")
+    @Operation(summary = "Métricas y estadísticas de la plataforma RoomiGo Abancay")
     public ResponseEntity<ApiResponseDto<Map<String, Object>>> getAdminStats() {
         long totalRooms = roomRepository.count();
         long pendingRooms = roomRepository.countByStatus(RoomStatus.PENDING_APPROVAL);

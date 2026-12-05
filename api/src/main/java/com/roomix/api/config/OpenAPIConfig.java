@@ -17,11 +17,11 @@ public class OpenAPIConfig {
         final String securitySchemeName = "bearerAuth";
         return new OpenAPI()
                 .info(new Info()
-                        .title("ROOMIX REST API")
+                        .title("ROOMIGO REST API")
                         .version("1.0.0")
                         .description("Documentación oficial de APIs para la plataforma de alquiler de habitaciones ROOMIX.")
                         .contact(new Contact()
-                                .name("Equipo de Desarrollo ROOMIX")
+                                .name("Equipo de Desarrollo ROOMIGO")
                                 .email("soporte@roomix.com")))
                 .addSecurityItem(new SecurityRequirement().addList(securitySchemeName))
                 .components(new Components()
