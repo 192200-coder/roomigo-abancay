@@ -1,3 +1,4 @@
+import { cargarEstilosDiferidos } from './core/estilos-diferidos';
 import { Coordinates } from './core/abancay-location';
 import { AuthModalComponent } from './components/ui/modals/auth-modal/auth-modal.component';
 import { LandingPageComponent } from './components/views/landingpage/landingpage.component';
@@ -538,6 +539,7 @@ export class App implements OnInit {
     this.setupUrlSync();
     this.setupGoogleSignIn();
     this.setupDeferredListing();
+    cargarEstilosDiferidos();
   }
 
   /**

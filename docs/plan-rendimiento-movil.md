@@ -70,6 +70,11 @@ en paralelo y quedan en caché. Es el cambio que más mueve el LCP de búsqueda 
 
 4. **Fuente de íconos recortada** a los íconos usados (156 kB → ~15–20 kB), generada con un script y con prueba que
    avise si se usa un ícono que no está.
+   **Hecho (5/12, PR #18).** `frontend/scripts/recortar-iconos.mjs` (solo Node, sin dependencias) genera
+   `src/iconos/`: el CSS con el núcleo y los íconos usados, y las tres fuentes WOFF2 con solo esos glifos (sólida
+   154,5 → 12,9 kB). Corre en `prebuild`/`prestart`; CI comprueba con `--check` que esté al día, y falla si se usa
+   un ícono que Font Awesome Free no tiene (así apareció `fa-shield-check`, de la versión Pro). CSS inicial
+   102 → 42 kB.
 5. **Fotos en WebP y varios anchos** (400/800/1200 px) generados una vez con un script; `srcset` + `sizes`, y
    `NgOptimizedImage` con `priority` en la foto principal del carrusel y de la ficha.
    **Hecho (4/12, PR #13–#15)** con un `srcset` simple, sin `NgOptimizedImage`:
@@ -82,8 +87,22 @@ en paralelo y quedan en caché. Es el cambio que más mueve el LCP de búsqueda 
      cargar Plus Jakarta Sans.
 6. **`theme-init.js` en línea** dentro de `index.html`, permitido en la CSP con su hash (un viaje de red menos antes
    del primer pintado). Probar `autoCsp` de Angular para volver a activar el CSS crítico en línea.
+   **Hecho (5/12, PR #18)** sin `autoCsp`: `scripts/verificar-reglas.mjs` falla si el script cambia y su hash no
+   está en la CSP. `autoCsp` no sirve tal cual: su hash cambia en cada compilación y la CSP de `vercel.json` es fija.
 7. **Repartir `app.css`** entre los componentes que de verdad usan cada regla, para que el primer CSS sea más chico.
    Es el paso más largo; conviene hacerlo por partes.
+   **Hecho (5/12) en dos partes.** Las hojas de `App` (encapsulación `None`) viajaban dentro del JS inicial como texto:
+   225 kB de los 873 kB del trozo principal.
+   - PR #19: se borraron 150 kB de reglas cuyas clases no aparecen en ninguna plantilla ni TS.
+   - PR #20: las reglas que solo pueden aplicarse dentro de modales y paneles pasan a `src/app/estilos-diferidos.css`,
+     una hoja aparte (`"inject": false`) que `core/estilos-diferidos.ts` pide al arrancar con `media="print"` (sin
+     frenar el pintado) y activa al cargar. Va justo después de la hoja global y antes de los estilos de `App`; las
+     reglas que podrían cambiar de ganador por ese cambio de orden se quedan en `app.css`.
+   - Se comprobó volcando el estilo calculado de cada elemento antes y después: páginas públicas, ingreso, cuenta,
+     favoritos y los paneles de propietario e inquilino con sus subpestañas, a 412 y 1280 px. El panel de
+     administración no se cubrió (necesita la cuenta real).
+   - Carga inicial 939,4 → 748 kB. Regla nueva: los estilos de un modal o panel van en su componente o en
+     `estilos-diferidos.css`, no en `app.css`.
 
 ### Fase 3: que el HTML ya traiga el contenido (estructural, 2+ sesiones)
 
@@ -114,6 +133,7 @@ Mediana de 3 corridas de PageSpeed Insights móvil (método de `docs/auditoria/p
 | 4/12, 22:30 | Después de la fase 1 (PR #9) | **79** · LCP **4,0 s** · 2 173 kB (70/79/79) | **82** · LCP **4,2 s** · 1 610 kB | **79** · LCP **5,0 s** · 858 kB |
 | 4/12, 22:45 | CLS + fotos WebP (PR #12, #13) | **88** · LCP 3,8 s · CLS 0 (85/88/88) | **87** · LCP 3,9 s (92/79/87) | **82** · LCP 4,5 s (82/82/84) |
 | 4/12, 23:10 | Fotos subidas con `&w=` (PR #14, #15) | 85 (88/81/85)* | 83 (99/83/83)* | 81 (82/81/79)* |
+| 5/12, 00:00 | Íconos recortados y tema en línea (PR #18) | **90** · LCP 3,4 s · FCP 0,8 s (92/87/90) | **92** · LCP 3,3 s (92/92/94) | **88** · LCP 3,9 s (90/83/88) |
 
 \* En estas corridas el servidor de PageSpeed fue unas 2,4 veces más lento (`benchmarkIndex` ~450–500, contra ~1 070
 en las de las 22:45). Con el mismo código, el inicio dio 88 en un servidor rápido y 81 en uno lento. **Al comparar,
@@ -133,3 +153,5 @@ JSON. Lo que más pesa ahora es lo de la fase 2: el paquete principal (224 kB), 
 Después de la fase 2 (imágenes), lo que queda por hacer es: la fuente de íconos (156 kB, punto 4), `theme-init.js` en
 línea (punto 6), repartir `app.css` (punto 7) y bajar el paquete inicial, que está en 999,8 kB, al borde del
 presupuesto de 1 MB.
+
+Tras la parte 2 (PR #18–#20) ya no queda nada grande de la fase 2: CLS 0, FCP 0,8 s y TBT bajo en las tres páginas. Lo que frena es el LCP (3,3–3,9 s): la foto principal no se pide hasta que Angular arranca y pinta. Eso lo resuelve la fase 3 (prerenderizar el HTML).
