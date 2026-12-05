@@ -103,7 +103,14 @@ Mediana de 3 corridas de PageSpeed Insights móvil (método de `docs/auditoria/p
 | Fecha | Momento | Inicio | Búsqueda | Ficha 30 |
 |---|---|---|---|---|
 | 4/12, 22:10 | Antes de la fase 1 | 67 · LCP 6,6 s · 2 171 kB (59/67/73) | 75 · LCP 6,1 s · 1 607 kB | 74 · LCP 6,6 s · 1 217 kB |
+| 4/12, 22:30 | Después de la fase 1 (PR #9) | **79** · LCP **4,0 s** · 2 173 kB (70/79/79) | **82** · LCP **4,2 s** · 1 610 kB | **79** · LCP **5,0 s** · 858 kB |
 
 Antes de la fase 1, lo más pesado del inicio y de la búsqueda era el JSON del listado (313 kB comprimido, por las fotos
 en base64). Después venían el paquete principal (224 kB), las fotos demo en JPEG de 130–200 kB (fase 2, punto 5) y la
-fuente de íconos (156 kB, fase 2, punto 4).
+fuente de íconos (156 kB, fase 2, punto 4).
+
+Después de la fase 1 el listado pesa 3,6 kB comprimido (antes 320 kB) y la ficha 30 pesa 1,1 kB (antes 197 kB). Las
+fotos tienen URL propia y el CDN de Vercel las guarda (`X-Vercel-Cache: HIT` desde la segunda visita), así que no
+esperan a Render. El peso total del inicio no baja porque las fotos ahora se cuentan aparte; ya no bloquean el
+JSON. Lo que más pesa ahora es lo de la fase 2: el paquete principal (224 kB), las fotos en JPEG de 100–200 kB
+(demo, barrios y portadas subidas, sin `srcset`) y la fuente de íconos (156 kB).
