@@ -99,8 +99,7 @@ en paralelo y quedan en caché. Es el cambio que más mueve el LCP de búsqueda 
      frenar el pintado) y activa al cargar. Va justo después de la hoja global y antes de los estilos de `App`; las
      reglas que podrían cambiar de ganador por ese cambio de orden se quedan en `app.css`.
    - Se comprobó volcando el estilo calculado de cada elemento antes y después: páginas públicas, ingreso, cuenta,
-     favoritos y los paneles de propietario e inquilino con sus subpestañas, a 412 y 1280 px. El panel de
-     administración no se cubrió (necesita la cuenta real).
+     favoritos y los paneles de propietario e inquilino con sus subpestañas, a 412 y 1280 px; y las cinco secciones del panel de administración a 412 px (a 1280 px Edge sin interfaz se cuelga en ese panel).
    - Carga inicial 939,4 → 748 kB. Regla nueva: los estilos de un modal o panel van en su componente o en
      `estilos-diferidos.css`, no en `app.css`.
 
@@ -134,6 +133,7 @@ Mediana de 3 corridas de PageSpeed Insights móvil (método de `docs/auditoria/p
 | 4/12, 22:45 | CLS + fotos WebP (PR #12, #13) | **88** · LCP 3,8 s · CLS 0 (85/88/88) | **87** · LCP 3,9 s (92/79/87) | **82** · LCP 4,5 s (82/82/84) |
 | 4/12, 23:10 | Fotos subidas con `&w=` (PR #14, #15) | 85 (88/81/85)* | 83 (99/83/83)* | 81 (82/81/79)* |
 | 5/12, 00:00 | Íconos recortados y tema en línea (PR #18) | **90** · LCP 3,4 s · FCP 0,8 s (92/87/90) | **92** · LCP 3,3 s (92/92/94) | **88** · LCP 3,9 s (90/83/88) |
+| 5/12, 01:30 | CSS sin uso y estilos diferidos (PR #19, #20) | 79–81 · LCP 4,9–5,6 s (13 corridas: 68–93) | 85–88 · LCP 3,8–4,4 s | 84–89 · LCP 3,7–4,0 s |
 
 \* En estas corridas el servidor de PageSpeed fue unas 2,4 veces más lento (`benchmarkIndex` ~450–500, contra ~1 070
 en las de las 22:45). Con el mismo código, el inicio dio 88 en un servidor rápido y 81 en uno lento. **Al comparar,
@@ -155,3 +155,9 @@ línea (punto 6), repartir `app.css` (punto 7) y bajar el paquete inicial, que e
 presupuesto de 1 MB.
 
 Tras la parte 2 (PR #18–#20) ya no queda nada grande de la fase 2: CLS 0, FCP 0,8 s y TBT bajo en las tres páginas. Lo que frena es el LCP (3,3–3,9 s): la foto principal no se pide hasta que Angular arranca y pinta. Eso lo resuelve la fase 3 (prerenderizar el HTML).
+
+**Ojo con el inicio (5/12).** Tras el #19 y el #20, el inicio midió ~80 (tras el #18 había dado 90) y la búsqueda ~87 (92); la ficha quedó igual (~88). Lo que se sabe:
+- El carrusel del inicio **baraja los inmuebles al azar en cada carga** (`landing-hero.component.ts`, `shuffle`): el LCP es una foto distinta en cada corrida (a veces una imagen del sitio de 20 kB, a veces una foto subida de 155 kB), y no siempre la que lleva `fetchpriority="high"`. PageSpeed lo marca: «fetchpriority=high should be applied». Eso explica la dispersión (68–93), pero no seguro toda la baja.
+- Cada despliegue vacía la caché de Vercel, incluidas las fotos de `/api/.../photos`; las primeras visitas las piden a Render.
+- No se pudo descartar del todo el efecto de `estilos-diferidos.css` (16,6 kB con prioridad mínima). Para salir de dudas: quitar la llamada a `cargarEstilosDiferidos()` en una rama de prueba y medir igual.
+- Arreglo propuesto (rápido): que el carrusel no baraje en la primera diapositiva, o que la primera sea siempre una imagen del sitio liviana con `fetchpriority="high"`, y que la reproducción automática no empiece hasta después de la carga.
