@@ -58,6 +58,8 @@
 .rg-signin-welcome__image {
   display: block;
   width: 100%;
+  /* El alto lo dan min/max-height y la proporción de la foto, no el atributo height del <img> */
+  height: auto;
   min-height: 210px;
   flex: 1;
   object-fit: cover;

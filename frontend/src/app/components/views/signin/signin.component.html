@@ -4,9 +4,9 @@
       <span class="rg-signin-welcome__badge">TU ESPACIO EN ROOMIGO</span>
       <h1>Un hogar para tus próximos planes.</h1>
       <p>Vuelve a tus favoritos, conversa y organiza tus alquileres desde un panel hecho para tu cuenta.</p>
-      <img class="rg-signin-welcome__image" src="/figma/auth/login-room.jpeg" alt="Sala acogedora en una vivienda de Abancay">
+      <img class="rg-signin-welcome__image" src="/figma/auth/login-room.jpeg" width="1200" height="509" alt="Sala acogedora en una vivienda de Abancay">
       <p class="rg-signin-welcome__note">
-        <img src="/figma/auth/shield-check.svg" alt="">
+        <img src="/figma/auth/shield-check.svg" width="20" height="20" alt="">
         Tu modo de uso define tu panel. Puedes cambiarlo cuando quieras en Configuración.
       </p>
     </aside>
@@ -43,7 +43,7 @@
       <label class="rg-signin-field" for="rg-signin-email">
         <span>Correo electrónico</span>
         <span class="rg-signin-field__input">
-          <img src="/figma/auth/mail.svg" alt="">
+          <img src="/figma/auth/mail.svg" width="20" height="20" alt="">
           <input id="rg-signin-email" name="email" type="email" [(ngModel)]="app.authEmail"
             autocomplete="email" placeholder="tu@correo.com" required>
         </span>
@@ -52,7 +52,7 @@
       <label class="rg-signin-field" for="rg-signin-password">
         <span>Contraseña</span>
         <span class="rg-signin-field__input">
-          <img src="/figma/auth/lock-keyhole.svg" alt="">
+          <img src="/figma/auth/lock-keyhole.svg" width="20" height="20" alt="">
           <input id="rg-signin-password" name="password" [type]="app.showAuthPassword() ? 'text' : 'password'"
             [(ngModel)]="app.authPassword" autocomplete="current-password" placeholder="Tu contraseña" required>
           <button type="button" class="rg-signin-eye" (click)="app.showAuthPassword.set(!app.showAuthPassword())"
@@ -71,7 +71,7 @@
         @if (app.authLoading) {
           <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Iniciando sesión...
         } @else {
-          Iniciar sesión <img src="/figma/auth/arrow-right.svg" alt="">
+          Iniciar sesión <img src="/figma/auth/arrow-right.svg" width="20" height="20" alt="">
         }
       </button>
 
@@ -97,17 +97,17 @@
     </div>
     <div class="rg-signin-roles">
       <article>
-        <img src="/figma/auth/house.svg" alt="">
+        <img src="/figma/auth/house.svg" width="20" height="20" alt="">
         <h3>Panel de inquilino</h3>
         <p>Reservas, solicitudes y gestión de tu estancia.</p>
       </article>
       <article>
-        <img src="/figma/auth/key-round.svg" alt="">
+        <img src="/figma/auth/key-round.svg" width="20" height="20" alt="">
         <h3>Panel de propietario</h3>
         <p>Publicaciones, solicitudes e ingresos de tus inmuebles.</p>
       </article>
       <article>
-        <img src="/figma/auth/shield-check-role.svg" alt="">
+        <img src="/figma/auth/shield-check-role.svg" width="20" height="20" alt="">
         <h3>Panel de administrador</h3>
         <p>Gestión de publicaciones, usuarios y reportes.</p>
       </article>
