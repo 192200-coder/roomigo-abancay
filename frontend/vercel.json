@@ -10,7 +10,7 @@
       "destination": "https://roomigo-api.onrender.com/api/v1/:path*"
     },
     {
-      "source": "/((?!\\.well-known/).*)",
+      "source": "/(.*)",
       "destination": "/index.html"
     }
   ],

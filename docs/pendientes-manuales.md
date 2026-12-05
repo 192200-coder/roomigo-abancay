@@ -114,11 +114,11 @@ de abajo evitan cualquier cobro. Actualizado el 30 de noviembre de 2026.
 > **Prioridad (al cierre del 5/12):** el [plan de rendimiento en celulares](plan-rendimiento-movil.md). Las fases 1
 > y 2 están hechas (PR #9–#20). Carga inicial 999,8 → 748 kB. PageSpeed móvil: inicio ~80 (varía entre 68 y 93 por el
 > carrusel al azar), búsqueda ~87, ficha ~88. **Empezar por**, en este orden:
-> 1. **Carrusel del inicio:** que la primera diapositiva no se baraje (o sea siempre una imagen liviana del sitio con
->    `fetchpriority="high"`) y que la reproducción automática empiece después de la carga. Medir de nuevo.
-> 2. **Descartar `estilos-diferidos.css`:** rama de prueba sin la llamada a `cargarEstilosDiferidos()` y medir igual.
+> 1. ~~**Carrusel del inicio**~~: hecho en el PR #22 (portada fija con precarga). El inicio volvió a 92, con LCP 3,1 s.
+> 2. ~~**Descartar `estilos-diferidos.css`**~~: ya no hace falta, porque el inicio volvió a 90+ con la hoja diferida.
 > 3. Los hallazgos de PageSpeed del 5/12 que el plan lista en «Pendientes tras la parte 2» (imágenes 393 KiB, caché,
->    150 ms de bloqueo, `width`/`height`, animación no compuesta, `llms.txt` y manifiesto ARD).
+>    150 ms de bloqueo, `width`/`height`, animación no compuesta). `llms.txt` y el manifiesto ARD ya están hechos
+>    (PR #23 y #24).
 > 4. Después, la fase 3 (prerenderizar las páginas públicas).
 >
 > Al medir, anotar el `benchmarkIndex` de cada corrida (ver la tabla «Seguimiento» del plan).

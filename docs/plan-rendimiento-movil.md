@@ -134,8 +134,9 @@ Mediana de 3 corridas de PageSpeed Insights móvil (método de `docs/auditoria/p
 | 4/12, 23:10 | Fotos subidas con `&w=` (PR #14, #15) | 85 (88/81/85)* | 83 (99/83/83)* | 81 (82/81/79)* |
 | 5/12, 00:00 | Íconos recortados y tema en línea (PR #18) | **90** · LCP 3,4 s · FCP 0,8 s (92/87/90) | **92** · LCP 3,3 s (92/92/94) | **88** · LCP 3,9 s (90/83/88) |
 | 5/12, 01:30 | CSS sin uso y estilos diferidos (PR #19, #20) | 79–81 · LCP 4,9–5,6 s (13 corridas: 68–93) | 85–88 · LCP 3,8–4,4 s | 84–89 · LCP 3,7–4,0 s |
+| 5/12, 10:10 | Portada fija en el carrusel y precarga (PR #22) | **92** · LCP **3,1 s** · FCP 0,9 s (89/92/92; bench 396/625/1123) | 82 · LCP 4,2 s (92/77/82; bench 464/355/427)* | 87 · LCP 4,1 s (86/89/87; bench 1320/1136/1090) |
 
-\* En estas corridas el servidor de PageSpeed fue unas 2,4 veces más lento (`benchmarkIndex` ~450–500, contra ~1 070
+\* En las corridas del 4/12, 23:10, el servidor de PageSpeed fue unas 2,4 veces más lento (`benchmarkIndex` ~450–500, contra ~1 070
 en las de las 22:45). Con el mismo código, el inicio dio 88 en un servidor rápido y 81 en uno lento. **Al comparar,
 anotar el `benchmarkIndex`** (`lighthouseResult.environment.benchmarkIndex`) y no tomar una baja como retroceso si
 cambió el servidor.
@@ -162,6 +163,13 @@ Tras la parte 2 (PR #18–#20) ya no queda nada grande de la fase 2: CLS 0, FCP 
 - No se pudo descartar del todo el efecto de `estilos-diferidos.css` (16,6 kB con prioridad mínima). Para salir de dudas: quitar la llamada a `cargarEstilosDiferidos()` en una rama de prueba y medir igual.
 - Arreglo propuesto (rápido): que el carrusel no baraje en la primera diapositiva, o que la primera sea siempre una imagen del sitio liviana con `fetchpriority="high"`, y que la reproducción automática no empiece hasta después de la carga.
 
+**Resuelto con el PR #22 (5/12).** La primera diapositiva es una portada fija (`hero-room`, WebP de 23/47/81 kB) con
+`fetchpriority="high"`. Un script en línea de `index.html` la precarga solo en `/`, y su hash está en la CSP. Mientras
+llega el listado solo se ve la portada (ya no se bajan fotos de respaldo para tirarlas) y la rotación automática
+empieza tras el evento `load`. El inicio volvió a 92 (LCP 3,1 s) aun con servidores lentos de PageSpeed, así que la
+prueba sin `estilos-diferidos.css` ya no hace falta. La búsqueda (82) no cambió con este PR: esas tres corridas
+cayeron en servidores lentos (`benchmarkIndex` 355–464).
+
 ### Pendientes tras la parte 2 (PageSpeed del 5/12, inicio en móvil)
 
 Lo que PageSpeed sigue marcando, para revisar uno por uno en la próxima sesión (cifras de una corrida; cambian con la
@@ -173,12 +181,12 @@ foto que salga en el carrusel):
 | Tiempos de caché eficientes | 35 KiB | Qué recursos salen con caché corta (fotos de `/api/.../photos`, imágenes de `public/`) y si se puede alargar sin romper actualizaciones. |
 | Solicitudes que bloquean el renderizado | 150 ms | La hoja global `styles-*.css`: ver si se puede incrustar lo crítico o dividirla. |
 | Reprocesamiento forzado (*forced reflow*) | — | Lecturas de tamaño (`offsetWidth`, `getBoundingClientRect`) después de escribir estilos; buscar en el carrusel y en `app.ts`. |
-| Desglose y descubrimiento del LCP, árbol de red | — | Lo resuelve el carrusel con primera foto fija y, del todo, la fase 3. |
+| Desglose y descubrimiento del LCP, árbol de red | — | Inicio: resuelto con la portada fija y su precarga (PR #22). Búsqueda y ficha: fase 3. |
 | JS sin usar | 66 KiB | Paquete inicial (703 kB): qué más se puede diferir de `App`. |
 | CSS sin usar | 15 KiB | Lo que queda en `styles.css`/`app.css` que el inicio no usa. |
 | Imágenes sin `width`/`height` | — | Poner tamaño explícito (aunque hoy CLS es 0). |
 | 5 tiempos de usuario | — | Marcas `performance.mark` del código o de librerías; solo informativo. |
 | Animación no compuesta (1 elemento) | — | Animar `transform`/`opacity` en vez de propiedades que repintan. |
 | 1 tarea larga | — | El arranque de Angular; baja con lo que se difiera de `App`. |
-| Visibilidad de agentes: `llms.txt` no sigue las recomendaciones | — | No hay `llms.txt`: Vercel responde a `/llms.txt` con el `index.html` de la app (200, HTML) y eso es lo que se lee. Crear `frontend/public/llms.txt` en Markdown (título `#`, resumen `>`, secciones con enlaces) o hacer que la ruta dé 404. |
-| Visibilidad de agentes: el manifiesto ARD no es válido | — | Probablemente la misma causa: la ruta del manifiesto también devuelve el `index.html`. Ver qué URL pide PageSpeed y crear el archivo o devolver 404 (en `vercel.json`, sin tocar `robots.txt`, las canónicas ni el reenvío de `/api`). |
+| Visibilidad de agentes: `llms.txt` no sigue las recomendaciones | — | **Hecho (PR #23):** `frontend/public/llms.txt` en Markdown con título, resumen, páginas públicas, sitemap y la API de solo lectura. |
+| Visibilidad de agentes: el manifiesto ARD no es válido | — | **Hecho (PR #24):** PageSpeed pide `/.well-known/ard.json`. Se sirve un manifiesto vacío (`{"entries": []}`) desde `frontend/public/.well-known/`, porque no publicamos recursos para agentes. Un rewrite que excluía `/.well-known/` no funcionó: Vercel responde el `index.html` en cualquier ruta inexistente. La categoría se mide con `category=agentic-browsing` en la API de PageSpeed (dio 50 antes del cambio). |
