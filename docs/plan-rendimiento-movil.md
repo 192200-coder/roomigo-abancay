@@ -131,6 +131,12 @@ respuesta baja de 0,85 a 0,41 s (medido desde Perú). PageSpeed no lo refleja (s
   estilos de componentes incrustados. La hidratación funcionó sin errores como visitante y con sesión (el encabezado
   pasa a «Kevin»).
 
+> **Decisión del 5/12: las opciones B y C quedan archivadas** («veremos cómo va el desarrollo»). Con A el inicio
+> llegó a 97 en PageSpeed móvil (100 en accesibilidad, recomendaciones y SEO; agentes 4/4) y Search Console confirma
+> que se puede indexar. B dejaría los datos de `/buscar` y las fichas fijos hasta el siguiente despliegue; C (armar
+> cada visita en funciones de Vercel) respondería más lento, con la función y el backend de Render despertando, y
+> cambia el despliegue. Se retoman solo si el equipo lo decide.
+
 **Opción elegida para la próxima sesión: A, prerenderizar solo `/`** (B: también `/buscar` y `/inmueble/:id` con
 datos al compilar; C: SSR en cada visita con funciones de Vercel. Se decide B con números después de A). Pasos:
 1. Partir de `spike/prerender` (o rehacerlo en una rama nueva desde `main` con los mismos cambios).

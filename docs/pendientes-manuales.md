@@ -111,28 +111,20 @@ de abajo evitan cualquier cobro. Actualizado el 30 de noviembre de 2026.
 
 ## Próxima sesión (trabajo de código)
 
-> **Empezar aquí (5/12, tarde): fase 3, opción A en producción (PR #30)**: el inicio se prerenderiza; verificado
-> en producción. Con la red y la CPU limitadas (Edge real) la portada aparece a ~3,9 s frente a ~6,2 s sin
-> prerender. PSI dio inicio 97 con servidor rápido y 84–86 con lento, pero luego falló casi siempre
-> (`FAILED_DOCUMENT_REQUEST`) en casi todas las corridas: **revisar el Firewall de Vercel y la inspección de URL de
-> Search Console** (si Google no puede bajar la página, también se afecta la indexación). La hidratación incremental
-> se probó y no mejoró (rama `perf/hidratacion-incremental`, sin fusionar). Lo que queda: medir en PSI o en un
-> teléfono real antes de optimizar más, y decidir la opción B. Detalle en el [plan](plan-rendimiento-movil.md), «Comparación con la
-> red y la CPU limitadas».
-> PageSpeed móvil hoy: inicio 93, búsqueda 88, ficha 88 (tras el #26); agentes 100. La caché de la API en Vercel
-> (PR #28) ya está en producción.
+> **Empezar aquí (cierre del 5/12):** `main` = PR #33, sin PRs abiertos. El plan de rendimiento quedó cerrado
+> por ahora: PageSpeed móvil del inicio **97** (accesibilidad, recomendaciones y SEO 100; agentes 4/4) y Search
+> Console dice «La URL está disponible para Google». Las opciones B y C del prerender y la hidratación incremental
+> están **archivadas** (ver el [plan](plan-rendimiento-movil.md)). El compañero debe leer el
+> [aviso del 5/12](aviso-companero-5dic.md) al hacer pull.
 >
-> **Prioridad (al cierre del 5/12):** el [plan de rendimiento en celulares](plan-rendimiento-movil.md). Las fases 1
-> y 2 están hechas (PR #9–#20). Carga inicial 999,8 → 748 kB. PageSpeed móvil: inicio ~80 (varía entre 68 y 93 por el
-> carrusel al azar), búsqueda ~87, ficha ~88. **Empezar por**, en este orden:
-> 1. ~~**Carrusel del inicio**~~: hecho en el PR #22 (portada fija con precarga). El inicio volvió a 92, con LCP 3,1 s.
-> 2. ~~**Descartar `estilos-diferidos.css`**~~: ya no hace falta, porque el inicio volvió a 90+ con la hoja diferida.
-> 3. Hallazgos de PageSpeed del 5/12: hechos las imágenes del carrusel, el reflujo forzado y `width`/`height` (PR #26
->    y #27), y `llms.txt` y el manifiesto ARD (PR #23 y #24). Inicio 93, búsqueda 88, ficha 88. Quedan, según el plan
->    («Pendientes tras la parte 2»): caché de `/images` y `/figma`, 110–150 ms de CSS bloqueante y JS sin usar.
-> 4. Fase 3: punto 9 (caché de la API en Vercel) hecho en el PR #28; punto 8 (prerender) ensayado, ver arriba.
+> Pendientes de código, sin prisa y de bajo riesgo (del informe de PageSpeed del 5/12):
+> 1. Caché de `/images` y `/figma` (hoy 7 días porque los nombres no tienen huella; ~48 KiB).
+> 2. Entrega de imágenes (~48 KiB).
+> 3. JS sin usar (~68 KiB) y CSS sin usar (~15 KiB).
+> 4. ~70 ms de bloqueo del primer pintado.
 >
-> Al medir, anotar el `benchmarkIndex` de cada corrida (ver la tabla «Seguimiento» del plan).
+> Medir desde la web de PageSpeed: la API de PSI falló a rachas con `net::ERR_CONNECTION_FAILED` hacia
+> `*.vercel.app`. Al medir, anotar el `benchmarkIndex` de cada corrida (tabla «Seguimiento» del plan).
 
 Estado al cierre del 5/12: `main` = `origin/main`, desplegado en Vercel y Render, pruebas en verde y check de reglas en
 verde. CI comprueba además que la fuente de íconos recortada esté al día (`node scripts/recortar-iconos.mjs --check`).

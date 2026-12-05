@@ -54,6 +54,7 @@ cada pull request. Puedes correrlo en tu equipo con `node scripts/verificar-regl
 | 8 | El acceso sigue el flujo de producción: Google Identity Services contra nuestro backend (`POST /api/v1/auth/google`), registro sin código obligatorio, teléfono opcional y cualquier dominio de correo. | El Supabase Auth de otro proyecto, el OTP sin correo configurado o la restricción de dominios **impiden registrarse** (también a las cuentas demo `@roomix.test`). Si se quiere cambiar, se acuerda antes y se hace opcional. |
 | 9 | Archivos en **UTF-8**. | Guardados con otra codificación, las tildes se dañan («tÃ­tulo» en vez de «título»). |
 | 10 | La sesión del navegador vive en la **cookie HttpOnly `roomigo_session`**: el token no se guarda en `localStorage` y las llamadas al backend usan `HttpClient` (el `authInterceptor` agrega `withCredentials` y `X-Requested-With`), no `fetch` directo. | Un token en `localStorage` lo puede robar cualquier script inyectado. Sin `withCredentials` no viaja la cookie y, sin `X-Requested-With`, el backend trata las escrituras como anónimas (**401**). El `Bearer` sigue valiendo para Swagger y los scripts. |
+| 11 | **El inicio (`/`) se prerenderiza al compilar:** lo que se pinta en él no usa `window`, `document` ni `localStorage` sin `EN_NAVEGADOR` / `leerLocal()` (`core/almacen.ts`) y no pide la API en el servidor. | `ng build` **termina bien igual** y solo escribe `ERROR … is not defined` en el log, pero el HTML sale a medias (el 5/12 la portada salió sin foto). El paso «Inicio prerenderizado completo» del CI (`frontend/scripts/verificar-prerender.mjs`) lo detecta. |
 
 ## Antes de abrir el pull request
 
@@ -61,7 +62,8 @@ El flujo [`pruebas.yml`](.github/workflows/pruebas.yml) corre lo mismo en cada p
 Si sale en rojo, no se fusiona. En tu equipo:
 
 - Backend: `cd api && ./mvnw test`.
-- Frontend: `cd frontend && npx ng build` y `npx ng test --watch=false`.
+- Frontend: `cd frontend && npx ng build` (sin líneas «ERROR» en el log), `node scripts/verificar-prerender.mjs` y
+  `npx ng test --watch=false`.
 - Reglas: `node scripts/verificar-reglas.mjs`.
 - Cambios visuales: pruébalos en el navegador en escritorio y móvil, en tema claro y oscuro (ver `AGENTS.md`).
 
