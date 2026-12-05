@@ -1,4 +1,5 @@
 import { AfterViewInit, Component, ElementRef, NgZone, OnDestroy, ViewChild, signal } from '@angular/core';
+import { readChristmasPaused, saveChristmasPaused } from '../../../seasonal-theme';
 
 interface Flake { x: number; y: number; size: number; speed: number; phase: number; depth: number; }
 
@@ -18,7 +19,7 @@ interface Flake { x: number; y: number; size: number; speed: number; phase: numb
 })
 export class ChristmasEffectsComponent implements AfterViewInit, OnDestroy {
   @ViewChild('snow', { static: true }) canvas!: ElementRef<HTMLCanvasElement>;
-  readonly paused = signal(false);
+  readonly paused = signal(readChristmasPaused());
   private frame = 0; private last = 0; private elapsed = 0; private width = 0; private height = 0;
   private flakes: Flake[] = []; private visible = true; private pointerX = -1000; private pointerY = -1000;
   private readonly reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -36,7 +37,7 @@ export class ChristmasEffectsComponent implements AfterViewInit, OnDestroy {
       this.resize(); this.sync();
     });
   }
-  toggle(): void { this.paused.update(value => !value); this.sync(); }
+  toggle(): void { this.paused.update(value => !value); saveChristmasPaused(this.paused()); this.sync(); }
   private move = (event: PointerEvent): void => {
     if (event.pointerType !== 'mouse') return;
     const rect = this.canvas.nativeElement.getBoundingClientRect();
@@ -77,6 +78,6 @@ export class ChristmasEffectsComponent implements AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     cancelAnimationFrame(this.frame); this.resizeObserver?.disconnect(); this.intersection?.disconnect();
     document.removeEventListener('visibilitychange', this.sync); this.reduced.removeEventListener('change', this.sync); window.removeEventListener('pointermove', this.move);
-    document.body.classList.remove('christmas-motion-paused');
+    // La clase christmas-motion-paused se queda: la pausa también detiene los renos del navbar en las demás páginas.
   }
 }

@@ -89,3 +89,44 @@ Se corrigieron además las tildes dañadas de `RoomRequestDto` («tÃ­tulo», �
 2. Antes de empezar: `git switch main && git pull`, y crear la rama desde ahí.
 3. La próxima migración es **`V11__…`**. Si se quiere el OTP, que sea opcional (que el registro funcione sin
    correo configurado) y que use Brevo, que ya está integrado.
+
+# Revisión del 3 y 4 de diciembre de 2026
+
+Entre el 3/12 (tarde) y el 4/12 (madrugada) llegaron a `main` el PR #5 (avisos rediseñados) y **17 commits subidos
+directo**, sin pull request: reintento del Maven Wrapper en CI, fotos reales de Abancay, Tamburco y Patibamba, arreglos
+del detalle en celular y el tema navideño. Todo compila, las pruebas y el check de reglas pasan, y el sitio publicado
+no muestra errores en consola. Esta vez no hubo force-push.
+
+## Lo que quedó tal cual
+
+| Cambio | Dónde |
+|---|---|
+| Avisos (toasts) con título, botón de cerrar accesible, `role="status"`/`alert` y tokens de modo oscuro | `toast.component.html`, `app.css` |
+| Reintento del Maven Wrapper en el workflow de pruebas | `.github/workflows/pruebas.yml` |
+| Fotos reales de los barrios | `public/images/landing/*` |
+| Botones del detalle que ya no se desbordan en celular; carrusel del inicio sin puntos ni barra en celular, flechas de 44 px | `room-detail-modal.component.css`, `app.css`, `landing-hero*` |
+| Modal de detalle de 600 px con la foto completa (`object-fit: contain`) | `room-detail-modal.component.css` |
+| Tema navideño: gorro en el logo, nieve en canvas, guirnalda, renos en el navbar, botón «Pausar animaciones», respeto de «reducir movimiento» | `christmas-*.ts`, `christmas-theme.css`, `seasonal-theme.ts` |
+
+## Lo que se ajustó, y por qué
+
+| Ajuste | Motivo |
+|---|---|
+| **Fotos de los barrios recomprimidas** a 960 px, JPEG progresivo y sin EXIF (1,3 MB → 427 kB); se borraron las `neighborhood-*.jpg` que ya no se usaban (PR #6) | En celular se descargan al abrir el inicio aunque tengan `loading="lazy"`. Patibamba venía a 4160 px. Los EXIF pueden llevar la ubicación GPS de quien tomó la foto. |
+| **El tema navideño se activa solo** del 1 de diciembre al 6 de enero (`isChristmasSeason`, con prueba) | Con `christmas: true` fijo, en enero había que acordarse de cambiarlo y volver a publicar. Para probar, se puede seguir forzando con `true` o `false`. |
+| **La pausa se recuerda** en `localStorage` (`roomigo-navidad-pausada`) y también detiene los renos en las demás páginas | Antes, al salir del inicio se quitaba la pausa y los renos volvían a moverse en páginas sin botón para detenerlos (WCAG 2.2.2). |
+| **Renos:** tres pasadas (~1 min) y se quedan fuera de vista; en escritorio vuelan por la franja inferior del navbar; ocultos en celular y en los paneles | Cruzaban por encima del logo en celular y del menú («Inicio») en escritorio; en los paneles de trabajo distraen. |
+| **Guirnalda oculta en celular** | Cruzaba el texto «Felices fiestas en Abancay, Perú». |
+| Texto de Patibamba: «Cerca del Tecnológico, CIMAC y ESCOMAPE» | Venía en mayúsculas y sin tilde («Institutos TECNOLOGICO…»). |
+| **Precio del detalle en celular** a todo el ancho, con «/ mes» en la misma línea | `app.css` alinea el encabezado al inicio con `!important` y el precio se pegaba a la garantía («S/ 380Garantía: S/ 200»). Ya pasaba antes de estos cambios. |
+| **Filtros del catálogo en celular:** menús a 14 px y etiquetas a 12 px (16 px solo en Safari de iPhone) | `interface-system.css` fuerza 16 px en todo campo táctil para evitar el zoom de iPhone; junto a etiquetas de 9–10 px se veían enormes y se cortaban («Todas las zona…»). La regla global no se tocó. |
+
+## Para seguir trabajando
+
+1. **Todo cambio entra por pull request**, también los pequeños. El push directo a `main` se salta la revisión, y si
+   dos personas tocan el mismo archivo a la vez, uno pisa al otro. Vercel publica cada commit de `main` al instante.
+2. Antes de empezar: `git switch main && git pull`, y crear la rama desde ahí.
+3. Para el tema de temporada: **no fijar `christmas: true`** en `seasonal-theme.ts`; la fecha ya lo activa sola.
+4. Si una regla global con `!important` (como los 16 px táctiles) choca con un componente, corregirlo en el
+   componente y dejar un comentario con el motivo, en vez de cambiar la regla para todo el sitio.
+5. Sigue pendiente **cambiar el secreto JWT** de tu backend de prueba: la clave fija de tu rama es pública.
