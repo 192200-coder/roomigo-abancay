@@ -25,16 +25,28 @@ public final class RoomPhotoResizer {
     /** Solo estos anchos: cualquier otro valor devuelve la foto original (evita generar tamaños a pedido). */
     public static final Set<Integer> WIDTHS = Set.of(480, 800);
     private static final float JPEG_QUALITY = 0.8f;
+    /** Una foto ya angosta solo se recodifica si así pesa al menos un 10 % menos. */
+    private static final double MIN_SAVING = 0.9;
 
     private RoomPhotoResizer() {
     }
 
-    /** La foto con ese ancho como máximo, en JPEG. Si ya es igual o más angosta (o no se puede leer), la original. */
+    /**
+     * La foto con ese ancho como máximo, en JPEG. Si ya es igual o más angosta, la misma foto recodificada cuando así
+     * pesa bastante menos (algunas subidas llegan poco comprimidas: una de 720 px pesaba 158 kB); si no, o si no se
+     * puede leer, la original.
+     */
     public static RoomPhotoUrls.DecodedPhoto resize(RoomPhotoUrls.DecodedPhoto photo, int maxWidth) {
         try {
             BufferedImage source = ImageIO.read(new ByteArrayInputStream(photo.bytes()));
-            if (source == null || source.getWidth() <= maxWidth) {
+            if (source == null) {
                 return photo;
+            }
+            if (source.getWidth() <= maxWidth) {
+                byte[] recompressed = toJpeg(toRgb(source));
+                return recompressed.length < photo.bytes().length * MIN_SAVING
+                        ? new RoomPhotoUrls.DecodedPhoto("image/jpeg", recompressed)
+                        : photo;
             }
             BufferedImage scaled = scaleDown(source, maxWidth);
             return new RoomPhotoUrls.DecodedPhoto("image/jpeg", toJpeg(scaled));

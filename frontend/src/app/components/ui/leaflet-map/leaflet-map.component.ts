@@ -1,6 +1,7 @@
 import { Component, DestroyRef, ElementRef, afterNextRender, effect, inject, input, output, signal, viewChild } from '@angular/core';
 import type { LatLng, LayerGroup, Map as LeafletMap, Marker } from 'leaflet';
 import { ABANCAY_CENTER, Coordinates } from '../../../core/abancay-location';
+import { LeafletStylesComponent } from './leaflet-styles.component';
 
 export interface MapListing {
   id: number;
@@ -14,7 +15,9 @@ const coordinates = ({ lat, lng }: LatLng): Coordinates => ({ latitude: lat, lon
 
 @Component({
   selector: 'app-leaflet-map',
+  imports: [LeafletStylesComponent],
   template: `
+    <app-leaflet-styles />
     <div #canvas class="leaflet-canvas" [class.is-picker]="editable()" role="region" [attr.aria-label]="label()"></div>
     @if (failed()) { <p class="map-message" role="status">No pudimos cargar el mapa.</p> }
     @else if (!ready()) { <p class="map-message" aria-hidden="true">Cargando mapa…</p> }
