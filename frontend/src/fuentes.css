@@ -68,28 +68,5 @@
   line-gap-override: 0%;
 }
 
-/* Font Awesome 6 (íconos): mismas fuentes del paquete, pero con font-display: swap en vez de block.
-   Estas reglas van después de las del paquete (orden en angular.json) y las reemplazan. */
-@font-face {
-  font-family: 'Font Awesome 6 Free';
-  font-style: normal;
-  font-weight: 900;
-  font-display: swap;
-  src: url('../node_modules/@fortawesome/fontawesome-free/webfonts/fa-solid-900.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Font Awesome 6 Free';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('../node_modules/@fortawesome/fontawesome-free/webfonts/fa-regular-400.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Font Awesome 6 Brands';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('../node_modules/@fortawesome/fontawesome-free/webfonts/fa-brands-400.woff2') format('woff2');
-}
+/* Font Awesome 6 (íconos): sus @font-face están en src/iconos/fontawesome-recortado.css, generado por
+   scripts/recortar-iconos.mjs con solo los íconos que usa la app (y font-display: swap). */
