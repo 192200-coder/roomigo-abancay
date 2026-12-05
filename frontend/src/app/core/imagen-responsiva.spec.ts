@@ -12,8 +12,17 @@ describe('imageSrcset', () => {
     expect(imageSrcset('/images/landing/patibamba-instituto.jpeg')).toContain('/images/landing/patibamba-instituto-480.webp 480w');
   });
 
-  it('no toca fotos subidas, externas ni vacías', () => {
-    expect(imageSrcset('/api/v1/rooms/30/photos/main?v=4a4eecb2')).toBeNull();
+  it('pide a la API versiones de 480 y 800 px de las fotos subidas', () => {
+    expect(imageSrcset('/api/v1/rooms/30/photos/main?v=4a4eecb2')).toBe(
+      '/api/v1/rooms/30/photos/main?v=4a4eecb2&w=480 480w, /api/v1/rooms/30/photos/main?v=4a4eecb2&w=800 800w, ' +
+      '/api/v1/rooms/30/photos/main?v=4a4eecb2 1600w'
+    );
+    expect(imageSrcset('/api/v1/rooms/7/photos/2?v=1e526841')).toContain('/api/v1/rooms/7/photos/2?v=1e526841&w=480 480w');
+    // Sin versión (URL que no armó la API) no se toca.
+    expect(imageSrcset('/api/v1/rooms/7/photos/2')).toBeNull();
+  });
+
+  it('no toca fotos externas, desconocidas ni vacías', () => {
     expect(imageSrcset('https://images.unsplash.com/photo-1?w=800')).toBeNull();
     expect(imageSrcset('/images/demo/no-existe.jpg')).toBeNull();
     expect(imageSrcset(null)).toBeNull();

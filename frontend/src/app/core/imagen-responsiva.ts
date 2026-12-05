@@ -1,14 +1,21 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { IMAGENES_RESPONSIVAS } from './imagenes-responsivas.generated';
 
+/** Foto subida por un usuario, servida por la API (`/api/v1/rooms/{id}/photos/{main|n}?v=...`). */
+const FOTO_SUBIDA = /^\/api\/v1\/rooms\/\d+\/photos\/(main|\d+)\?v=[0-9a-f]+$/;
+
 /**
- * `srcset` con las versiones WebP de una foto estática del sitio (/images/landing/..., /images/demo/...), para que el
- * celular baje la de su tamaño y no el JPEG completo. Devuelve null para las demás (fotos subidas, URLs externas):
- * con `[attr.srcset]` el atributo no se pone y se usa `src` tal cual. Las versiones las genera
- * scripts/optimizar-imagenes.mjs.
+ * `srcset` para que el celular baje la foto del tamaño que necesita y no la completa:
+ * - Fotos estáticas del sitio (/images/landing/..., /images/demo/...): sus versiones WebP, generadas por
+ *   scripts/optimizar-imagenes.mjs.
+ * - Fotos subidas: la API entrega 480 y 800 px con `&w=` (nunca agranda; la original llega hasta 1600 px).
+ * Devuelve null para las demás (URLs externas): con `[attr.srcset]` el atributo no se pone y se usa `src`.
  */
 export function imageSrcset(url: string | null | undefined): string | null {
   if (!url) return null;
+  if (FOTO_SUBIDA.test(url)) {
+    return `${url}&w=480 480w, ${url}&w=800 800w, ${url} 1600w`;
+  }
   const anchos = IMAGENES_RESPONSIVAS[url];
   if (!anchos) return null;
   const base = url.replace(/\.(jpe?g|png)$/i, '');
