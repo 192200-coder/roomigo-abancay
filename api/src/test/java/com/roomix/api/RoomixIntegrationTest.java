@@ -8,6 +8,7 @@ import com.roomix.api.entity.enums.PhotoCategory;
 import com.roomix.api.entity.enums.RoomType;
 import com.roomix.api.entity.enums.UserRole;
 import com.roomix.api.repository.RoomRepository;
+import com.roomix.api.repository.UserRepository;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -53,6 +54,12 @@ class RoomixIntegrationTest {
 
     @Autowired
     private RoomRepository roomRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private com.roomix.api.repository.PlatformSettingsRepository settingsRepository;
 
     private static final String OWNER_EMAIL = "carlos.owner." + System.currentTimeMillis() + "@test.com";
     private static final String TENANT_EMAIL = "ana.tenant." + System.currentTimeMillis() + "@test.com";
@@ -196,6 +203,16 @@ class RoomixIntegrationTest {
     @Test
     @Order(4)
     void shouldCreateRoomAsOwner() throws Exception {
+        // Este flujo prueba el cobro: la primera publicación gratis y la aprobación sin pago (modo de pruebas)
+        // se prueban en PublicationFeeIntegrationTest
+        com.roomix.api.entity.User owner = userRepository.findByEmail(OWNER_EMAIL).orElseThrow();
+        owner.setFreePublicationUsed(true);
+        userRepository.save(owner);
+        settingsRepository.save(com.roomix.api.entity.PlatformSettings.builder()
+                .id(com.roomix.api.entity.PlatformSettings.SINGLETON_ID)
+                .publicationFee(new BigDecimal("3.00")).firstPublicationFree(true).approveRequiresPayment(true)
+                .build());
+
         RoomRequestDto roomRequest = RoomRequestDto.builder()
                 .propertyId(propertyId)
                 .latitude(-12.1245)

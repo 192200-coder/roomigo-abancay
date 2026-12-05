@@ -358,6 +358,38 @@
   line-height: 1.5;
 }
 
+/* Tarifa de la próxima publicación: aviso compacto bajo el texto de revisión */
+.pr-fee {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  color: var(--ui-text-body, #334155);
+  background: var(--ui-tint-accent, rgba(0, 82, 255, 0.06));
+  border: 1px solid var(--ui-border-accent, rgba(0, 82, 255, 0.14));
+  border-radius: 8px;
+}
+
+.pr-fee i {
+  margin-top: 3px;
+  color: var(--ui-accent-text, #1264e8);
+}
+
+.pr-fee-free {
+  background: var(--ui-tint-success, rgba(16, 185, 129, 0.08));
+  border-color: rgba(16, 185, 129, 0.26);
+}
+
+.pr-fee-free i {
+  color: var(--ui-success-text, #047857);
+}
+
+.pr-fee-amount {
+  font-feature-settings: "tnum";
+  font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 640px) {
   .pr-types {
     grid-template-columns: repeat(2, minmax(0, 1fr));

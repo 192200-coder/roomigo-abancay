@@ -54,8 +54,11 @@ public class PaymentReconciler {
     public static final String DETAIL_BOOKING_NOT_ACTIVE = PaymentRefund.REASON_BOOKING_NOT_ACTIVE;
     /** Otro cobro aprobado de un concepto ya pagado: solo se registra en payment_refunds, el pago no cambia. */
     public static final String DETAIL_DUPLICATE = PaymentRefund.REASON_DUPLICATE;
+    /** Mercado Pago cobró una publicación que ya no tenía costo (gratis por la primera o por precio 0). */
+    public static final String DETAIL_PUBLICATION_FREE = PaymentRefund.REASON_PUBLICATION_FREE;
     /** Detalles con los que el pago queda «en revisión» para el comprador hasta que se devuelva el cobro. */
-    public static final Set<String> NEEDS_REFUND_DETAILS = Set.of(DETAIL_AMOUNT_MISMATCH, DETAIL_BOOKING_NOT_ACTIVE);
+    public static final Set<String> NEEDS_REFUND_DETAILS =
+            Set.of(DETAIL_AMOUNT_MISMATCH, DETAIL_BOOKING_NOT_ACTIVE, DETAIL_PUBLICATION_FREE);
 
     private final PaymentRepository paymentRepository;
     private final PaymentRefundRepository refundRepository;
@@ -108,6 +111,10 @@ public class PaymentReconciler {
                 log.error("Mercado Pago cobró {} (pago MP {}) pero la reserva está {}: no se aplica. Requiere reembolso.",
                         payment.getExternalReference(), info.id(), payment.getReservation().getStatus());
                 refundReason = DETAIL_BOOKING_NOT_ACTIVE;
+            } else if (!alreadySettled && publicationAlreadyCovered(payment)) {
+                log.error("Mercado Pago cobró {} (pago MP {}) pero la publicación ya no tenía costo: no se aplica. Requiere reembolso.",
+                        payment.getExternalReference(), info.id());
+                refundReason = DETAIL_PUBLICATION_FREE;
             }
             if (refundReason != null) {
                 recordRefund(payment, info, refundReason);
@@ -213,6 +220,14 @@ public class PaymentReconciler {
     private static boolean bookingStillActive(Payment payment) {
         return payment.getPurpose() != PaymentPurpose.BOOKING
                 || payment.getReservation().getStatus() == ReservationStatus.CONFIRMED;
+    }
+
+    /**
+     * La publicación ya figura pagada sin que este pago se haya aplicado: quedó gratis (primera publicación o
+     * precio 0) mientras el propietario tenía un pago en curso.
+     */
+    private static boolean publicationAlreadyCovered(Payment payment) {
+        return payment.getPurpose() == PaymentPurpose.ROOM_PUBLICATION && payment.getRoom().isPublicationFeePaid();
     }
 
     private void applyCompletedEffects(Payment payment) {

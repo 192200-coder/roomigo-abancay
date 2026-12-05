@@ -23,6 +23,7 @@ import com.roomix.api.mapper.RoomPhotoUrls;
 import com.roomix.api.repository.PropertyRepository;
 import com.roomix.api.repository.RoomRepository;
 import com.roomix.api.repository.specification.RoomSpecification;
+import com.roomix.api.service.PublicationFeeService;
 import com.roomix.api.service.RoomService;
 import com.roomix.api.event.DomainEvents;
 import lombok.RequiredArgsConstructor;
@@ -58,6 +59,7 @@ public class RoomServiceImpl implements RoomService {
     private final VisitRequestRepository visitRequestRepository;
     private final RoomMapper roomMapper;
     private final ApplicationEventPublisher events;
+    private final PublicationFeeService publicationFees;
 
     /** Estados en los que una publicación está en revisión y no se ve en el catálogo. */
     private static final Set<RoomStatus> MODERATION_STATUSES = EnumSet.of(RoomStatus.PENDING_APPROVAL, RoomStatus.REJECTED);
@@ -93,9 +95,6 @@ public class RoomServiceImpl implements RoomService {
                 .salePrice(request.getSalePrice())
                 .roomType(request.getRoomType())
                 .status(RoomStatus.PENDING_APPROVAL)
-                .publicationFeePaid(false)
-                .paymentMethod(null)
-                .paymentReference(null)
                 .privateBathroom(request.isPrivateBathroom())
                 .capacity(request.getCapacity())
                 .sizeSqm(request.getSizeSqm())
@@ -107,6 +106,8 @@ public class RoomServiceImpl implements RoomService {
                 .build();
 
         normalizeAndValidateListing(room);
+        // Después de validar: una publicación rechazada por datos inválidos no gasta la primera gratis.
+        publicationFees.applyToNewRoom(room, property.getOwner());
         replacePhotos(room, request.getPhotos());
         room.setMainImageUrl(hasText(request.getMainImageUrl())
                 ? request.getMainImageUrl().trim()
@@ -220,10 +221,11 @@ public class RoomServiceImpl implements RoomService {
 
     /**
      * Único punto que cambia el estado de una publicación. Una publicación en revisión (pendiente o rechazada)
-     * solo pasa a un estado visible si la aprueba el administrador y la tarifa de publicación ya está pagada;
-     * los estados de moderación solo los asigna el administrador.
+     * solo pasa a un estado visible si la aprueba el administrador y, cuando así está configurado (ver
+     * PublicationFeeService#approvalRequiresPayment), la tarifa de publicación ya está pagada; los estados de
+     * moderación solo los asigna el administrador.
      */
-    private static void changeStatus(Room room, RoomStatus target, boolean admin) {
+    private void changeStatus(Room room, RoomStatus target, boolean admin) {
         RoomStatus current = room.getStatus();
         if (target == current) {
             return;
@@ -233,7 +235,7 @@ public class RoomServiceImpl implements RoomService {
         if (!admin && (moderationTarget || leavesReview)) {
             throw new AccessDeniedException("Solo el administrador aprueba o rechaza publicaciones.");
         }
-        if (leavesReview && !room.isPublicationFeePaid()) {
+        if (leavesReview && !room.isPublicationFeePaid() && publicationFees.approvalRequiresPayment()) {
             throw new ConflictException("No se puede aprobar: el propietario aún no pagó la tarifa de publicación.");
         }
         room.setStatus(target);

@@ -44,6 +44,14 @@ public class User {
     @Column(name = "password_changed_at")
     private LocalDateTime passwordChangedAt;
 
+    /**
+     * Ya usó su primera publicación gratis. Se marca al crearla y no se devuelve si la borra: borrar y volver a
+     * publicar no da otra gratis.
+     */
+    @Column(name = "free_publication_used", nullable = false)
+    @Builder.Default
+    private boolean freePublicationUsed = false;
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "role_id", nullable = false)
     private Role role;

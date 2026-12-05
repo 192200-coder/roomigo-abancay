@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import {
   ApiResponse, PageResponse, Room, RoomFilter, RoomRequest, Property, PropertyRequest,
   Booking, BookingRequest, Review, ReviewRequest, AdminStats, VisitRequest,
-  VisitRequestPayload, VisitRequestStatus, User, PaymentGatewayStatus
+  VisitRequestPayload, VisitRequestStatus, User, PaymentGatewayStatus, PublicationFeeQuote, PublicationFeeSettings
 } from './models';
 import { AuthService } from './auth.service';
 import { getApiBaseUrl } from './api-config';
@@ -60,6 +60,16 @@ export class RoomixApiService {
   getAllRoomsAdmin() { return this.http.get<ApiResponse<Room[]>>(`${this.baseUrl}/admin/rooms`, { headers: this.auth.getAuthHeaders() }); }
   getPaymentGateway() {
     return this.http.get<ApiResponse<PaymentGatewayStatus>>(`${this.baseUrl}/admin/payments/gateway`, { headers: this.auth.getAuthHeaders() });
+  }
+  getPublicationFeeSettings() {
+    return this.http.get<ApiResponse<PublicationFeeSettings>>(`${this.baseUrl}/admin/payments/publication-fee`, { headers: this.auth.getAuthHeaders() });
+  }
+  updatePublicationFeeSettings(request: { publicationFee: number; firstPublicationFree: boolean; approveRequiresPayment: boolean }) {
+    return this.http.put<ApiResponse<PublicationFeeSettings>>(`${this.baseUrl}/admin/payments/publication-fee`, request, { headers: this.auth.getAuthHeaders() });
+  }
+  /** Cuánto pagará el usuario por su próxima publicación (gratis si es la primera de su cuenta). */
+  getPublicationFeeQuote() {
+    return this.http.get<ApiResponse<PublicationFeeQuote>>(`${this.baseUrl}/payments/publication-fee`, { headers: this.auth.getAuthHeaders() });
   }
   approveRoom(id: number) { return this.http.patch<ApiResponse<Room>>(`${this.baseUrl}/admin/rooms/${id}/approve`, null, { headers: this.auth.getAuthHeaders() }); }
   rejectRoom(id: number, reason?: string) {

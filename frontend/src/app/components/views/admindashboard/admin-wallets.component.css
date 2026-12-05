@@ -243,6 +243,165 @@ app-admin-wallets .gw-url {
   font-size: 12px;
 }
 
+/* ---------------------------------------------------------------- tarifa de publicación */
+
+app-admin-wallets .gw-fee {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  align-items: start;
+  gap: 16px 24px;
+}
+
+app-admin-wallets .gw-fee-intro {
+  display: grid;
+  gap: 4px;
+}
+
+app-admin-wallets .gw-fee > .gw-notice,
+app-admin-wallets .gw-fee-meta,
+app-admin-wallets .gw-fee-skeleton {
+  grid-column: 2;
+}
+
+app-admin-wallets .gw-fee-skeleton {
+  min-height: 120px;
+  border-radius: 10px;
+}
+
+app-admin-wallets .gw-fee-form {
+  display: grid;
+  grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+app-admin-wallets .gw-field {
+  display: grid;
+  gap: 4px;
+}
+
+app-admin-wallets .gw-field label {
+  color: var(--ui-text-strong, #0f172a);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+app-admin-wallets .gw-field small,
+app-admin-wallets .gw-toggle small {
+  color: var(--ui-text-muted, #64748b);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+app-admin-wallets .gw-money {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  background: var(--ui-surface, #ffffff);
+  border: 1px solid var(--ui-border, #dfe6ef);
+  border-radius: 10px;
+  transition: border-color 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+app-admin-wallets .gw-money:focus-within {
+  border-color: var(--ui-accent-text, #1264e8);
+  box-shadow: 0 0 0 3px var(--ui-tint-accent, rgba(0, 82, 255, 0.12));
+}
+
+app-admin-wallets .gw-money span {
+  color: var(--ui-text-muted, #64748b);
+  font-weight: 600;
+}
+
+app-admin-wallets .gw-money input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 0;
+  color: var(--ui-text-strong, #0f172a);
+  background: transparent;
+  border: 0;
+  outline: none;
+  font-family: 'Outfit', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  font-feature-settings: 'tnum';
+  font-variant-numeric: tabular-nums;
+}
+
+app-admin-wallets .gw-money:has(input[aria-invalid='true']) {
+  border-color: rgba(244, 63, 94, 0.5);
+}
+
+app-admin-wallets .gw-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  background: var(--ui-surface-muted, #f8fafc);
+  border: 1px solid var(--ui-panel-line, rgba(15, 23, 42, 0.07));
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+app-admin-wallets .gw-toggle input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--ui-accent-text, #1264e8);
+}
+
+app-admin-wallets .gw-toggle span {
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+}
+
+app-admin-wallets .gw-toggle-wide {
+  grid-column: 1 / -1;
+}
+
+app-admin-wallets .gw-fee-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+app-admin-wallets .gw-fee-actions .btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+app-admin-wallets .gw-fee-problem {
+  color: var(--ui-danger-text, #be123c);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+app-admin-wallets .gw-fee-impact {
+  color: var(--ui-warning-text, #b45309);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+app-admin-wallets .gw-fee-meta {
+  margin: 0;
+  color: var(--ui-text-muted, #64748b);
+  font-size: 12px;
+}
+
+@media (max-width: 900px) {
+  app-admin-wallets .gw-fee { grid-template-columns: minmax(0, 1fr); }
+  app-admin-wallets .gw-fee > .gw-notice,
+  app-admin-wallets .gw-fee-meta,
+  app-admin-wallets .gw-fee-skeleton { grid-column: auto; }
+}
+
+@media (max-width: 520px) {
+  app-admin-wallets .gw-fee-form { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* ---------------------------------------------------------------- medios */
 
 app-admin-wallets .gw-methods {

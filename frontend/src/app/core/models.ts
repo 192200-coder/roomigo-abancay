@@ -274,6 +274,35 @@ export interface PaymentStatusResult {
   paidAt?: string;
 }
 
+/** Lo que pagará el usuario por su próxima publicación (GET /payments/publication-fee). */
+export interface PublicationFeeQuote {
+  publicationFee: number;
+  firstPublicationFree: boolean;
+  nextPublicationFree: boolean;
+  nextPublicationAmount: number;
+}
+
+/** Tarifa de publicación que configura el administrador (GET/PUT /admin/payments/publication-fee). */
+export interface PublicationFeeSettings {
+  /** Precio por publicación en soles; 0 = publicar es gratis para todos. */
+  publicationFee: number;
+  firstPublicationFree: boolean;
+  /** Solo se aprueban publicaciones con la tarifa pagada (apagado mientras RoomiGo está en pruebas). */
+  approveRequiresPayment: boolean;
+  /** Monto mínimo que se puede cobrar por Mercado Pago (entre 0 y este valor no se acepta). */
+  minimumCharge: number;
+  /** Publicaciones que todavía deben la tarifa. */
+  unpaidPublications: number;
+  updatedAt?: string;
+  updatedBy?: string;
+}
+
+/** Room.paymentMethod de las publicaciones que no pagaron tarifa. */
+export const FREE_PUBLICATION_METHODS: Record<string, string> = {
+  PRIMERA_GRATIS: 'Primera publicación gratis',
+  SIN_COSTO: 'Publicación sin costo'
+};
+
 /** Estado de la pasarela de pagos para el administrador (GET /admin/payments/gateway). Sin credenciales. */
 export interface PaymentGatewayStatus {
   configured: boolean;
