@@ -170,7 +170,17 @@ datos al compilar; C: SSR en cada visita con funciones de Vercel. Se decide B co
   reutiliza al hidratar (no se vuelve a pintar), LCP = portada, sin errores de consola ni de CSP, como visitante y
   con sesión («Kevin» en el menú), tema oscuro desde el primer cuadro; `/buscar` y `/inmueble/30` reciben
   `index.csr.html` y funcionan como antes. `ng test` 26 OK. HTML del inicio: 145 kB (~26 kB comprimido).
-- Falta: medir PageSpeed tras el despliegue (mediana de 3) y decidir la opción B con esos números.
+- En producción (5/12, 12:00): `/` sirve el HTML prerenderizado (148 kB, `ng-server-context="ssg"`); `/buscar`,
+  `/inmueble/30` e `/ingresar` sirven `index.csr.html` (2,8 kB); robots, sitemap, llms.txt y la API sin cambios; CSP
+  igual. Edge contra producción: portada reutilizada al hidratar, el H1 ya pinta desde el HTML, sin errores.
+- PageSpeed (tabla de seguimiento, `**`): con servidor rápido el inicio da **97, LCP 2,6 s**; con servidor lento
+  84–86 y **FCP 2,0 s** (antes 0,9 s). PSI devolvió `FAILED_DOCUMENT_REQUEST` en casi todas las corridas siguientes
+  (también en `/buscar`; Vercel responde 200 al agente de Lighthouse), así que la mediana no es firme: **volver a
+  medir** (5 corridas del inicio, una por una).
+- A revisar si el FCP lento se confirma: el `<head>` lleva 111 kB de estilos de componentes incrustados (los de `App`
+  con `ViewEncapsulation.None`, que antes iban dentro del JS), y con la CPU limitada eso retrasa el primer pintado.
+  Repartirlos para que el HTML solo traiga los del inicio.
+- Después: decidir la opción B (prerender de `/buscar` y fichas) con números firmes.
 
 ## Cómo se mide
 
@@ -197,6 +207,9 @@ Mediana de 3 corridas de PageSpeed Insights móvil (método de `docs/auditoria/p
 | 5/12, 10:10 | Portada fija en el carrusel y precarga (PR #22) | **92** · LCP **3,1 s** · FCP 0,9 s (89/92/92; bench 396/625/1123) | 82 · LCP 4,2 s (92/77/82; bench 464/355/427)* | 87 · LCP 4,1 s (86/89/87; bench 1320/1136/1090) |
 | 5/12, 10:45 | Fotos del carrusel bajo demanda, sin reflujo (PR #26) | **93** · LCP 3,2 s · TBT 67 ms (95/92/93; bench 562/1187/411) | **88** · LCP 3,0 s (94/88/84; bench 894/303/1299) | **88** · LCP 4,0 s (86/88/90; bench 1164/1246/897) |
 | 5/12, 11:00 | Caché de la API en el CDN de Vercel (PR #28) | 87 (89/87/82; bench 554/879/618)* | 86 (93/85/86; bench 599/574/745)* | 88 (89/83/88; bench 1144/353/1077) |
+| 5/12, 12:00 | Prerender del inicio (PR #30) | 86–97 · LCP 2,6–3,6 s · CLS 0 (84/86/97/97; bench 367/443/627/1057)** | 85 · LCP 4,2 s (89/83/85; bench 979/659/922) | 87 · LCP 4,0 s (89/87/87; bench 761/828/1264) |
+
+\*\* PSI falló (`FAILED_DOCUMENT_REQUEST`) en casi todas las corridas tras el despliegue; inicio con 4 corridas válidas, búsqueda y ficha con 3. Ver «Opción A hecha».
 
 \* Corridas con servidores lentos de PageSpeed (`benchmarkIndex` bajo). En las del 4/12, 23:10, el servidor de PageSpeed fue unas 2,4 veces más lento (`benchmarkIndex` ~450–500, contra ~1 070
 en las de las 22:45). Con el mismo código, el inicio dio 88 en un servidor rápido y 81 en uno lento. **Al comparar,
