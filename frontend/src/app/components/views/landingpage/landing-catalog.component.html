@@ -1,15 +1,15 @@
 <section class="rg-trust-strip" aria-label="Ventajas de buscar en RoomiGo">
     <div class="rg-shell rg-trust-grid">
       <div class="rg-trust-item">
-        <img src="/figma/landing/map-pinned.svg" alt="">
+        <img src="/figma/landing/map-pinned.svg" width="28" height="28" alt="">
         <span><strong>Hecho para Abancay</strong><small>Zonas y referencias que conoces.</small></span>
       </div>
       <div class="rg-trust-item">
-        <img src="/figma/landing/messages.svg" alt="">
+        <img src="/figma/landing/messages.svg" width="28" height="28" alt="">
         <span><strong>Personas, no intermediarios</strong><small>Habla con quien ofrece el inmueble.</small></span>
       </div>
       <div class="rg-trust-item">
-        <img src="/figma/landing/shield-check.svg" alt="">
+        <img src="/figma/landing/shield-check.svg" width="28" height="28" alt="">
         <span><strong>Información a la vista</strong><small>Condiciones claras antes de decidir.</small></span>
       </div>
     </div>
@@ -25,7 +25,7 @@
         </div>
         <button class="rg-button rg-button--outline" type="button" (click)="app.onSearchRoomsClick()">
           Ver todos los inmuebles
-          <img src="/figma/landing/arrow-right.svg" alt="">
+          <img src="/figma/landing/arrow-right.svg" width="20" height="20" alt="">
         </button>
       </div>
 
@@ -36,7 +36,7 @@
       </div>
       } @else if (app.rooms().length === 0) {
       <div class="rg-empty-state" id="cuartos-catalog-grid">
-        <img src="/figma/landing/search-outline.svg" alt="">
+        <img src="/figma/landing/search-outline.svg" width="26" height="26" alt="">
         <div>
           <h3>Aún no hay inmuebles disponibles con estos filtros</h3>
           <p>Prueba otra zona o vuelve a consultar más adelante.</p>
@@ -79,7 +79,7 @@
                 type="button"
                 [attr.aria-label]="'Ver detalles de ' + room.title"
                 (click)="app.openRoomDetails(room); $event.stopPropagation()">
-                <img src="/figma/landing/arrow-up-right.svg" alt="">
+                <img src="/figma/landing/arrow-up-right.svg" width="20" height="20" alt="">
               </button>
             </div>
           </div>

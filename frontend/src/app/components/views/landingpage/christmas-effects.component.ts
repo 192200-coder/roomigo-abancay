@@ -27,14 +27,19 @@ export class ChristmasEffectsComponent implements AfterViewInit, OnDestroy {
   constructor(private zone: NgZone, private host: ElementRef<HTMLElement>) {}
   ngAfterViewInit(): void {
     this.zone.runOutsideAngular(() => {
-      this.resizeObserver = new ResizeObserver(() => this.resize());
+      // El observador avisa también el tamaño inicial, ya medido por el navegador: leerlo aquí con
+      // getBoundingClientRect() forzaba a calcular el diseño de toda la página en pleno arranque (forced reflow).
+      this.resizeObserver = new ResizeObserver(entries => {
+        const box = entries[0]?.contentRect;
+        if (box) this.resize(box.width, box.height);
+      });
       this.resizeObserver.observe(this.canvas.nativeElement);
       this.intersection = new IntersectionObserver(entries => { this.visible = entries[0]?.isIntersecting ?? false; this.sync(); });
       this.intersection.observe(this.host.nativeElement);
       document.addEventListener('visibilitychange', this.sync);
       this.reduced.addEventListener('change', this.sync);
       window.addEventListener('pointermove', this.move, { passive: true });
-      this.resize(); this.sync();
+      this.sync();
     });
   }
   toggle(): void { this.paused.update(value => !value); saveChristmasPaused(this.paused()); this.sync(); }
@@ -43,9 +48,9 @@ export class ChristmasEffectsComponent implements AfterViewInit, OnDestroy {
     const rect = this.canvas.nativeElement.getBoundingClientRect();
     this.pointerX = event.clientX - rect.left; this.pointerY = event.clientY - rect.top;
   };
-  private resize(): void {
-    const canvas = this.canvas.nativeElement; const rect = canvas.getBoundingClientRect();
-    this.width = rect.width; this.height = rect.height;
+  private resize(width: number, height: number): void {
+    const canvas = this.canvas.nativeElement;
+    this.width = width; this.height = height;
     const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
     canvas.width = Math.round(this.width * ratio); canvas.height = Math.round(this.height * ratio);
     canvas.getContext('2d')?.setTransform(ratio, 0, 0, ratio, 0, 0);

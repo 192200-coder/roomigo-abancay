@@ -4,7 +4,7 @@
         <app-christmas-effects *ngIf="christmas"></app-christmas-effects>
         <div class="rg-hero-copy">
           <p class="rg-eyebrow rg-eyebrow--warm">
-            <img src="/figma/landing/map-pin.svg" alt="">
+            <img src="/figma/landing/map-pin.svg" width="16" height="16" alt="">
             {{ christmas ? '✦ FELICES FIESTAS EN ABANCAY, PERÚ' : 'TU HOGAR EN ABANCAY, PERÚ' }}
           </p>
           <h1>Un nuevo lugar.<br>Tu próxima <span>historia.</span></h1>
@@ -12,9 +12,9 @@
             Encuentra habitaciones y departamentos en Abancay. Compara con calma, conversa directamente y elige dónde vivir.
           </p>
           <ul class="rg-hero-benefits">
-            <li><img src="/figma/landing/check.svg" alt="">Precios en soles</li>
-            <li><img src="/figma/landing/check.svg" alt="">Contacto directo</li>
-            <li><img src="/figma/landing/check.svg" alt="">Opciones locales</li>
+            <li><img src="/figma/landing/check.svg" width="14" height="14" alt="">Precios en soles</li>
+            <li><img src="/figma/landing/check.svg" width="14" height="14" alt="">Contacto directo</li>
+            <li><img src="/figma/landing/check.svg" width="14" height="14" alt="">Opciones locales</li>
           </ul>
         </div>
 
@@ -59,7 +59,7 @@
 
               <figcaption class="rg-carousel-caption" (click)="onSelectPortada(); $event.stopPropagation()">
                 <div class="rg-caption-icon">
-                  <img src="/figma/landing/house-outline.svg" alt="">
+                  <img src="/figma/landing/house-outline.svg" width="20" height="20" alt="">
                 </div>
                 <div class="rg-caption-body">
                   <strong class="rg-caption-title">Cuartos y departamentos en Abancay</strong>
@@ -92,9 +92,9 @@
                  [class.is-active]="i + 1 === currentIndexSafe()"
                  (click)="onSelectRoom(room)">
               
-              <!-- Foto del cuarto -->
-              <!-- Solo la foto visible y la siguiente se descargan (antes eran las 8 a la vez); la prioridad alta
-                   la lleva la portada. -->
+              <!-- Foto del cuarto: solo en la diapositiva visible, la siguiente (tras la carga) y las ya vistas
+                   (ver isSlideLoaded). La prioridad alta la lleva la portada. -->
+              @if (isSlideLoaded(i + 1)) {
               <img [src]="getRoomImage(room, i)"
                    [attr.srcset]="getRoomImage(room, i) | srcset"
                    sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1100px) 45vw, 560px"
@@ -102,8 +102,8 @@
                    (error)="handleImageError($event, i)"
                    class="rg-slide-img"
                    width="1200" height="800"
-                   [attr.loading]="i + 1 <= currentIndexSafe() + 1 ? 'eager' : 'lazy'"
                    decoding="async">
+              }
 
               <!-- Degradado multicapa para óptima legibilidad -->
               <div class="rg-slide-scrim"></div>
@@ -133,7 +133,7 @@
               <!-- Leyenda interactiva flotante del cuarto actual -->
               <figcaption class="rg-carousel-caption" (click)="onSelectRoom(room); $event.stopPropagation()">
                 <div class="rg-caption-icon">
-                  <img src="/figma/landing/house-outline.svg" alt="">
+                  <img src="/figma/landing/house-outline.svg" width="20" height="20" alt="">
                 </div>
                 <div class="rg-caption-body">
                   <strong class="rg-caption-title" [title]="room.title">{{ room.title }}</strong>
@@ -208,7 +208,7 @@
         <label class="rg-search-field">
           <span>¿Dónde quieres vivir?</span>
           <span class="rg-input-wrap">
-            <img src="/figma/landing/map-pin-outline.svg" alt="">
+            <img src="/figma/landing/map-pin-outline.svg" width="20" height="20" alt="">
             <select [(ngModel)]="app.selectedDistrict" (change)="app.loadRooms()" aria-label="Zona de Abancay">
               <option value="">Todas las zonas de Abancay</option>
               <option value="Centro">Abancay centro</option>
@@ -230,7 +230,7 @@
         <label class="rg-search-field">
           <span>Tipo de inmueble</span>
           <span class="rg-input-wrap">
-            <img src="/figma/landing/house-outline.svg" alt="">
+            <img src="/figma/landing/house-outline.svg" width="20" height="20" alt="">
             <select [(ngModel)]="app.selectedRoomType" (change)="app.loadRooms()" aria-label="Tipo de inmueble">
               <option value="">Cuarto, departamento o casa</option>
               @for (type of app.roomTypeOptions; track type.value) {
@@ -244,7 +244,7 @@
           <span>Presupuesto máximo</span>
           <details class="rg-budget-selector">
             <summary class="rg-input-wrap rg-budget-wrap">
-              <img src="/figma/landing/wallet.svg" alt="">
+              <img src="/figma/landing/wallet.svg" width="20" height="20" alt="">
               <span>Hasta S/ {{ app.maxPrice | number:'1.0-0' }} al mes</span>
             </summary>
             <input
@@ -260,7 +260,7 @@
         </div>
 
         <button class="rg-button rg-button--primary rg-search-button" type="button" (click)="app.submitLandingSearch()">
-          <img src="/figma/landing/search.svg" alt="">
+          <img src="/figma/landing/search.svg" width="20" height="20" alt="">
           Buscar inmuebles
         </button>
       </div>
