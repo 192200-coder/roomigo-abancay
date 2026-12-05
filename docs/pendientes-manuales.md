@@ -116,9 +116,9 @@ de abajo evitan cualquier cobro. Actualizado el 30 de noviembre de 2026.
 > carrusel al azar), búsqueda ~87, ficha ~88. **Empezar por**, en este orden:
 > 1. ~~**Carrusel del inicio**~~: hecho en el PR #22 (portada fija con precarga). El inicio volvió a 92, con LCP 3,1 s.
 > 2. ~~**Descartar `estilos-diferidos.css`**~~: ya no hace falta, porque el inicio volvió a 90+ con la hoja diferida.
-> 3. Los hallazgos de PageSpeed del 5/12 que el plan lista en «Pendientes tras la parte 2» (imágenes 393 KiB, caché,
->    150 ms de bloqueo, `width`/`height`, animación no compuesta). `llms.txt` y el manifiesto ARD ya están hechos
->    (PR #23 y #24).
+> 3. Hallazgos de PageSpeed del 5/12: hechos las imágenes del carrusel, el reflujo forzado y `width`/`height` (PR #26
+>    y #27), y `llms.txt` y el manifiesto ARD (PR #23 y #24). Inicio 93, búsqueda 88, ficha 88. Quedan, según el plan
+>    («Pendientes tras la parte 2»): caché de `/images` y `/figma`, 110–150 ms de CSS bloqueante y JS sin usar.
 > 4. Después, la fase 3 (prerenderizar las páginas públicas).
 >
 > Al medir, anotar el `benchmarkIndex` de cada corrida (ver la tabla «Seguimiento» del plan).

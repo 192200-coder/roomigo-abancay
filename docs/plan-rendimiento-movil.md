@@ -135,6 +135,7 @@ Mediana de 3 corridas de PageSpeed Insights móvil (método de `docs/auditoria/p
 | 5/12, 00:00 | Íconos recortados y tema en línea (PR #18) | **90** · LCP 3,4 s · FCP 0,8 s (92/87/90) | **92** · LCP 3,3 s (92/92/94) | **88** · LCP 3,9 s (90/83/88) |
 | 5/12, 01:30 | CSS sin uso y estilos diferidos (PR #19, #20) | 79–81 · LCP 4,9–5,6 s (13 corridas: 68–93) | 85–88 · LCP 3,8–4,4 s | 84–89 · LCP 3,7–4,0 s |
 | 5/12, 10:10 | Portada fija en el carrusel y precarga (PR #22) | **92** · LCP **3,1 s** · FCP 0,9 s (89/92/92; bench 396/625/1123) | 82 · LCP 4,2 s (92/77/82; bench 464/355/427)* | 87 · LCP 4,1 s (86/89/87; bench 1320/1136/1090) |
+| 5/12, 10:45 | Fotos del carrusel bajo demanda, sin reflujo (PR #26) | **93** · LCP 3,2 s · TBT 67 ms (95/92/93; bench 562/1187/411) | **88** · LCP 3,0 s (94/88/84; bench 894/303/1299) | **88** · LCP 4,0 s (86/88/90; bench 1164/1246/897) |
 
 \* En las corridas del 4/12, 23:10, el servidor de PageSpeed fue unas 2,4 veces más lento (`benchmarkIndex` ~450–500, contra ~1 070
 en las de las 22:45). Con el mismo código, el inicio dio 88 en un servidor rápido y 81 en uno lento. **Al comparar,
@@ -177,16 +178,16 @@ foto que salga en el carrusel):
 
 | Hallazgo | Ahorro estimado | Qué revisar |
 |---|---|---|
-| Mejorar la entrega de imágenes | 393 KiB | Fotos subidas y portadas que se sirven más grandes que su caja; `srcset`/`sizes` y el `&w=` de las fotos de la API. |
-| Tiempos de caché eficientes | 35 KiB | Qué recursos salen con caché corta (fotos de `/api/.../photos`, imágenes de `public/`) y si se puede alargar sin romper actualizaciones. |
-| Solicitudes que bloquean el renderizado | 150 ms | La hoja global `styles-*.css`: ver si se puede incrustar lo crítico o dividirla. |
-| Reprocesamiento forzado (*forced reflow*) | — | Lecturas de tamaño (`offsetWidth`, `getBoundingClientRect`) después de escribir estilos; buscar en el carrusel y en `app.ts`. |
+| Mejorar la entrega de imágenes | 393 KiB | **Hecho en el inicio (PR #26):** con `loading="lazy"` el navegador igual bajaba fotos de diapositivas ocultas del carrusel (158 + 105 + 63 kB). Ahora solo llevan `<img>` la visible, las ya vistas y la siguiente (tras `load`). PageSpeed ya no lo marca. |
+| Tiempos de caché eficientes | 35 KiB | Pendiente: `/images` y `/figma` salen con 7 días. Sus nombres no llevan hash, así que alargarla arriesga servir una imagen vieja tras cambiarla. Opción: versionar los nombres al generarlas. |
+| Solicitudes que bloquean el renderizado | 150 ms | Pendiente (110–150 ms): la hoja global de 12 kB. `inlineCritical` sigue apagado porque su `onload` en línea choca con la CSP; se resuelve mejor con la fase 3. |
+| Reprocesamiento forzado (*forced reflow*) | — | **Hecho (PR #26):** la nieve navideña leía `getBoundingClientRect()` en `ngAfterViewInit` (142 ms); ahora usa el tamaño de `ResizeObserver`. Lo que queda figura como «[unattributed]» (no sale de nuestro código). |
 | Desglose y descubrimiento del LCP, árbol de red | — | Inicio: resuelto con la portada fija y su precarga (PR #22). Búsqueda y ficha: fase 3. |
 | JS sin usar | 66 KiB | Paquete inicial (703 kB): qué más se puede diferir de `App`. |
-| CSS sin usar | 15 KiB | Lo que queda en `styles.css`/`app.css` que el inicio no usa. |
-| Imágenes sin `width`/`height` | — | Poner tamaño explícito (aunque hoy CLS es 0). |
+| CSS sin usar | 15 KiB | Es `estilos-diferidos.css` entero: es de los modales y paneles, se carga con prioridad mínima y no bloquea. Esperado; no hay que hacer nada. |
+| Imágenes sin `width`/`height` | — | **Hecho (PR #26 y #27):** las del inicio, el encabezado, el pie y `/ingresar` llevan su tamaño intrínseco. Tamaños pintados comprobados idénticos en `/`, `/buscar`, `/inmueble/30` e `/ingresar` a 412 y 1280 px (la foto de `/ingresar` necesitó `height: auto`). |
 | 5 tiempos de usuario | — | Marcas `performance.mark` del código o de librerías; solo informativo. |
-| Animación no compuesta (1 elemento) | — | Animar `transform`/`opacity` en vez de propiedades que repintan. |
+| Animación no compuesta (1 elemento) | — | Es la transición de `color` del filtro activo de zonas (`.rg-map-tag`, «Todo Abancay»). Solo informativo: no afecta la puntuación. |
 | 1 tarea larga | — | El arranque de Angular; baja con lo que se difiera de `App`. |
 | Visibilidad de agentes: `llms.txt` no sigue las recomendaciones | — | **Hecho (PR #23):** `frontend/public/llms.txt` en Markdown con título, resumen, páginas públicas, sitemap y la API de solo lectura. |
 | Visibilidad de agentes: el manifiesto ARD no es válido | — | **Hecho (PR #24):** PageSpeed pide `/.well-known/ard.json`. Se sirve un manifiesto vacío (`{"entries": []}`) desde `frontend/public/.well-known/`, porque no publicamos recursos para agentes. Un rewrite que excluía `/.well-known/` no funcionó: Vercel responde el `index.html` en cualquier ruta inexistente. La categoría se mide con `category=agentic-browsing` en la API de PageSpeed (dio 50 antes del cambio). |
