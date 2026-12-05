@@ -1,6 +1,6 @@
 # Aviso para el equipo: cambios del 3 al 5 de diciembre de 2026
 
-Resumen de lo que entró a `main` desde tu último aporte (PR #5 del 3/12) hasta el PR #37, qué tienes que hacer para
+Resumen de lo que entró a `main` desde tu último aporte (PR #5 del 3/12) hasta el PR #39, qué tienes que hacer para
 ponerte al día y qué cuidar al programar a partir de ahora. El detalle técnico está en el
 [plan de rendimiento](plan-rendimiento-movil.md) y en las [reglas para contribuir](../CONTRIBUTING.md).
 
@@ -40,6 +40,7 @@ puede indexar.
 | Prerender del inicio | `/` se arma al compilar (`@angular/ssr`, `outputMode: "static"`) y Angular lo hidrata. Las demás rutas reciben `index.csr.html` (rewrite de `vercel.json`). | #30 |
 | Agentes y CI | `llms.txt` y `.well-known/ard.json`. CI con caché de Maven y reintentos, y control nuevo del prerender (`frontend/scripts/verificar-prerender.mjs`). | #17, #23, #24, #30 |
 | Otros | Barra del carrusel sincronizada, nieve sin reflujo, CLS 0 en el inicio. | #12, #25, #26 |
+| Caché y CSS (5/12, noche) | Las WebP del sitio se piden con `?v=<huella>` y se guardan un año; `leaflet.css` salió de la hoja global y llega con el mapa (`LeafletStylesComponent`); se quitó la precarga de la portada de `index.html` (el HTML prerenderizado ya la trae) y su hash de la CSP; la API recomprime fotos subidas poco comprimidas. | #39 |
 
 ### Pagos, seguridad y moderación (PR #35–#37)
 
@@ -74,7 +75,9 @@ todo. Lo nuevo de estos días:
    `src/iconos/`. **Sube esos archivos**: el CI corre `recortar-iconos.mjs --check` y falla si no están al día.
    Solo hay íconos gratuitos (por ejemplo, `fa-shield-check` es de pago: se usa `fa-shield-halved`).
 5. **Fotos nuevas del sitio** (`public/images/landing` o `demo`): `npm i --no-save sharp` y
-   `node scripts/optimizar-imagenes.mjs` desde `frontend/`. Sube los `.webp` y `imagenes-responsivas.generated.ts`.
+   `node scripts/optimizar-imagenes.mjs` desde `frontend/`. Sube los `.webp` y `imagenes-responsivas.generated.ts`
+   (ahí va la huella `v` que el `srcset` agrega como `?v=`: sin ella la foto no tiene caché larga, y si cambias una
+   foto sin regenerarla, los navegadores siguen viendo la vieja hasta un año).
    En la plantilla: `[src]`, `[attr.srcset]="url | srcset"`, `sizes`, `width` y `height`.
 6. **Estilos:** lo que solo usa un modal o un panel va en `src/app/estilos-diferidos.css`, no en `app.css` (que
    viaja en el JS inicial y ahora también en el HTML del inicio). Cuidado con clases que comparten elementos entre

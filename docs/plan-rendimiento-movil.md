@@ -308,11 +308,11 @@ foto que salga en el carrusel):
 | Hallazgo | Ahorro estimado | Qué revisar |
 |---|---|---|
 | Mejorar la entrega de imágenes | 393 KiB | **Hecho en el inicio (PR #26):** con `loading="lazy"` el navegador igual bajaba fotos de diapositivas ocultas del carrusel (158 + 105 + 63 kB). Ahora solo llevan `<img>` la visible, las ya vistas y la siguiente (tras `load`). PageSpeed ya no lo marca. |
-| Tiempos de caché eficientes | 35 KiB | Pendiente: `/images` y `/figma` salen con 7 días. Sus nombres no llevan hash, así que alargarla arriesga servir una imagen vieja tras cambiarla. Opción: versionar los nombres al generarlas. |
-| Solicitudes que bloquean el renderizado | 150 ms | Pendiente (110–150 ms): la hoja global de 12 kB. `inlineCritical` sigue apagado porque su `onload` en línea choca con la CSP; se resuelve mejor con la fase 3. |
+| Tiempos de caché eficientes | 35 KiB | **Hecho (PR #39):** las WebP de `/images` se piden con `?v=<huella>` (generada por `optimizar-imagenes.mjs`) y `vercel.json` les da un año `immutable`. Los SVG de `/figma` (menos de 1 kB cada uno) siguen con 7 días. |
+| Solicitudes que bloquean el renderizado | 150 ms | **Reducido (PR #39):** `leaflet.css` salió de la hoja global (42 → 31 kB; 6,9 kB comprimida) y llega con el mapa. `inlineCritical` sigue apagado porque su `onload` en línea choca con la CSP. |
 | Reprocesamiento forzado (*forced reflow*) | — | **Hecho (PR #26):** la nieve navideña leía `getBoundingClientRect()` en `ngAfterViewInit` (142 ms); ahora usa el tamaño de `ResizeObserver`. Lo que queda figura como «[unattributed]» (no sale de nuestro código). |
 | Desglose y descubrimiento del LCP, árbol de red | — | Inicio: resuelto con la portada fija y su precarga (PR #22). Búsqueda y ficha: fase 3. |
-| JS sin usar | 66 KiB | Paquete inicial (703 kB): qué más se puede diferir de `App`. |
+| JS sin usar | 66 KiB | Sin cambios: casi todo es `App`; bajarlo exige repartir su lógica (opcional, ver pendientes-manuales). |
 | CSS sin usar | 15 KiB | Es `estilos-diferidos.css` entero: es de los modales y paneles, se carga con prioridad mínima y no bloquea. Esperado; no hay que hacer nada. |
 | Imágenes sin `width`/`height` | — | **Hecho (PR #26 y #27):** las del inicio, el encabezado, el pie y `/ingresar` llevan su tamaño intrínseco. Tamaños pintados comprobados idénticos en `/`, `/buscar`, `/inmueble/30` e `/ingresar` a 412 y 1280 px (la foto de `/ingresar` necesitó `height: auto`). |
 | 5 tiempos de usuario | — | Marcas `performance.mark` del código o de librerías; solo informativo. |
