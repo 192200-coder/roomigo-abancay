@@ -1,6 +1,7 @@
 package com.roomix.api.service;
 
 import com.roomix.api.dto.response.CheckoutResponseDto;
+import com.roomix.api.dto.response.PaymentGatewayStatusDto;
 import com.roomix.api.dto.response.PaymentStatusDto;
 
 public interface PaymentService {
@@ -16,4 +17,7 @@ public interface PaymentService {
 
     /** Notificación (webhook) de Mercado Pago sobre un pago. */
     void handlePaymentNotification(String providerPaymentId);
+
+    /** Estado de la pasarela para el administrador (cuenta, medios, URLs y cobros a reembolsar). */
+    PaymentGatewayStatusDto getGatewayStatus();
 }

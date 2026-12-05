@@ -1,5 +1,6 @@
 package com.roomix.api.payment;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -23,8 +24,20 @@ public final class MercadoPagoModels {
             @JsonProperty("auto_return") String autoReturn,
             @JsonProperty("notification_url") String notificationUrl,
             @JsonProperty("statement_descriptor") String statementDescriptor,
-            Map<String, Object> metadata
+            Map<String, Object> metadata,
+            Payer payer,
+            /* Vencimiento del enlace de pago: pasado expiration_date_to ya no se puede pagar. */
+            Boolean expires,
+            @JsonProperty("expiration_date_from") String expirationDateFrom,
+            @JsonProperty("expiration_date_to") String expirationDateTo,
+            /* Vencimiento de los códigos de pago en efectivo (PagoEfectivo, PayCash). */
+            @JsonProperty("date_of_expiration") String dateOfExpiration
     ) {
+    }
+
+    /** Datos del comprador: Mercado Pago los usa para prellenar el checkout y en su análisis de fraude. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record Payer(String name, String surname, String email) {
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -32,6 +45,7 @@ public final class MercadoPagoModels {
             String id,
             String title,
             String description,
+            @JsonProperty("category_id") String categoryId,
             Integer quantity,
             @JsonProperty("currency_id") String currencyId,
             @JsonProperty("unit_price") BigDecimal unitPrice
@@ -61,6 +75,29 @@ public final class MercadoPagoModels {
             @JsonProperty("payment_type_id") String paymentTypeId,
             @JsonProperty("date_approved") OffsetDateTime dateApproved,
             @JsonProperty("live_mode") Boolean liveMode
+    ) {
+    }
+
+    /** Respuesta de GET /users/me (solo los campos que usamos). */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record AccountInfo(
+            Long id,
+            String nickname,
+            @JsonProperty("site_id") String siteId,
+            List<String> tags
+    ) {
+        public boolean isTestUser() {
+            return tags != null && tags.contains("test_user");
+        }
+    }
+
+    /** Elemento de GET /v1/payment_methods. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record PaymentMethodInfo(
+            String id,
+            String name,
+            @JsonProperty("payment_type_id") String paymentTypeId,
+            String status
     ) {
     }
 }

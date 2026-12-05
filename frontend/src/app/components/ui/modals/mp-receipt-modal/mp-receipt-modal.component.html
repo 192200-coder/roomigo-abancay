@@ -13,8 +13,8 @@
       <div class="mp-receipt-brand">
         <i class="fa-solid fa-handshake-angle" aria-hidden="true"></i> <strong>mercado</strong> pago
       </div>
-      <h3 class="mp-receipt-title" id="mp-receipt-title">{{ title(p.status) }}</h3>
-      <p class="mp-receipt-subtitle">{{ subtitle(p.status) }}</p>
+      <h3 class="mp-receipt-title" id="mp-receipt-title">{{ title(p) }}</h3>
+      <p class="mp-receipt-subtitle">{{ subtitle(p) }}</p>
     </div>
 
     <div class="mp-receipt-card">
@@ -39,7 +39,7 @@
       </div>
       <div class="mp-receipt-row">
         <span class="label">Estado:</span>
-        <span class="value rc-badge" [class]="'value rc-badge rc-badge-' + p.status.toLowerCase()">{{ statusLabel(p.status) }}</span>
+        <span class="value rc-badge" [class]="'value rc-badge rc-badge-' + p.status.toLowerCase()">{{ needsRefund(p) ? 'Por reembolsar' : statusLabel(p.status) }}</span>
       </div>
       @if (p.paidAt) {
       <div class="mp-receipt-row">

@@ -39,7 +39,7 @@ export class PanelMobileNavigationComponent {
       { id: 'properties', label: 'Inmuebles', icon: 'fa-building', count: this.app.adminAllRooms().length },
       { id: 'pending', label: 'Verificaciones', icon: 'fa-shield-halved', count: this.app.pendingRooms().length },
       { id: 'reports', label: 'Reportes', icon: 'fa-chart-line' },
-      { id: 'wallets', label: 'Billeteras QR', icon: 'fa-qrcode' }];
+      { id: 'wallets', label: 'Pasarela de pagos', icon: 'fa-credit-card' }];
   }
 
   active(id: Destination): boolean {

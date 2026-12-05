@@ -2,7 +2,9 @@ package com.roomix.api.payment;
 
 import com.roomix.api.exception.PaymentGatewayException;
 import com.roomix.api.exception.PaymentUnavailableException;
+import com.roomix.api.payment.MercadoPagoModels.AccountInfo;
 import com.roomix.api.payment.MercadoPagoModels.PaymentInfo;
+import com.roomix.api.payment.MercadoPagoModels.PaymentMethodInfo;
 import com.roomix.api.payment.MercadoPagoModels.PreferenceRequest;
 import com.roomix.api.payment.MercadoPagoModels.PreferenceResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -16,6 +18,7 @@ import org.springframework.web.client.RestClientResponseException;
 
 import java.net.http.HttpClient;
 import java.time.Duration;
+import java.util.List;
 
 /**
  * Cliente HTTP de la API de Mercado Pago. Solo dos operaciones:
@@ -80,6 +83,35 @@ public class MercadoPagoClient {
             throw new PaymentGatewayException("No se pudo consultar el pago en Mercado Pago.", ex);
         } catch (RestClientException ex) {
             throw new PaymentGatewayException("No se pudo conectar con Mercado Pago.", ex);
+        }
+    }
+
+    /** Cuenta dueña del access token (para saber si es una cuenta de prueba). */
+    public AccountInfo getAccount() {
+        ensureConfigured();
+        try {
+            return restClient.get()
+                    .uri("/users/me")
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + properties.accessToken())
+                    .retrieve()
+                    .body(AccountInfo.class);
+        } catch (RestClientException ex) {
+            throw new PaymentGatewayException("No se pudo consultar la cuenta de Mercado Pago.", ex);
+        }
+    }
+
+    /** Medios de pago habilitados para la cuenta (tarjetas, Yape, PagoEfectivo...). */
+    public List<PaymentMethodInfo> getPaymentMethods() {
+        ensureConfigured();
+        try {
+            PaymentMethodInfo[] methods = restClient.get()
+                    .uri("/v1/payment_methods")
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + properties.accessToken())
+                    .retrieve()
+                    .body(PaymentMethodInfo[].class);
+            return methods == null ? List.of() : List.of(methods);
+        } catch (RestClientException ex) {
+            throw new PaymentGatewayException("No se pudo consultar los medios de pago de Mercado Pago.", ex);
         }
     }
 

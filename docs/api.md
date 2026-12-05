@@ -9,7 +9,7 @@
 - **Respuesta estándar:** `{ "success": true, "message": "...", "data": ..., "timestamp": "..." }`.
   Los errores devuelven `{ "success": false, "message": "...", "errors": [...] }` con 400, 401, 403, 404, 409, 502 o 503.
 
-Total: **41 endpoints**.
+Total: **42 endpoints**.
 
 ## Autenticación
 
@@ -118,6 +118,7 @@ propia publicación.
 
 | Método | Ruta | Acceso | Descripción |
 |---|---|---|---|
+| `GET` | `/api/v1/admin/payments/gateway` | ADMIN | Estado de la pasarela de pagos (Mercado Pago): cuenta, medios, URLs y cobros por reembolsar |
 | `GET` | `/api/v1/admin/rooms` | ADMIN | Obtener todas las habitaciones (para gestión de administrador) |
 | `DELETE` | `/api/v1/admin/rooms/{id}` | ADMIN | Eliminar anuncio de habitación permanentemente (Administrador) |
 | `PUT` | `/api/v1/admin/rooms/{id}` | ADMIN | Actualizar anuncio de habitación (Administrador) |

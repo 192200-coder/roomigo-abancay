@@ -274,6 +274,28 @@ export interface PaymentStatusResult {
   paidAt?: string;
 }
 
+/** Estado de la pasarela de pagos para el administrador (GET /admin/payments/gateway). Sin credenciales. */
+export interface PaymentGatewayStatus {
+  configured: boolean;
+  /** true: cuenta de prueba; false: cuenta real; null: Mercado Pago no respondió. */
+  testAccount: boolean | null;
+  accountNickname?: string;
+  siteId?: string;
+  returnUrl?: string;
+  autoReturnEnabled: boolean;
+  webhookUrl?: string;
+  webhookEnabled: boolean;
+  webhookSecretConfigured: boolean;
+  paymentMethods: { id: string; name: string; type: string }[];
+  completedCount: number;
+  pendingCount: number;
+  failedCount: number;
+  refundedCount: number;
+  totalCollected: number;
+  /** Cobros hechos en Mercado Pago que RoomiGo no aplicó y hay que reembolsar. */
+  needsRefund: PaymentStatusResult[];
+}
+
 
 
 export type NotificationType =

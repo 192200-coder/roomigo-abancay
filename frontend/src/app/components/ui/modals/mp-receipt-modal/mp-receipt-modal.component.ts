@@ -1,7 +1,13 @@
 import { Component, Inject, forwardRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { App } from '../../../../app';
-import { PaymentStatus } from '../../../../core/models';
+import { PaymentStatus, PaymentStatusResult } from '../../../../core/models';
+
+/** Cobros que Mercado Pago hizo pero RoomiGo no aplicó: se devuelven (ver PaymentReconciler en el backend). */
+const REFUND_MESSAGES: Record<string, string> = {
+  reserva_no_vigente: 'Mercado Pago registró el cobro, pero la reserva ya no estaba aprobada. Te devolveremos el importe; no tienes que hacer nada.',
+  monto_no_coincide: 'Mercado Pago cobró un monto distinto al de la reserva. Te devolveremos el importe; no tienes que hacer nada.'
+};
 
 /** Nombres legibles de los medios de pago de Mercado Pago Perú. */
 const PAYMENT_METHODS: Record<string, string> = {
@@ -28,22 +34,28 @@ const PAYMENT_METHODS: Record<string, string> = {
 export class MpReceiptModalComponent {
   constructor(@Inject(forwardRef(() => App)) public app: App) {}
 
-  title(status: PaymentStatus): string {
+  title(p: PaymentStatusResult): string {
+    if (this.needsRefund(p)) return 'Pago en revisión';
     return {
       COMPLETED: '¡Pago acreditado!',
       PENDING: 'Pago pendiente',
       FAILED: 'Pago no aprobado',
       REFUNDED: 'Pago reembolsado'
-    }[status];
+    }[p.status];
   }
 
-  subtitle(status: PaymentStatus): string {
+  subtitle(p: PaymentStatusResult): string {
+    if (this.needsRefund(p)) return REFUND_MESSAGES[p.statusDetail!];
     return {
       COMPLETED: 'Mercado Pago confirmó tu pago.',
       PENDING: 'Si pagaste con PagoEfectivo o en efectivo, se acreditará cuando completes el pago. Te avisaremos.',
       FAILED: 'No se realizó ningún cobro. Puedes intentarlo de nuevo con otro medio de pago.',
       REFUNDED: 'Mercado Pago devolvió el importe de esta operación.'
-    }[status];
+    }[p.status];
+  }
+
+  needsRefund(p: PaymentStatusResult): boolean {
+    return p.status === 'FAILED' && !!p.statusDetail && p.statusDetail in REFUND_MESSAGES;
   }
 
   statusLabel(status: PaymentStatus): string {

@@ -5,6 +5,7 @@ import com.roomix.api.entity.Payment;
 import com.roomix.api.entity.Room;
 import com.roomix.api.entity.enums.PaymentPurpose;
 import com.roomix.api.entity.enums.PaymentStatus;
+import com.roomix.api.entity.enums.ReservationStatus;
 import com.roomix.api.entity.enums.RoomStatus;
 import com.roomix.api.payment.MercadoPagoModels.PaymentInfo;
 import com.roomix.api.repository.PaymentRepository;
@@ -30,6 +31,9 @@ import java.util.Set;
  *   <li>Un pago COMPLETED no retrocede (p. ej. un intento rechazado anterior que llega tarde);
  *       solo puede pasar a REFUNDED.</li>
  *   <li>Solo se acepta como COMPLETED si el monto y la moneda coinciden con lo esperado.</li>
+ *   <li>Un pago de reserva solo se aplica si la reserva sigue aprobada: si el propietario la canceló
+ *       mientras el inquilino pagaba, el cobro queda marcado para reembolso y el cuarto no cambia.</li>
+ *   <li>Un cobro marcado para reembolso no se pierde: los avisos de otros intentos no lo sobrescriben.</li>
  * </ul>
  */
 @Component
@@ -38,6 +42,13 @@ import java.util.Set;
 public class PaymentReconciler {
 
     private static final ZoneId LIMA = ZoneId.of("America/Lima");
+
+    /** Mercado Pago cobró un monto distinto al esperado. */
+    public static final String DETAIL_AMOUNT_MISMATCH = "monto_no_coincide";
+    /** Mercado Pago cobró una reserva que ya no estaba aprobada (cancelada o rechazada). */
+    public static final String DETAIL_BOOKING_NOT_ACTIVE = "reserva_no_vigente";
+    /** Cobros hechos en Mercado Pago que RoomiGo no aplicó: hay que reembolsarlos. */
+    public static final Set<String> NEEDS_REFUND_DETAILS = Set.of(DETAIL_AMOUNT_MISMATCH, DETAIL_BOOKING_NOT_ACTIVE);
 
     private final PaymentRepository paymentRepository;
     private final RoomRepository roomRepository;
@@ -62,24 +73,49 @@ public class PaymentReconciler {
         PaymentStatus previous = payment.getStatus();
         PaymentStatus incoming = mapStatus(info.status());
         String detail = info.statusDetail();
+        String providerId = String.valueOf(info.id());
+        boolean sameAttempt = providerId.equals(payment.getProviderPaymentId());
 
         if (incoming == PaymentStatus.COMPLETED && !amountMatches(payment, info)) {
-            log.error("Monto/moneda no coinciden para {}: esperado {} {}, recibido {} {} (pago MP {}). Requiere revisión.",
+            log.error("Monto/moneda no coinciden para {}: esperado {} {}, recibido {} {} (pago MP {}). Requiere reembolso.",
                     payment.getExternalReference(), payment.getAmount(), payment.getCurrency(),
                     info.transactionAmount(), info.currencyId(), info.id());
             incoming = PaymentStatus.FAILED;
-            detail = "monto_no_coincide";
+            detail = DETAIL_AMOUNT_MISMATCH;
+        } else if (incoming == PaymentStatus.COMPLETED && previous != PaymentStatus.COMPLETED
+                && !bookingStillActive(payment)) {
+            log.error("Mercado Pago cobró {} (pago MP {}) pero la reserva está {}: no se aplica. Requiere reembolso.",
+                    payment.getExternalReference(), info.id(), payment.getReservation().getStatus());
+            incoming = PaymentStatus.FAILED;
+            detail = DETAIL_BOOKING_NOT_ACTIVE;
         }
 
         boolean locked = previous == PaymentStatus.COMPLETED && incoming != PaymentStatus.REFUNDED;
         if (locked || previous == PaymentStatus.REFUNDED) {
             // Ya pagado (o reembolsado): ignorar notificaciones tardías de otros intentos.
+            if (incoming == PaymentStatus.COMPLETED && !sameAttempt) {
+                log.error("Segundo cobro aprobado para {} (pago MP {}; el aplicado es {}). Requiere reembolso en Mercado Pago.",
+                        payment.getExternalReference(), info.id(), payment.getProviderPaymentId());
+            }
             return Optional.of(describe(payment));
+        }
+
+        boolean pendingRefund = payment.getStatusDetail() != null
+                && NEEDS_REFUND_DETAILS.contains(payment.getStatusDetail());
+        if (pendingRefund && !sameAttempt && incoming != PaymentStatus.COMPLETED) {
+            // Un intento rechazado o pendiente no debe tapar un cobro que todavía hay que devolver.
+            log.warn("Aviso del pago MP {} ignorado: {} tiene el cobro {} pendiente de reembolso.",
+                    info.id(), payment.getExternalReference(), payment.getProviderPaymentId());
+            return Optional.of(describe(payment));
+        }
+        if (pendingRefund && !sameAttempt) {
+            log.error("{} se pagó (pago MP {}) con el cobro {} aún pendiente de reembolso en Mercado Pago.",
+                    payment.getExternalReference(), info.id(), payment.getProviderPaymentId());
         }
 
         payment.setStatus(incoming);
         payment.setStatusDetail(detail);
-        payment.setProviderPaymentId(String.valueOf(info.id()));
+        payment.setProviderPaymentId(providerId);
         if (info.paymentMethodId() != null) {
             payment.setPaymentMethod(info.paymentMethodId());
         }
@@ -121,6 +157,12 @@ public class PaymentReconciler {
         return info.transactionAmount() != null
                 && info.transactionAmount().compareTo(payment.getAmount()) == 0
                 && payment.getCurrency().equalsIgnoreCase(info.currencyId());
+    }
+
+    /** Un pago de reserva solo vale mientras la reserva siga aprobada por el propietario. */
+    private static boolean bookingStillActive(Payment payment) {
+        return payment.getPurpose() != PaymentPurpose.BOOKING
+                || payment.getReservation().getStatus() == ReservationStatus.CONFIRMED;
     }
 
     private void applyCompletedEffects(Payment payment) {
