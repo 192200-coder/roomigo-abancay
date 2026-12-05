@@ -25,7 +25,14 @@
                 aria-label="Habitaciones destacadas en Abancay">
           
           <!-- Barra de progreso de rotación automática -->
-          <div class="rg-carousel-timer-bar" [class.is-running]="autoplayStarted()" [class.is-paused]="isPaused()"></div>
+          <!-- Se vuelve a crear en cada diapositiva (cycle) para que la animación empiece de cero junto con la cuenta -->
+          @for (c of [cycle()]; track c) {
+            <div class="rg-carousel-timer-bar"
+                 [class.is-running]="autoplayStarted()"
+                 [class.is-paused]="isPaused()"
+                 [style.--rg-slide-ms]="slideIntervalMs + 'ms'"
+                 (animationstart)="onTimerBarStart()"></div>
+          }
 
           <!-- Riel de desplazamiento horizontal (Slide hacia la izquierda) -->
           <div class="rg-carousel-track" [style.transform]="'translateX(-' + (currentIndexSafe() * 100) + '%)'">
