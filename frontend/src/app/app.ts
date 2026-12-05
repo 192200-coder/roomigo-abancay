@@ -1,3 +1,4 @@
+import { EN_NAVEGADOR, leerLocal } from './core/almacen';
 import { cargarEstilosDiferidos } from './core/estilos-diferidos';
 import { Coordinates } from './core/abancay-location';
 import { AuthModalComponent } from './components/ui/modals/auth-modal/auth-modal.component';
@@ -207,16 +208,16 @@ export class App implements OnInit {
 
   // Billeteras Digitales Oficiales (Yape & Plin) configurables por Administrador
   readonly yapeQrImage = signal<string>(
-    localStorage.getItem('roomix_yape_qr') || 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=YAPE_BCP_983456789_ROOMIX_ABANCAY'
+    leerLocal('roomix_yape_qr') || 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=YAPE_BCP_983456789_ROOMIX_ABANCAY'
   );
   readonly plinQrImage = signal<string>(
-    localStorage.getItem('roomix_plin_qr') || 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=PLIN_INTERBANK_983456789_ROOMIX_ABANCAY'
+    leerLocal('roomix_plin_qr') || 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=PLIN_INTERBANK_983456789_ROOMIX_ABANCAY'
   );
   readonly walletPhone = signal<string>(
-    localStorage.getItem('roomix_wallet_phone') || '983 456 789'
+    leerLocal('roomix_wallet_phone') || '983 456 789'
   );
   readonly walletBeneficiary = signal<string>(
-    localStorage.getItem('roomix_wallet_beneficiary') || 'Roomix Abancay Oficial'
+    leerLocal('roomix_wallet_beneficiary') || 'Roomix Abancay Oficial'
   );
 
   // Pagos con Mercado Pago Checkout Pro: comprobante al volver de la pasarela
@@ -611,7 +612,7 @@ export class App implements OnInit {
       const ready = this.routeReady();
       untracked(() => {
         this.seo.apply(tab, path, room);
-        if (!ready) return;
+        if (!ready || !EN_NAVEGADOR) return;
         this.analytics.pageView(path, document.title);
         if (room && room.id !== this.lastViewedItem) {
           this.lastViewedItem = room.id;
@@ -731,6 +732,9 @@ export class App implements OnInit {
   // ==========================================
   loadRooms(): void {
     this.loadingRooms.set(true);
+    // Al prerenderizar el inicio no se pide la API: el HTML sale con la portada y los esqueletos de carga, y el
+    // navegador pide el listado al hidratar (así no quedan cuartos de respaldo ni un aviso de error en el HTML).
+    if (!EN_NAVEGADOR) return;
 
     const filter: RoomFilter = { city: this.selectedCity.trim() || 'Abancay' };
     if (this.selectedRoomType) filter.roomType = this.selectedRoomType as RoomType;

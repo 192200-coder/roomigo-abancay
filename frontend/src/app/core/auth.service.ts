@@ -46,6 +46,8 @@ export class AuthService {
   });
 
   constructor(private http: HttpClient) {
+    // Al prerenderizar no hay almacenamiento: la página se arma como visitante.
+    if (typeof localStorage === 'undefined') return;
     if (localStorage.getItem(this.LEGACY_TOKEN_KEY)) {
       this.clearLocalSession();
       return;

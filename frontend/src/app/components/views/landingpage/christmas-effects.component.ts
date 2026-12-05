@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, ElementRef, NgZone, OnDestroy, ViewChild, signal } from '@angular/core';
 import { readChristmasPaused, saveChristmasPaused } from '../../../seasonal-theme';
+import { EN_NAVEGADOR } from '../../../core/almacen';
 
 interface Flake { x: number; y: number; size: number; speed: number; phase: number; depth: number; }
 
@@ -22,10 +23,12 @@ export class ChristmasEffectsComponent implements AfterViewInit, OnDestroy {
   readonly paused = signal(readChristmasPaused());
   private frame = 0; private last = 0; private elapsed = 0; private width = 0; private height = 0;
   private flakes: Flake[] = []; private visible = true; private pointerX = -1000; private pointerY = -1000;
-  private readonly reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // Al prerenderizar no hay window: la nieve solo se anima en el navegador.
+  private readonly reduced = EN_NAVEGADOR ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   private resizeObserver?: ResizeObserver; private intersection?: IntersectionObserver;
   constructor(private zone: NgZone, private host: ElementRef<HTMLElement>) {}
   ngAfterViewInit(): void {
+    if (!EN_NAVEGADOR) return;
     this.zone.runOutsideAngular(() => {
       // El observador avisa también el tamaño inicial, ya medido por el navegador: leerlo aquí con
       // getBoundingClientRect() forzaba a calcular el diseño de toda la página en pleno arranque (forced reflow).
@@ -37,7 +40,7 @@ export class ChristmasEffectsComponent implements AfterViewInit, OnDestroy {
       this.intersection = new IntersectionObserver(entries => { this.visible = entries[0]?.isIntersecting ?? false; this.sync(); });
       this.intersection.observe(this.host.nativeElement);
       document.addEventListener('visibilitychange', this.sync);
-      this.reduced.addEventListener('change', this.sync);
+      this.reduced?.addEventListener('change', this.sync);
       window.addEventListener('pointermove', this.move, { passive: true });
       this.sync();
     });
@@ -61,7 +64,7 @@ export class ChristmasEffectsComponent implements AfterViewInit, OnDestroy {
     });
   }
   private sync = (): void => {
-    const stop = document.hidden || !this.visible || this.reduced.matches || this.paused();
+    const stop = document.hidden || !this.visible || !!this.reduced?.matches || this.paused();
     this.host.nativeElement.classList.toggle('christmas-paused', this.paused());
     document.body.classList.toggle('christmas-motion-paused', this.paused());
     if (stop) { cancelAnimationFrame(this.frame); this.frame = 0; this.last = 0; this.canvas.nativeElement.getContext('2d')?.clearRect(0, 0, this.width, this.height); }
@@ -81,8 +84,9 @@ export class ChristmasEffectsComponent implements AfterViewInit, OnDestroy {
     this.frame = requestAnimationFrame(this.draw);
   };
   ngOnDestroy(): void {
+    if (!EN_NAVEGADOR) return;
     cancelAnimationFrame(this.frame); this.resizeObserver?.disconnect(); this.intersection?.disconnect();
-    document.removeEventListener('visibilitychange', this.sync); this.reduced.removeEventListener('change', this.sync); window.removeEventListener('pointermove', this.move);
+    document.removeEventListener('visibilitychange', this.sync); this.reduced?.removeEventListener('change', this.sync); window.removeEventListener('pointermove', this.move);
     // La clase christmas-motion-paused se queda: la pausa también detiene los renos del navbar en las demás páginas.
   }
 }

@@ -6,6 +6,8 @@ import { Room } from './models';
 import { isForSale, mainPrice, roomTypeLabel } from './listings';
 
 const SITE_NAME = 'RoomiGo';
+/** Dominio fijo: la canónica no puede depender de dónde se arma la página (prerender, vista previa, local). */
+export const SITE_ORIGIN = 'https://roomigo-abancay-4u1s.vercel.app';
 const DEFAULT_TITLE = 'RoomiGo | Habitaciones y departamentos en Abancay';
 const DEFAULT_DESCRIPTION = 'Encuentra habitaciones y departamentos en Abancay. Compara zonas, precios y servicios, '
   + 'y conversa directamente con propietarios locales.';
@@ -34,7 +36,7 @@ export class SeoService {
 
   apply(tab: AppTab, path: string, room: Room | null): void {
     const page = this.pageFor(tab, room);
-    const origin = this.document.location?.origin ?? '';
+    const origin = SITE_ORIGIN;
     const url = origin + path;
     const image = page.image.startsWith('http') ? page.image : origin + page.image;
 

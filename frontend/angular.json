@@ -61,7 +61,12 @@
                 "bundleName": "estilos-diferidos",
                 "inject": false
               }
-            ]
+            ],
+            "server": "src/main.server.ts",
+            "outputMode": "static",
+            "security": {
+              "allowedHosts": []
+            }
           },
           "configurations": {
             "production": {
@@ -121,11 +126,7 @@
           "defaultConfiguration": "development",
           "options": {
             "proxyConfig": "proxy.conf.mjs",
-            "allowedHosts": [
-              ".ngrok-free.dev",
-              ".ngrok-free.app",
-              ".ngrok.app"
-            ]
+            "allowedHosts": [".ngrok-free.dev", ".ngrok-free.app", ".ngrok.app"]
           }
         }
       }
