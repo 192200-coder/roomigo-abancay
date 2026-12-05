@@ -146,7 +146,7 @@ public class VisitRequestServiceImpl implements VisitRequestService {
                 .roomId(room.getId())
                 .roomTitle(room.getTitle())
                 .roomAddress(room.getProperty().getAddress())
-                .roomMainImageUrl(room.getMainImageUrl())
+                .roomMainImageUrl(com.roomix.api.mapper.RoomPhotoUrls.publicUrl(room.getId(), com.roomix.api.mapper.RoomPhotoUrls.MAIN, room.getMainImageUrl()))
                 .salePrice(room.getSalePrice())
                 .requesterName(requester.getFirstName() + " " + requester.getLastName())
                 .requesterEmail(requester.getEmail())

@@ -12,6 +12,9 @@ public interface RoomService {
     RoomResponseDto createRoom(RoomRequestDto request, String ownerEmail);
     /** Detalle con la galería completa de fotos. */
     RoomResponseDto getRoomById(Long id);
+
+    /** Foto guardada de la publicación ({@code main} o la posición en la galería), tal como está en la base. */
+    java.util.Optional<String> getStoredPhoto(Long roomId, String slot);
     /** Todas las habitaciones de las propiedades del propietario, en cualquier estado. */
     List<RoomResponseDto> getRoomsByOwner(String ownerEmail);
     PageResponseDto<RoomResponseDto> searchRooms(RoomFilterDto filter, Pageable pageable);

@@ -27,5 +27,13 @@ public interface RoomRepository extends JpaRepository<Room, Long>, JpaSpecificat
 
     long countByStatus(RoomStatus status);
 
+    /** Solo la portada, sin cargar la publicación entera (la columna puede traer una foto en base64). */
+    @Query("SELECT r.mainImageUrl FROM Room r WHERE r.id = :id")
+    Optional<String> findMainImageUrlById(@Param("id") Long id);
+
+    /** Fotos de la galería en el mismo orden que la ficha; con {@code PageRequest.of(n, 1)} trae solo la n-ésima. */
+    @Query("SELECT i.imageUrl FROM RoomImage i WHERE i.room.id = :roomId ORDER BY i.displayOrder ASC, i.id ASC")
+    List<String> findImageUrlsByRoomId(@Param("roomId") Long roomId, Pageable pageable);
+
     List<Room> findByStatusOrderByCreatedAtDesc(RoomStatus status);
 }
