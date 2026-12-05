@@ -1,15 +1,22 @@
 package com.roomix.api.controller;
 
 import com.roomix.api.dto.common.ApiResponseDto;
+import com.roomix.api.dto.request.PublicationFeeRequestDto;
 import com.roomix.api.dto.response.PaymentGatewayStatusDto;
+import com.roomix.api.dto.response.PublicationFeeSettingsDto;
 import com.roomix.api.service.PaymentService;
+import com.roomix.api.service.PublicationFeeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -22,6 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminPaymentController {
 
     private final PaymentService paymentService;
+    private final PublicationFeeService publicationFees;
 
     @GetMapping("/gateway")
     @Operation(summary = "Estado de la pasarela de pagos (Mercado Pago)",
@@ -29,5 +37,21 @@ public class AdminPaymentController {
                     + "totales y cobros que hay que reembolsar. Nunca devuelve credenciales.")
     public ResponseEntity<ApiResponseDto<PaymentGatewayStatusDto>> gatewayStatus() {
         return ResponseEntity.ok(ApiResponseDto.success("Estado de la pasarela de pagos", paymentService.getGatewayStatus()));
+    }
+
+    @GetMapping("/publication-fee")
+    @Operation(summary = "Tarifa de publicación vigente")
+    public ResponseEntity<ApiResponseDto<PublicationFeeSettingsDto>> publicationFee() {
+        return ResponseEntity.ok(ApiResponseDto.success("Tarifa de publicación", publicationFees.getSettings()));
+    }
+
+    @PutMapping("/publication-fee")
+    @Operation(summary = "Cambiar la tarifa de publicación",
+            description = "Precio por publicación (0 = gratis) y si la primera publicación de cada cuenta es gratis. "
+                    + "Las publicaciones que aún no pagan pasan al nuevo precio; con precio 0 quedan cubiertas.")
+    public ResponseEntity<ApiResponseDto<PublicationFeeSettingsDto>> updatePublicationFee(
+            @Valid @RequestBody PublicationFeeRequestDto request, Authentication authentication) {
+        return ResponseEntity.ok(ApiResponseDto.success("Tarifa de publicación actualizada",
+                publicationFees.updateSettings(request, authentication.getName())));
     }
 }

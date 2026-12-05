@@ -4,7 +4,7 @@
  * Copyright 2024 Fonticons, Inc.
  */
 /* ARCHIVO GENERADO por scripts/recortar-iconos.mjs: no editar a mano.
- * 133 íconos de Font Awesome 6.7.2.
+ * 135 íconos de Font Awesome 6.7.2.
  * font-display: swap (el paquete trae block): el texto no espera a la fuente de íconos. */
 .fa {
   font-family: var(--fa-style-family, "Font Awesome 6 Free");
@@ -570,6 +570,9 @@ readers do not read off random characters that represent icons */
 .fa-gear {
   --fa: "\f013"; }
 
+.fa-gift {
+  --fa: "\f06b"; }
+
 .fa-graduation-cap {
   --fa: "\f19d"; }
 
@@ -731,6 +734,9 @@ readers do not read off random characters that represent icons */
 
 .fa-table-cells-large {
   --fa: "\f009"; }
+
+.fa-tag {
+  --fa: "\f02b"; }
 
 .fa-toilet {
   --fa: "\f7d8"; }

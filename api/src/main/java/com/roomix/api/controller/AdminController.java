@@ -103,8 +103,8 @@ public class AdminController {
         long totalProperties = propertyRepository.count();
         long totalReservations = reservationRepository.count();
         
-        // Fee de S/. 15 por anuncio publicado/aprobado
-        BigDecimal totalFees = BigDecimal.valueOf(availableRooms).multiply(new BigDecimal("15.00"));
+        // Tarifas efectivamente cubiertas (las publicaciones gratis suman 0)
+        BigDecimal totalFees = roomRepository.sumPaidPublicationFees();
 
         Map<String, Object> stats = new HashMap<>();
         stats.put("totalRooms", totalRooms);

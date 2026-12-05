@@ -30,6 +30,7 @@ import com.roomix.api.repository.PaymentRepository;
 import com.roomix.api.repository.ReservationRepository;
 import com.roomix.api.repository.RoomRepository;
 import com.roomix.api.service.PaymentService;
+import com.roomix.api.service.PublicationFeeService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
@@ -51,7 +52,6 @@ import java.util.UUID;
 @Slf4j
 public class PaymentServiceImpl implements PaymentService {
 
-    private static final BigDecimal DEFAULT_PUBLICATION_FEE = new BigDecimal("15.00");
     private static final String RETURN_PATH = "/?pago=resultado";
     /** Categoría de Mercado Pago (GET /item_categories): mejora la aprobación de pagos. */
     private static final String ITEM_CATEGORY = "services";
@@ -71,6 +71,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final MercadoPagoProperties properties;
     private final PaymentReconciler reconciler;
     private final MercadoPagoAccount account;
+    private final PublicationFeeService publicationFees;
 
     @Override
     @Transactional
@@ -124,7 +125,11 @@ public class PaymentServiceImpl implements PaymentService {
                         .paymentMethod("MERCADO_PAGO")
                         .build());
         ensureNotPaid(payment, "La publicación de este cuarto ya está pagada.");
-        payment.setAmount(room.getPublicationFeeAmount() != null ? room.getPublicationFeeAmount() : DEFAULT_PUBLICATION_FEE);
+        BigDecimal fee = room.getPublicationFeeAmount() != null ? room.getPublicationFeeAmount() : publicationFees.currentFee();
+        if (fee.signum() <= 0) {
+            throw new ConflictException("Esta publicación no tiene costo.");
+        }
+        payment.setAmount(fee);
 
         Item item = new Item(payment.getExternalReference(),
                 "Publicación: " + room.getTitle(),
