@@ -111,8 +111,15 @@ de abajo evitan cualquier cobro. Actualizado el 30 de noviembre de 2026.
 
 ## Próxima sesión (trabajo de código)
 
-> **Prioridad desde el 4/12:** el [plan de rendimiento en celulares](plan-rendimiento-movil.md). Empezar por la fase 1
-> (fotos por URL en vez de base64 dentro del JSON, y quitar `ownerEmail`/`paymentReference` del listado público).
+> **Prioridad:** el [plan de rendimiento en celulares](plan-rendimiento-movil.md). Al cierre del 4/12 están hechas la
+> fase 1 y la parte de imágenes y CLS de la fase 2 (PR #9–#16). PageSpeed móvil: inicio 67 → 88, búsqueda 75 → 87,
+> ficha 74 → 82. **Seguir con lo que queda de la fase 2**, en este orden: bajar la carga inicial (999,8 kB, al borde
+> del presupuesto de 1 MB), la fuente de íconos recortada (156 kB), `theme-init.js` en línea y repartir `app.css`.
+> Al medir, anotar el `benchmarkIndex` de cada corrida (ver la tabla «Seguimiento» del plan).
+
+Estado al cierre del 4/12: `main` = `origin/main`, desplegado en Vercel y Render, pruebas en verde (backend 80,
+frontend 18) y check de reglas en verde. CI guarda en caché la distribución de Maven y, si Maven Central responde
+429, usa el Maven de la imagen de GitHub.
 
 Estado al cierre del 30/11: `main` = `origin/main`, desplegado en Vercel y Render, pruebas en verde (backend 68,
 frontend 9) y check de reglas en verde.
