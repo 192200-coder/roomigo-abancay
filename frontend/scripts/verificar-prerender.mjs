@@ -37,13 +37,17 @@ regla(!html.includes('Aún no hay inmuebles disponibles'), 'El HTML trae «Aún 
 regla(html.includes(`<link rel="canonical" href="${SITIO}/">`), `La canónica del inicio debe ser ${SITIO}/.`);
 regla(!html.includes('ng-localhost'), 'El HTML menciona ng-localhost (host interno del prerender).');
 
-// Todo script en línea debe tener su hash en la CSP (withEventReplay agrega scripts que la CSP bloquearía).
+// Todo script en línea debe tener su hash en la CSP. La hidratación incremental (event replay) agrega 2: el código
+// de captura de eventos (cambia al actualizar Angular) y la lista de eventos que usan las plantillas (cambia al
+// agregar, p. ej., el primer (keydown) de la app). Sin hash, la CSP los bloquea y los clics previos a la hidratación
+// se pierden.
 const csp = JSON.parse(leer('vercel.json')).headers.flatMap(h => h.headers).find(h => h.key === 'Content-Security-Policy')?.value ?? '';
 const scriptSrc = (/(?:^|;)\s*script-src ([^;]*)/.exec(csp)?.[1] ?? '').split(/\s+/);
 for (const [, attrs, codigo] of html.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g)) {
   if (/type="application\/json"/.test(attrs)) continue;
   const hash = `'sha256-${crypto.createHash('sha256').update(codigo).digest('base64')}'`;
-  regla(scriptSrc.includes(hash), `Script en línea sin hash en la CSP (${hash}): ${codigo.slice(0, 60)}…`);
+  regla(scriptSrc.includes(hash), `Script en línea sin hash en la CSP: agrega ${hash} a script-src en frontend/vercel.json`
+    + ` (y quita el hash viejo que ya no aparezca). Empieza con: ${codigo.slice(0, 60)}…`);
 }
 
 if (fallos.length) {

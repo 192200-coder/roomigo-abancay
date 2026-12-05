@@ -1,8 +1,18 @@
 @if (app.activeTab() === 'explore') {
 <div class="roomigo-landing">
   <app-landing-hero></app-landing-hero>
-  <app-landing-catalog></app-landing-catalog>
-  <app-landing-places></app-landing-places>
-  <app-landing-community></app-landing-community>
+  <!-- Hidratación incremental: el HTML prerenderizado ya trae estas secciones; su código se baja aparte y se activan
+       al acercarse a la pantalla, así el arranque solo hidrata el menú y el hero (pintado más temprano en celulares).
+       Los clics anteriores se repiten al hidratar (event replay). «on immediate»: si se llega al inicio navegando
+       dentro de la app no hay HTML del servidor, y se cargan de inmediato como antes. -->
+  @defer (on immediate; hydrate on viewport) {
+    <app-landing-catalog></app-landing-catalog>
+  }
+  @defer (on immediate; hydrate on viewport) {
+    <app-landing-places></app-landing-places>
+  }
+  @defer (on immediate; hydrate on viewport) {
+    <app-landing-community></app-landing-community>
+  }
 </div>
 }
