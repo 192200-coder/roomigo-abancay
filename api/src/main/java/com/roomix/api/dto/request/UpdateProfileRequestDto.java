@@ -5,7 +5,9 @@ import lombok.*;
 
 /**
  * Datos editables de la cuenta. El correo no se cambia (identifica la cuenta y el inicio de sesión).
- * Cambiar el teléfono exige {@code currentPassword}: es el dato que ven los demás para contactarte.
+ * Cambiar el teléfono exige confirmar que eres tú: con {@code currentPassword} o, si entras con Google, con
+ * {@code googleCredential} (un ID token recién emitido para tu mismo correo). Es el dato que ven los demás para
+ * contactarte.
  */
 @Getter
 @Setter
@@ -29,6 +31,9 @@ public class UpdateProfileRequestDto {
     /** Foto en data URL (jpeg/png/webp) o URL https; vacío = quitar la foto. */
     private String profileImage;
 
-    /** Obligatoria solo si cambia el teléfono. */
+    /** Obligatoria solo si cambia el teléfono (o, en su lugar, googleCredential). */
     private String currentPassword;
+
+    /** ID token de Google recién emitido: confirma el cambio en cuentas que entran con Google. */
+    private String googleCredential;
 }

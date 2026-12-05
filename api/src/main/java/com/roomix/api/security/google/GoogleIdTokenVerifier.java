@@ -65,7 +65,8 @@ public class GoogleIdTokenVerifier {
                 isTrue(jwt.getClaims().get("email_verified")),
                 jwt.getClaimAsString("given_name"),
                 jwt.getClaimAsString("family_name"),
-                jwt.getClaimAsString("picture"));
+                jwt.getClaimAsString("picture"),
+                jwt.getIssuedAt());
     }
 
     static OAuth2TokenValidator<Jwt> validator(String clientId) {

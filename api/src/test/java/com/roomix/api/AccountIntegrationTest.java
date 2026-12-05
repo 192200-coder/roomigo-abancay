@@ -163,7 +163,7 @@ class AccountIntegrationTest {
         String token = login(PASSWORD);
         String body = "{\"firstName\":\"Kevin\",\"lastName\":\"Tito\",\"phone\":\"912345678\"%s}";
         profile(token, body.formatted("")).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("Confirma con tu contraseña actual para cambiar el teléfono."));
+                .andExpect(jsonPath("$.message").value("Confirma con tu contraseña actual o con Google para cambiar el teléfono."));
         profile(token, body.formatted(",\"currentPassword\":\"Mala999!\"")).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("La contraseña actual no es correcta."));
         assertThat(userRepository.findById(user.getId()).orElseThrow().getPhone()).isEqualTo("985660123");

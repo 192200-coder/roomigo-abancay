@@ -73,11 +73,21 @@
             }
           </ul>
           @if (phoneChanged) {
-            <label class="rg-account-field">
-              <span>Contraseña actual</span>
-              <input type="password" [(ngModel)]="confirmPassword" autocomplete="current-password" (keyup.enter)="saveProfile()">
-              <small>Por seguridad, confirma que eres tú para cambiar el teléfono.</small>
-            </label>
+            @if (googleCredential()) {
+              <p class="rg-account-confirmed" role="status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Confirmaste con Google que eres tú. Ya puedes guardar.</p>
+            } @else {
+              <label class="rg-account-field">
+                <span>Contraseña actual</span>
+                <input type="password" [(ngModel)]="confirmPassword" autocomplete="current-password" (keyup.enter)="saveProfile()">
+                <small>Por seguridad, confirma que eres tú para cambiar el teléfono.</small>
+              </label>
+              @if (google.enabled()) {
+                <div class="rg-account-google">
+                  <p>¿Entras con Google? Confirma con tu cuenta de Google en lugar de la contraseña.</p>
+                  <app-google-button purpose="confirm" text="continue_with" />
+                </div>
+              }
+            }
           }
           <div class="rg-account-actions">
             <button type="button" class="rg-account-btn rg-account-btn--ghost" (click)="confirming.set(false)" [disabled]="profileSaving">Volver a editar</button>
@@ -109,10 +119,20 @@
       </div>
       <form class="rg-account-stack" (ngSubmit)="changePassword()">
         <input type="email" class="rg-account-hidden" [value]="auth.currentUser()?.email || ''" autocomplete="username" tabindex="-1" aria-hidden="true">
-        <label class="rg-account-field">
-          <span>Contraseña actual</span>
-          <input type="password" [(ngModel)]="pwCurrent" name="pwCurrent" autocomplete="current-password">
-        </label>
+        @if (googleCredential()) {
+          <p class="rg-account-confirmed" role="status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Confirmaste con Google: escribe tu contraseña nueva.</p>
+        } @else {
+          <label class="rg-account-field">
+            <span>Contraseña actual</span>
+            <input type="password" [(ngModel)]="pwCurrent" name="pwCurrent" autocomplete="current-password">
+          </label>
+          @if (google.enabled()) {
+            <div class="rg-account-google">
+              <p>¿Creaste tu cuenta con Google y nunca pusiste contraseña? Confirma con Google y crea una aquí.</p>
+              <app-google-button purpose="confirm" text="continue_with" />
+            </div>
+          }
+        }
         <label class="rg-account-field">
           <span>Contraseña nueva</span>
           <input type="password" [(ngModel)]="pwNew" name="pwNew" autocomplete="new-password">
@@ -126,7 +146,7 @@
           <p class="rg-account-error" role="alert"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> {{ pwError }}</p>
         }
         <div class="rg-account-actions">
-          <button type="submit" class="rg-account-btn" [disabled]="pwSaving || !pwCurrent || !pwNew || !pwRepeat">
+          <button type="submit" class="rg-account-btn" [disabled]="pwSaving || (!pwCurrent && !googleCredential()) || !pwNew || !pwRepeat">
             @if (pwSaving) { <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Guardando… } @else { Cambiar contraseña }
           </button>
         </div>
