@@ -112,6 +112,40 @@ en paralelo y quedan en caché. Es el cambio que más mueve el LCP de búsqueda 
 9. **Caché en el borde de Vercel** para las lecturas públicas de la API (`s-maxage` + `stale-while-revalidate`):
    menos dependencia de que Render responda rápido. Verificar antes cómo cachea Vercel un `rewrite` a otro dominio.
 
+**Punto 9 hecho (PR #28, 5/12).** `GET /rooms/search`, `/rooms` y `/rooms/{id}` responden con
+`Vercel-CDN-Cache-Control: max-age=60, stale-while-revalidate=300` (solo el CDN; Vercel no la reenvía) y
+`Cache-Control: public, max-age=0, must-revalidate` para el navegador. Quien escribe algo salta la caché 6 min
+(`core/cdn-cache.interceptor.ts`, `_v=<hora>`). En producción la segunda lectura sale `X-Vercel-Cache: HIT` y la
+respuesta baja de 0,85 a 0,41 s (medido desde Perú). PageSpeed no lo refleja (simula la red): 87/86/88.
+
+**Ensayo del punto 8 (5/12, rama `spike/prerender`, sin PR, no fusionar).** Resultado: viable.
+- Angular 21.2.24 → 21.2.27 (parche) + `@angular/ssr` 21.2.32 + `@angular/platform-server` 21.2.27. npm no lo
+  resolvía de golpe (versiones exactas entre los paquetes de Angular): se instaló con `--legacy-peer-deps` y `npm ls`
+  quedó sin inválidos. Comprobar que `npm ci` de CI y de Vercel lo acepte.
+- `angular.json`: `"server": "src/main.server.ts"`, `"outputMode": "static"` (sin servidor Node ni Express).
+  `app.routes.server.ts`: `''` en `RenderMode.Prerender` y `'**'` en `RenderMode.Client`. Hubo que declarar la
+  ruta `''` en `app.routes.ts`: el prerender no acepta solo `'**'`.
+- Para prerenderizar bastaron **2 arreglos**: `AuthService` (lee `localStorage` al construirse) y 4 lecturas en
+  campos de `App` (`core/almacen.ts`, `leerLocal()`).
+- El HTML de `/` trae el título, el texto y la portada (`hero-room-800.webp`); pesa 144 kB (26 kB comprimido) por los
+  estilos de componentes incrustados. La hidratación funcionó sin errores como visitante y con sesión (el encabezado
+  pasa a «Kevin»).
+
+**Opción elegida para la próxima sesión: A, prerenderizar solo `/`** (B: también `/buscar` y `/inmueble/:id` con
+datos al compilar; C: SSR en cada visita con funciones de Vercel. Se decide B con números después de A). Pasos:
+1. Partir de `spike/prerender` (o rehacerlo en una rama nueva desde `main` con los mismos cambios).
+2. Quitar `withEventReplay()` de `app.config.ts`: inserta 2 scripts en línea que la CSP bloquea (alternativa:
+   agregar sus hashes y que `scripts/verificar-reglas.mjs` los compruebe en el HTML compilado).
+3. **Canónica:** al prerenderizar sale `http://ng-localhost/` en `<link rel="canonical">` y `og:url`. `SeoService`
+   debe usar el dominio fijo del sitio (regla de indexación: canónicas estables). Revisar también el JSON-LD.
+4. No pedir la API al prerenderizar y no pintar los cuartos de respaldo (hoy el HTML trae los de ejemplo del
+   carrusel y del catálogo): en el servidor, solo la portada y espacios vacíos hasta que lleguen los datos.
+5. `vercel.json`: el rewrite general debe ir a `/index.csr.html` (página sin prerenderizar) para que `/buscar`,
+   `/inmueble/:id` y los paneles no reciban el HTML del inicio. Comprobar que `/` sirva el `index.html` prerenderizado.
+6. Revisar el resto de usos de `window`, `document` y `localStorage` que corren al pintar (unos 130 en 13
+   archivos; la mayoría solo en eventos) y el tema oscuro, el banner de cookies y los favoritos.
+7. Verificar con `cdp.mjs`/`cajas.mjs` (LCP, fotos pedidas, CSP, tamaños), `ng test`, reglas, y medir PageSpeed.
+
 ## Cómo se mide
 
 - Mismo método que el 3/12: `docs/auditoria/pagespeed-3dic.md` (mediana de 3 corridas por página, URL con parámetro
@@ -136,8 +170,9 @@ Mediana de 3 corridas de PageSpeed Insights móvil (método de `docs/auditoria/p
 | 5/12, 01:30 | CSS sin uso y estilos diferidos (PR #19, #20) | 79–81 · LCP 4,9–5,6 s (13 corridas: 68–93) | 85–88 · LCP 3,8–4,4 s | 84–89 · LCP 3,7–4,0 s |
 | 5/12, 10:10 | Portada fija en el carrusel y precarga (PR #22) | **92** · LCP **3,1 s** · FCP 0,9 s (89/92/92; bench 396/625/1123) | 82 · LCP 4,2 s (92/77/82; bench 464/355/427)* | 87 · LCP 4,1 s (86/89/87; bench 1320/1136/1090) |
 | 5/12, 10:45 | Fotos del carrusel bajo demanda, sin reflujo (PR #26) | **93** · LCP 3,2 s · TBT 67 ms (95/92/93; bench 562/1187/411) | **88** · LCP 3,0 s (94/88/84; bench 894/303/1299) | **88** · LCP 4,0 s (86/88/90; bench 1164/1246/897) |
+| 5/12, 11:00 | Caché de la API en el CDN de Vercel (PR #28) | 87 (89/87/82; bench 554/879/618)* | 86 (93/85/86; bench 599/574/745)* | 88 (89/83/88; bench 1144/353/1077) |
 
-\* En las corridas del 4/12, 23:10, el servidor de PageSpeed fue unas 2,4 veces más lento (`benchmarkIndex` ~450–500, contra ~1 070
+\* Corridas con servidores lentos de PageSpeed (`benchmarkIndex` bajo). En las del 4/12, 23:10, el servidor de PageSpeed fue unas 2,4 veces más lento (`benchmarkIndex` ~450–500, contra ~1 070
 en las de las 22:45). Con el mismo código, el inicio dio 88 en un servidor rápido y 81 en uno lento. **Al comparar,
 anotar el `benchmarkIndex`** (`lighthouseResult.environment.benchmarkIndex`) y no tomar una baja como retroceso si
 cambió el servidor.
