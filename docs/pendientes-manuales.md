@@ -111,10 +111,11 @@ de abajo evitan cualquier cobro. Actualizado el 30 de noviembre de 2026.
 
 ## Próxima sesión (trabajo de código)
 
-> **Empezar aquí (5/12, tarde): fase 3, opción A hecha en la rama `perf/prerender-inicio`** (prerender del inicio;
-> detalle en el [plan](plan-rendimiento-movil.md), «Opción A hecha»). Tras fusionar: comprobar en producción que `/`
-> sirva el HTML prerenderizado y `/buscar` el vacío, medir PageSpeed (mediana de 3), anotarlo en el plan y decidir
-> la opción B (también `/buscar` y las fichas). La rama `spike/prerender` ya se puede borrar.
+> **Empezar aquí (5/12, tarde): fase 3, opción A en producción (PR #30)**: el inicio se prerenderiza; verificado
+> en producción. PageSpeed: inicio 97 con servidor rápido y 84–86 con lento (FCP 2,0 s); PSI falló en casi todas las
+> corridas, así que **falta volver a medir** y, si el FCP lento se confirma, sacar del HTML los 111 kB de estilos de
+> componentes que no usa el inicio. Luego decidir la opción B. Detalle en el [plan](plan-rendimiento-movil.md),
+> «Opción A hecha».
 > PageSpeed móvil hoy: inicio 93, búsqueda 88, ficha 88 (tras el #26); agentes 100. La caché de la API en Vercel
 > (PR #28) ya está en producción.
 >
