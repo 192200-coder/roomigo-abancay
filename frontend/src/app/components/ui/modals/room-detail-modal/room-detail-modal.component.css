@@ -50,4 +50,8 @@
   }
   .detail-actions .btn:only-child { grid-column: 1 / -1; justify-self: end; }
   .detail-actions .btn i { flex: 0 0 auto; }
+  /* app.css alinea el encabezado al inicio (!important): sin esto el precio solo medía lo que su texto y la
+     garantía quedaba pegada («S/ 380Garantía: S/ 200») con «/ mes» en otra línea. */
+  .detail-price-box { align-self: stretch; gap: 12px; }
+  .detail-price-box > div { display: flex; align-items: baseline; gap: 4px; }
 }

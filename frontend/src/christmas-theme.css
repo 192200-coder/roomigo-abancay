@@ -34,14 +34,20 @@ body.theme-christmas .rg-search-button:active { transform: scale(.97); }
   body.theme-christmas .christmas-orb--gold { animation-delay: -4s; }
   body.theme-christmas .christmas-garland circle { animation: christmas-twinkle 4s ease-in-out infinite alternate; }
   body.theme-christmas .christmas-garland circle:nth-child(even) { animation-delay: -2s; }
-  body.theme-christmas .christmas-flight { visibility: visible; animation: reindeers-flight 22s ease-in-out infinite; }
+  /* Tres pasadas (~1 min) y se queda fuera de vista: no distrae mientras se usa el sitio. */
+  body.theme-christmas .christmas-flight { visibility: visible; animation: reindeers-flight 22s ease-in-out 3 forwards; }
   body.theme-christmas .christmas-flight__bob { animation: reindeers-bob 2.8s ease-in-out infinite alternate; }
   body.theme-christmas .flight-sparkles { transform-origin: center; animation: flight-sparkle 3s ease-in-out infinite alternate; }
   body.theme-christmas .rg-hero .rg-eyebrow--warm::after { animation: christmas-shimmer 8s ease-in-out infinite; }
   body.theme-christmas .nav-brand::after { transition: transform 200ms cubic-bezier(.16,1,.3,1); animation: christmas-twinkle 5s ease-in-out infinite alternate; }
   body.theme-christmas.christmas-motion-paused .christmas-orb, body.theme-christmas.christmas-motion-paused .christmas-garland circle, body.theme-christmas.christmas-motion-paused .nav-brand::after, body.theme-christmas.christmas-motion-paused .rg-eyebrow--warm::after, body.theme-christmas.christmas-motion-paused .christmas-flight, body.theme-christmas.christmas-motion-paused .christmas-flight__bob, body.theme-christmas.christmas-motion-paused .flight-sparkles { animation-play-state: paused; }
 }
-@media (max-width: 767px) { body.theme-christmas .christmas-flight { height: 26px; margin-top: -13px; } body.theme-christmas .christmas-flight__bob { width: 150px; } }
+/* En celular el navbar solo tiene el logo y el menú (los renos pasaban sobre «RoomiGo») y la guirnalda cruzaba
+   el texto «Felices fiestas»; en los paneles de trabajo tampoco hay adornos que se muevan. */
+@media (max-width: 767px) { body.theme-christmas :is(app-christmas-flight, .christmas-garland) { display: none; } }
+body.theme-christmas .navbar--panel app-christmas-flight { display: none; }
+/* En escritorio los renos vuelan por la franja inferior del navbar, por debajo del texto del menú. */
+@media (min-width: 768px) { body.theme-christmas .christmas-flight { top: auto; bottom: 2px; height: 26px; margin-top: 0; } body.theme-christmas .christmas-flight__bob { width: 150px; } }
 @media (prefers-reduced-motion: reduce) { body.theme-christmas .christmas-snow, body.theme-christmas .christmas-motion-toggle, body.theme-christmas .christmas-flight { display: none; } body.theme-christmas .rg-hero-grid { padding-top: 0; padding-bottom: 0; } }
 @keyframes christmas-float { from { transform: translate3d(-4%,0,0); } to { transform: translate3d(4%,5%,0); } }
 @keyframes christmas-twinkle { from { opacity: .45; } to { opacity: .95; } }
