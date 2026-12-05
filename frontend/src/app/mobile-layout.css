@@ -77,7 +77,7 @@
   :is(.modal-dialog, .panel-main-stage) .btn { height: auto !important; min-height: 48px !important; max-height: none !important; padding: 12px 16px !important; }
   :is(.modal-dialog, .panel-main-stage) :is(.form-input, .form-select, .form-textarea) { height: auto !important; min-height: 48px !important; max-height: none !important; font-size: 16px !important; }
   .modal-dialog :is(.modal-footer, .property-mode-header) { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
-  .modal-dialog .modal-footer .btn { width: 100%; margin: 0; }
+
   .modal-dialog .property-mode-toggle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
   .modal-dialog .btn-mode-toggle { min-height: 48px; padding: 8px; font-size: 12px; white-space: normal; line-height: 1.5; }
   .modal-dialog .no-props-alert { padding: 16px; }
