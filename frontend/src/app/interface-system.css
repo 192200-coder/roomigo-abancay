@@ -82,11 +82,7 @@ app-root :is(.btn-secondary, .btn-white) {
   border-color: var(--ui-border, #dce3ec) !important;
   box-shadow: 0 1px 2px var(--ui-shadow-soft, rgba(15,23,42,.04)) !important;
 }
-app-root .btn-success {
-  background: var(--ui-action-success, #087f5b) !important;
-  border-color: var(--ui-action-success, #087f5b) !important;
-  box-shadow: none !important;
-}
+
 app-root .btn-sm { padding: 8px 12px !important; font-size: 12px; }
 app-root :is(.btn, .rg-account-btn, .rg-segmented button, .theme-seg-btn):active:not(:disabled) {
   transform: scale(.97);
@@ -120,20 +116,13 @@ app-root :is(.form-input, .form-select, .form-textarea, .form-input-compact):foc
   box-shadow: 0 0 0 3px var(--ui-focus-glow, rgba(37, 99, 235, .12)) !important;
 }
 
-app-root .auth-input-password-wrap .auth-modern-input { padding-right: 48px; }
 app-root :is(input, textarea)::placeholder { color: var(--ui-text-subtle, #738096); opacity: 1; }
 app-root :is(input, select, textarea)[aria-invalid='true'],
 app-root :is(input, select, textarea).ng-invalid.ng-touched {
   border-color: var(--ui-danger-text, #b91c1c) !important;
 }
 app-root :is(.modal-dialog, .rg-account-card, .rg-filter-panel) { box-shadow: var(--surface-shadow); }
-app-root .modal-dialog {
-  border: 1px solid var(--ui-border, #e2e8f0);
-  border-radius: 24px;
-  overscroll-behavior: contain;
-}
-app-root .modal-dialog .modal-header h2 { font-weight: 700; letter-spacing: -.025em; }
-app-root .modal-dialog .modal-header p { color: var(--ui-text-muted, #64748b); line-height: 1.65; }
+
 app-root :is(.empty-state, .empty-state-card) {
   padding: 32px 24px;
   border: 1px solid var(--ui-border, #e2e8f0);
@@ -162,7 +151,7 @@ app-root .rg-property-card__location { font-size: 11px; }
 app-root .rg-property-card__price p span { font-size: 11px; }
 app-root .rg-catalog-hero__inner { padding-block: 24px 32px; }
 app-root .rg-dashboard-overview__header { gap: 24px; align-items: flex-start; }
-app-root .rg-dashboard-overview__header .section-desc { max-width: 64ch; line-height: 1.65; }
+
 /* Informational copy stays readable without adding nested colored cards. */
 app-root :is(.owner-info-notice, .auth-security-notice, .reset-code-alert) {
   padding: 12px 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
@@ -178,17 +167,9 @@ app-root .modal-detail-dialog .wallets-banner {
   flex-wrap: wrap;
   gap: 12px 16px;
 }
-app-root .modal-detail-dialog .wallets-banner-left { min-width: 0; flex: 1 1 240px; gap: 8px !important; }
-app-root .modal-detail-dialog .wallets-banner-left > i { font-size: 14px !important; color: var(--ui-text-muted, #64748b) !important; }
-app-root .modal-detail-dialog .wallets-banner-left > div { line-height: 1.6; }
-app-root .modal-detail-dialog .wallets-banner-left strong { display: inline !important; font-size: 13px !important; color: var(--ui-text-body, #334155) !important; }
-app-root .modal-detail-dialog .wallets-banner-left p { display: inline; margin: 0 !important; font-size: 13px !important; color: var(--ui-text-muted, #64748b) !important; }
-app-root .modal-detail-dialog .wallets-banner-left p::before { content: ' · '; }
+
 app-root .modal-detail-dialog .mp-tag-badge { background: transparent; border-color: var(--ui-border, #e2e8f0); color: var(--ui-text-body, #334155); }
-@media (max-width: 767px) {
-  app-root .modal-detail-dialog .wallets-banner-left { flex-basis: auto; }
-}
-app-root .rg-dashboard-metric > small { color: var(--ui-text-muted, #64748b); }
+
 app-root :is(.rg-account-card__head h2, .crud-title) { letter-spacing: -.02em; }
 app-root :is(.rg-account-btn, .rg-button, .rg-catalog-search__row > button, .rg-segmented button) {
   transition: transform 160ms var(--control-ease), background-color 160ms var(--control-ease), border-color 160ms var(--control-ease);
@@ -213,15 +194,7 @@ app-root :is(.rg-account-btn, .rg-button, .rg-catalog-search__row > button, .rg-
   app-root :is(.btn, .mobile-nav-item, .mobile-quick-btn):active:not(:disabled) { transform: scale(.97); }
 }
 @media (max-width: 600px) {
-  app-root .modal-backdrop {
-    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
-      max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-  }
-  app-root .modal-dialog {
-    max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
-    border-radius: 20px;
-    scroll-padding-block: 24px;
-  }
+
   app-root :is(.empty-state, .empty-state-card) { padding: 24px 16px; }
   app-root .btn { padding: 12px 16px !important; }
 }

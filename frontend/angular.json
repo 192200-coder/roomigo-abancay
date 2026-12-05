@@ -55,7 +55,12 @@
               "src/fuentes.css",
               "node_modules/leaflet/dist/leaflet.css",
               "src/styles.css",
-              "src/christmas-theme.css"
+              "src/christmas-theme.css",
+              {
+                "input": "src/app/estilos-diferidos.css",
+                "bundleName": "estilos-diferidos",
+                "inject": false
+              }
             ]
           },
           "configurations": {
