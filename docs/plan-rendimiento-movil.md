@@ -161,3 +161,24 @@ Tras la parte 2 (PR #18–#20) ya no queda nada grande de la fase 2: CLS 0, FCP 
 - Cada despliegue vacía la caché de Vercel, incluidas las fotos de `/api/.../photos`; las primeras visitas las piden a Render.
 - No se pudo descartar del todo el efecto de `estilos-diferidos.css` (16,6 kB con prioridad mínima). Para salir de dudas: quitar la llamada a `cargarEstilosDiferidos()` en una rama de prueba y medir igual.
 - Arreglo propuesto (rápido): que el carrusel no baraje en la primera diapositiva, o que la primera sea siempre una imagen del sitio liviana con `fetchpriority="high"`, y que la reproducción automática no empiece hasta después de la carga.
+
+### Pendientes tras la parte 2 (PageSpeed del 5/12, inicio en móvil)
+
+Lo que PageSpeed sigue marcando, para revisar uno por uno en la próxima sesión (cifras de una corrida; cambian con la
+foto que salga en el carrusel):
+
+| Hallazgo | Ahorro estimado | Qué revisar |
+|---|---|---|
+| Mejorar la entrega de imágenes | 393 KiB | Fotos subidas y portadas que se sirven más grandes que su caja; `srcset`/`sizes` y el `&w=` de las fotos de la API. |
+| Tiempos de caché eficientes | 35 KiB | Qué recursos salen con caché corta (fotos de `/api/.../photos`, imágenes de `public/`) y si se puede alargar sin romper actualizaciones. |
+| Solicitudes que bloquean el renderizado | 150 ms | La hoja global `styles-*.css`: ver si se puede incrustar lo crítico o dividirla. |
+| Reprocesamiento forzado (*forced reflow*) | — | Lecturas de tamaño (`offsetWidth`, `getBoundingClientRect`) después de escribir estilos; buscar en el carrusel y en `app.ts`. |
+| Desglose y descubrimiento del LCP, árbol de red | — | Lo resuelve el carrusel con primera foto fija y, del todo, la fase 3. |
+| JS sin usar | 66 KiB | Paquete inicial (703 kB): qué más se puede diferir de `App`. |
+| CSS sin usar | 15 KiB | Lo que queda en `styles.css`/`app.css` que el inicio no usa. |
+| Imágenes sin `width`/`height` | — | Poner tamaño explícito (aunque hoy CLS es 0). |
+| 5 tiempos de usuario | — | Marcas `performance.mark` del código o de librerías; solo informativo. |
+| Animación no compuesta (1 elemento) | — | Animar `transform`/`opacity` en vez de propiedades que repintan. |
+| 1 tarea larga | — | El arranque de Angular; baja con lo que se difiera de `App`. |
+| Visibilidad de agentes: `llms.txt` no sigue las recomendaciones | — | No hay `llms.txt`: Vercel responde a `/llms.txt` con el `index.html` de la app (200, HTML) y eso es lo que se lee. Crear `frontend/public/llms.txt` en Markdown (título `#`, resumen `>`, secciones con enlaces) o hacer que la ruta dé 404. |
+| Visibilidad de agentes: el manifiesto ARD no es válido | — | Probablemente la misma causa: la ruta del manifiesto también devuelve el `index.html`. Ver qué URL pide PageSpeed y crear el archivo o devolver 404 (en `vercel.json`, sin tocar `robots.txt`, las canónicas ni el reenvío de `/api`). |

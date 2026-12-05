@@ -111,11 +111,20 @@ de abajo evitan cualquier cobro. Actualizado el 30 de noviembre de 2026.
 
 ## Próxima sesión (trabajo de código)
 
-> **Prioridad:** el [plan de rendimiento en celulares](plan-rendimiento-movil.md). Al cierre del 4/12 están hechas la
-> fase 1 y la parte de imágenes y CLS de la fase 2 (PR #9–#16). PageSpeed móvil: inicio 67 → 88, búsqueda 75 → 87,
-> ficha 74 → 82. **Seguir con lo que queda de la fase 2**, en este orden: bajar la carga inicial (999,8 kB, al borde
-> del presupuesto de 1 MB), la fuente de íconos recortada (156 kB), `theme-init.js` en línea y repartir `app.css`.
+> **Prioridad (al cierre del 5/12):** el [plan de rendimiento en celulares](plan-rendimiento-movil.md). Las fases 1
+> y 2 están hechas (PR #9–#20). Carga inicial 999,8 → 748 kB. PageSpeed móvil: inicio ~80 (varía entre 68 y 93 por el
+> carrusel al azar), búsqueda ~87, ficha ~88. **Empezar por**, en este orden:
+> 1. **Carrusel del inicio:** que la primera diapositiva no se baraje (o sea siempre una imagen liviana del sitio con
+>    `fetchpriority="high"`) y que la reproducción automática empiece después de la carga. Medir de nuevo.
+> 2. **Descartar `estilos-diferidos.css`:** rama de prueba sin la llamada a `cargarEstilosDiferidos()` y medir igual.
+> 3. Los hallazgos de PageSpeed del 5/12 que el plan lista en «Pendientes tras la parte 2» (imágenes 393 KiB, caché,
+>    150 ms de bloqueo, `width`/`height`, animación no compuesta, `llms.txt` y manifiesto ARD).
+> 4. Después, la fase 3 (prerenderizar las páginas públicas).
+>
 > Al medir, anotar el `benchmarkIndex` de cada corrida (ver la tabla «Seguimiento» del plan).
+
+Estado al cierre del 5/12: `main` = `origin/main`, desplegado en Vercel y Render, pruebas en verde y check de reglas en
+verde. CI comprueba además que la fuente de íconos recortada esté al día (`node scripts/recortar-iconos.mjs --check`).
 
 Estado al cierre del 4/12: `main` = `origin/main`, desplegado en Vercel y Render, pruebas en verde (backend 80,
 frontend 18) y check de reglas en verde. CI guarda en caché la distribución de Maven y, si Maven Central responde
