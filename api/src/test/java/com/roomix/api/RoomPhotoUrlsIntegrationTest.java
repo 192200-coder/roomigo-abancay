@@ -207,7 +207,53 @@ class RoomPhotoUrlsIntegrationTest {
                 .andExpect(jsonPath("$.data[0].mainImageUrl").value(startsWith("/api/v1/rooms/" + id + "/photos/main?v=")));
     }
 
+    @Test
+    void narrowerVersionsAreServedForTheSrcsetAndOtherWidthsGetTheOriginal() throws Exception {
+        byte[] big = realJpeg(1200, 800);
+        Room room = roomRepository.save(Room.builder().property(property).title("Foto grande").pricePerMonth(java.math.BigDecimal.TEN)
+                .depositPrice(java.math.BigDecimal.ONE).roomType(RoomType.ROOM).status(RoomStatus.AVAILABLE)
+                .mainImageUrl(inline("image/jpeg", big)).build());
+        String url = JsonPath.read(mockMvc.perform(get("/api/v1/rooms/" + room.getId())).andReturn().getResponse().getContentAsString(),
+                "$.data.mainImageUrl");
+
+        byte[] w480 = mockMvc.perform(get(url + "&w=480"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("image/jpeg"))
+                .andExpect(header().string("Cache-Control", containsString("immutable")))
+                .andExpect(header().string("ETag", endsWith("-w480\"")))
+                .andReturn().getResponse().getContentAsByteArray();
+        assertThat(widthOf(w480)).isEqualTo(480);
+        assertThat(w480.length).isLessThan(big.length);
+
+        assertThat(widthOf(mockMvc.perform(get(url + "&w=800")).andReturn().getResponse().getContentAsByteArray())).isEqualTo(800);
+        // Un ancho no permitido no genera tamaños a pedido: devuelve la original.
+        mockMvc.perform(get(url + "&w=333")).andExpect(content().bytes(big));
+
+        // Una foto ya angosta no se agranda ni se recodifica.
+        long small = publishWithInlinePhotos();
+        String smallUrl = JsonPath.read(mockMvc.perform(get("/api/v1/rooms/" + small)).andReturn().getResponse().getContentAsString(),
+                "$.data.photos[0].url");
+        mockMvc.perform(get(smallUrl + "&w=480")).andExpect(content().bytes(FACADE));
+    }
+
     // ------------------------------------------------------------------ ayudantes
+
+    private static byte[] realJpeg(int width, int height) throws java.io.IOException {
+        java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(width, height, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        java.awt.Graphics2D g = image.createGraphics();
+        for (int x = 0; x < width; x += 40) {
+            g.setColor(new java.awt.Color((x * 7) % 255, (x * 3) % 255, 180));
+            g.fillRect(x, 0, 40, height);
+        }
+        g.dispose();
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(image, "jpeg", out);
+        return out.toByteArray();
+    }
+
+    private static int widthOf(byte[] jpeg) throws java.io.IOException {
+        return javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(jpeg)).getWidth();
+    }
 
     /** Publica con tres fotos en base64 (como las sube la app) y devuelve el id. */
     private long publishWithInlinePhotos() throws Exception {
