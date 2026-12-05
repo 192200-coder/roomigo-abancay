@@ -34,22 +34,38 @@ jobs:
           distribution: temurin
           java-version: 25
           cache: maven
-      - name: Preparar Maven Wrapper
+      # `cache: maven` guarda las dependencias (~/.m2/repository) pero no la distribución de Maven que baja el
+      # wrapper: se descargaba en cada ejecución y Maven Central a veces responde 429 (demasiadas solicitudes).
+      - name: Caché de la distribución de Maven
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('api/.mvn/wrapper/maven-wrapper.properties') }}
+      - name: Preparar Maven
+        id: maven
         env:
           MVNW_VERBOSE: 'true'
         run: |
           for intento in 1 2 3; do
             if bash ./mvnw -v; then
+              echo "cmd=bash ./mvnw" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             if [ "$intento" -lt 3 ]; then
-              echo "Descarga de Maven fallida; reintentando..."
-              sleep 5
+              echo "Descarga de Maven fallida; reintentando en $((intento * 20)) s..."
+              sleep $((intento * 20))
             fi
           done
+          # Respaldo: el Maven 3.9 que ya trae la imagen de GitHub, si Maven Central sigue limitando la descarga.
+          if command -v mvn > /dev/null; then
+            echo "::warning::No se pudo bajar Maven con el wrapper; se usa el Maven de la imagen."
+            mvn -v
+            echo "cmd=mvn" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           exit 1
       - name: Pruebas del backend
-        run: bash ./mvnw -B test
+        run: ${{ steps.maven.outputs.cmd }} -B test
       - name: Resultados de las pruebas
         if: failure()
         uses: actions/upload-artifact@v4
