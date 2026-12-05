@@ -1,4 +1,5 @@
 import { EN_NAVEGADOR } from './core/almacen';
+import { escaparCeldaExcel, escaparHtml } from './core/escapar-html';
 import { cargarEstilosDiferidos } from './core/estilos-diferidos';
 import { Coordinates } from './core/abancay-location';
 import { AuthModalComponent } from './components/ui/modals/auth-modal/auth-modal.component';
@@ -2100,6 +2101,7 @@ export class App implements OnInit {
           .title { font-size: 16pt; font-weight: bold; color: #0052ff; }
           .subtitle { font-size: 10pt; color: #475569; }
           .price { font-weight: bold; color: #059669; }
+          .txt { mso-number-format: "\\@"; }
         </style>
       </head>
       <body>
@@ -2132,14 +2134,14 @@ export class App implements OnInit {
 
       html += `
         <tr>
-          <td style="text-align: center;">#${r.id}</td>
-          <td><b>${r.title}</b></td>
-          <td>${owner}</td>
-          <td>${address}</td>
+          <td style="text-align: center;">#${escaparHtml(r.id)}</td>
+          <td class="txt"><b>${escaparCeldaExcel(r.title)}</b></td>
+          <td class="txt">${escaparCeldaExcel(owner)}</td>
+          <td class="txt">${escaparCeldaExcel(address)}</td>
           <td class="price" style="text-align: right;">S/. ${price}</td>
-          <td style="text-align: center;">${wallet}</td>
-          <td style="text-align: center;">${opCode}</td>
-          <td style="text-align: center;">${statusText}</td>
+          <td class="txt" style="text-align: center;">${escaparCeldaExcel(wallet)}</td>
+          <td class="txt" style="text-align: center;">${escaparCeldaExcel(opCode)}</td>
+          <td class="txt" style="text-align: center;">${escaparCeldaExcel(statusText)}</td>
         </tr>
       `;
     });
@@ -2199,14 +2201,14 @@ export class App implements OnInit {
 
       rowsHtml += `
         <tr>
-          <td class="center font-mono">#${r.id}</td>
-          <td><strong>${r.title}</strong></td>
-          <td>${owner}</td>
-          <td>${address}</td>
+          <td class="center font-mono">#${escaparHtml(r.id)}</td>
+          <td><strong>${escaparHtml(r.title)}</strong></td>
+          <td>${escaparHtml(owner)}</td>
+          <td>${escaparHtml(address)}</td>
           <td class="right text-emerald"><strong>S/. ${price}</strong></td>
-          <td class="center"><span class="wallet-pill">${wallet}</span></td>
-          <td class="center font-mono">${opCode}</td>
-          <td class="center"><span class="badge ${statusClass}">${statusLabel}</span></td>
+          <td class="center"><span class="wallet-pill">${escaparHtml(wallet)}</span></td>
+          <td class="center font-mono">${escaparHtml(opCode)}</td>
+          <td class="center"><span class="badge ${statusClass}">${escaparHtml(statusLabel)}</span></td>
         </tr>
       `;
     });
@@ -2352,7 +2354,7 @@ export class App implements OnInit {
           </div>
           <div class="meta-info">
             <div>Fecha: <strong>${dateFormatted} - ${timeFormatted}</strong></div>
-            <div>Emitido por: <strong>${adminName}</strong></div>
+            <div>Emitido por: <strong>${escaparHtml(adminName)}</strong></div>
             <div>Jurisdicción: <strong>Provincia de Abancay, Región Apurímac</strong></div>
           </div>
         </div>
@@ -2388,20 +2390,17 @@ export class App implements OnInit {
           <div>Página 1 de 1</div>
         </div>
 
-        <script>
-          window.onload = function() {
-            setTimeout(function() {
-              window.print();
-            }, 300);
-          };
-        </script>
       </body>
       </html>
     `;
 
+    // Todo dato de usuario va escapado (escaparHtml): la ventana comparte el origen de la app.
+    // La impresión se pide desde aquí y no con un <script> en el documento, que la CSP de producción bloquea.
     printWindow.document.open();
     printWindow.document.write(docContent);
     printWindow.document.close();
+    printWindow.focus();
+    setTimeout(() => printWindow.print(), 300);
   }
 
   // ==========================================
