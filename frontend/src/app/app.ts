@@ -537,6 +537,35 @@ export class App implements OnInit {
   ) {
     this.setupUrlSync();
     this.setupGoogleSignIn();
+    this.setupDeferredListing();
+  }
+
+  /**
+   * Al entrar directo a una ficha (`/inmueble/:id`, p. ej. desde Google), el listado no se pide de inmediato:
+   * la ficha trae su propia publicación y así la foto principal no compite con el listado en la red del celular.
+   * El listado se pide en cuanto la ficha se muestra, o antes si la persona se va a otra vista.
+   */
+  private listingDeferred = typeof window !== 'undefined' && /^\/inmueble\/\d+/.test(window.location.pathname);
+
+  private setupDeferredListing(): void {
+    if (!this.listingDeferred) return;
+    effect(() => {
+      // Hasta aplicar la dirección, la vista todavía no es la ficha: no hay que leerla como «se fue a otra vista».
+      if (!this.listingDeferred || !this.routeReady()) return;
+      const leftDetail = this.activeTab() !== 'room-detail';
+      const shown = this.selectedRoom() !== null;
+      if (!leftDetail && !shown) return;
+      this.listingDeferred = false;
+      untracked(() => {
+        if (leftDetail) {
+          this.loadRooms();
+        } else if ('requestIdleCallback' in window) {
+          requestIdleCallback(() => this.loadRooms(), { timeout: 3000 });
+        } else {
+          setTimeout(() => this.loadRooms(), 1500);
+        }
+      });
+    });
   }
 
   // ==========================================
@@ -688,8 +717,8 @@ export class App implements OnInit {
     this.bookingStartDate = tomorrowIsoDate();
     this.bookingMonths = BOOKING_MIN_MONTHS;
 
-    // Load initial rooms for Abancay
-    this.loadRooms();
+    // Listado inicial de Abancay (en la ficha abierta por enlace, se pide después: ver setupDeferredListing)
+    if (!this.listingDeferred) this.loadRooms();
 
     // ¿Volvemos de Mercado Pago? Confirmar el pago con el backend
     this.handlePaymentReturn();

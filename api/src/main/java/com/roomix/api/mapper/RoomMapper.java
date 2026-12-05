@@ -4,7 +4,11 @@ import com.roomix.api.dto.common.RoomPhotoDto;
 import com.roomix.api.dto.response.RoomResponseDto;
 import com.roomix.api.entity.Property;
 import com.roomix.api.entity.Room;
+import com.roomix.api.entity.RoomImage;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.stream.IntStream;
 
 @Component
 public class RoomMapper {
@@ -36,7 +40,7 @@ public class RoomMapper {
                 .bathrooms(room.getBathrooms())
                 .offersWifi(room.isOffersWifi())
                 .acceptsPets(room.isAcceptsPets())
-                .mainImageUrl(room.getMainImageUrl())
+                .mainImageUrl(RoomPhotoUrls.publicUrl(room.getId(), RoomPhotoUrls.MAIN, room.getMainImageUrl()))
                 .averageRating(room.getAverageRating())
                 .totalReviews(room.getTotalReviews())
                 .publicationFeePaid(room.isPublicationFeePaid())
@@ -50,14 +54,43 @@ public class RoomMapper {
                 .build();
     }
 
-    /** Como {@link #toDto} pero con la galería completa (para la ficha de detalle). */
-    public RoomResponseDto toDetailDto(Room room) {
+    /**
+     * Para el listado público: sin el correo del propietario ni los datos del pago de la publicación.
+     * El panel del propietario, el del administrador y las reservas siguen usando {@link #toDto}.
+     */
+    public RoomResponseDto toPublicDto(Room room) {
         RoomResponseDto dto = toDto(room);
         if (dto != null) {
-            dto.setPhotos(room.getImages().stream()
-                    .map(image -> new RoomPhotoDto(image.getImageUrl(), image.getCategory()))
-                    .toList());
+            dto.setOwnerEmail(null);
+            dto.setPaymentMethod(null);
+            dto.setPaymentReference(null);
         }
         return dto;
+    }
+
+    /** Como {@link #toPublicDto} pero con la galería completa (para la ficha de detalle). */
+    public RoomResponseDto toPublicDetailDto(Room room) {
+        RoomResponseDto dto = toPublicDto(room);
+        if (dto != null) {
+            dto.setPhotos(galleryOf(room));
+        }
+        return dto;
+    }
+
+    /**
+     * Cada foto con su URL. La que coincide con la portada reutiliza la URL de la portada: así el navegador
+     * no la descarga dos veces (ya la tiene de la tarjeta del listado).
+     */
+    private static List<RoomPhotoDto> galleryOf(Room room) {
+        List<RoomImage> images = room.getImages();
+        String main = room.getMainImageUrl();
+        return IntStream.range(0, images.size())
+                .mapToObj(i -> {
+                    RoomImage image = images.get(i);
+                    String slot = image.getImageUrl() != null && image.getImageUrl().equals(main)
+                            ? RoomPhotoUrls.MAIN : String.valueOf(i);
+                    return new RoomPhotoDto(RoomPhotoUrls.publicUrl(room.getId(), slot, image.getImageUrl()), image.getCategory());
+                })
+                .toList();
     }
 }

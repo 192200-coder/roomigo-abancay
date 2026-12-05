@@ -5,6 +5,7 @@ import com.roomix.api.dto.common.PageResponseDto;
 import com.roomix.api.dto.request.RoomFilterDto;
 import com.roomix.api.dto.request.RoomRequestDto;
 import com.roomix.api.dto.response.RoomResponseDto;
+import com.roomix.api.mapper.RoomPhotoUrls;
 import com.roomix.api.service.RoomService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -13,11 +14,16 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import java.util.List;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.context.request.WebRequest;
+
+import java.time.Duration;
 
 @RestController
 @RequestMapping("/api/v1/rooms")
@@ -50,6 +56,37 @@ public class RoomController {
     @Operation(summary = "Detalle de habitación por ID")
     public ResponseEntity<ApiResponseDto<RoomResponseDto>> getRoomById(@PathVariable Long id) {
         return ResponseEntity.ok(ApiResponseDto.success("Detalle de habitación", roomService.getRoomById(id)));
+    }
+
+    /**
+     * Una foto de la publicación como imagen. Las respuestas JSON traen esta URL en vez de la foto en base64.
+     * Con la versión correcta ({@code ?v=}) la URL no cambia nunca de contenido y se guarda en caché un año;
+     * sin ella (o con una vieja) se responde la foto actual sin guardarla.
+     */
+    @GetMapping("/{id}/photos/{slot}")
+    @Operation(summary = "Foto de la habitación", description = "slot = main (portada) o la posición en la galería (0, 1, 2...).")
+    public ResponseEntity<byte[]> getRoomPhoto(
+            @PathVariable Long id,
+            @PathVariable String slot,
+            @RequestParam(name = "v", required = false) String version,
+            WebRequest webRequest) {
+        String stored = roomService.getStoredPhoto(id, slot).orElse(null);
+        RoomPhotoUrls.DecodedPhoto photo = RoomPhotoUrls.decode(stored).orElse(null);
+        if (photo == null) {
+            return ResponseEntity.notFound().build();
+        }
+        String current = RoomPhotoUrls.version(stored);
+        CacheControl cache = current.equals(version)
+                ? CacheControl.maxAge(Duration.ofDays(365)).sMaxAge(Duration.ofDays(365)).cachePublic().immutable()
+                : CacheControl.noCache().cachePublic();
+        if (webRequest.checkNotModified('"' + current + '"')) {
+            return ResponseEntity.status(HttpStatus.NOT_MODIFIED).cacheControl(cache).build();
+        }
+        return ResponseEntity.ok()
+                .cacheControl(cache)
+                .eTag(current)
+                .contentType(MediaType.parseMediaType(photo.mediaType()))
+                .body(photo.bytes());
     }
 
     @GetMapping

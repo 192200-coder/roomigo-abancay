@@ -1,0 +1,235 @@
+package com.roomix.api;
+
+import com.roomix.api.entity.*;
+import com.roomix.api.entity.enums.*;
+import com.roomix.api.payment.MercadoPagoClient;
+import com.roomix.api.repository.*;
+import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
+
+import java.util.Base64;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+/**
+ * Fase 1 del plan de rendimiento: las fotos guardadas en base64 viajan como URL y se sirven aparte,
+ * con caché larga; el listado y la ficha públicos no exponen el correo del propietario ni datos de pago.
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+@TestPropertySource(properties = "spring.datasource.url=jdbc:h2:mem:roomix-photo-urls;MODE=PostgreSQL;DB_CLOSE_DELAY=-1")
+class RoomPhotoUrlsIntegrationTest {
+
+    /** Bytes reconocibles por foto, para comprobar que se sirve la que corresponde. */
+    private static final byte[] FACADE = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1};
+    private static final byte[] ROOM = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 2};
+    private static final byte[] BATH = {(byte) 0x89, 'P', 'N', 'G'};
+
+    @Autowired private MockMvc mockMvc;
+    @Autowired private RoleRepository roleRepository;
+    @Autowired private UserRepository userRepository;
+    @Autowired private PropertyRepository propertyRepository;
+    @Autowired private RoomRepository roomRepository;
+
+    @MockitoBean private MercadoPagoClient mercadoPago;
+
+    private User owner;
+    private Property property;
+
+    @BeforeEach
+    void setUp() {
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        owner = userRepository.save(User.builder().firstName("Olga").lastName("Test").email("owner-" + suffix + "@roomix.test")
+                .password("x").phone("+51 987 654 321")
+                .role(roleRepository.findByName(UserRole.ROLE_OWNER).orElseThrow()).build());
+        property = propertyRepository.save(Property.builder()
+                .owner(owner).title("Casa " + suffix).address("Jr. Lima 120").city("Abancay").build());
+    }
+
+    @Test
+    void listingAndDetailCarryShortPhotoUrlsInsteadOfBase64() throws Exception {
+        long id = publishWithInlinePhotos();
+
+        String listing = mockMvc.perform(get("/api/v1/rooms").param("size", "50"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertThat(listing).doesNotContain("data:image");
+
+        String main = JsonPath.<java.util.List<String>>read(listing, "$.data.content[?(@.id == " + id + ")].mainImageUrl").getFirst();
+        assertThat(main).contains("/api/v1/rooms/" + id + "/photos/main?v=");
+
+        String detail = mockMvc.perform(get("/api/v1/rooms/" + id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.photos.length()").value(3))
+                // La portada es la primera foto: misma URL, el navegador no la baja dos veces.
+                .andExpect(jsonPath("$.data.photos[0].url").value(startsWith("/api/v1/rooms/" + id + "/photos/main?v=")))
+                .andExpect(jsonPath("$.data.photos[1].url").value(startsWith("/api/v1/rooms/" + id + "/photos/1?v=")))
+                .andExpect(jsonPath("$.data.photos[2].category").value("BATHROOM"))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(detail).doesNotContain("data:image");
+    }
+
+    @Test
+    void photoEndpointServesTheImageWithLongCacheOnlyForTheCurrentVersion() throws Exception {
+        long id = publishWithInlinePhotos();
+        String detail = mockMvc.perform(get("/api/v1/rooms/" + id)).andReturn().getResponse().getContentAsString();
+        String mainUrl = JsonPath.read(detail, "$.data.photos[0].url");
+        String bathUrl = JsonPath.read(detail, "$.data.photos[2].url");
+
+        mockMvc.perform(get(mainUrl))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("image/jpeg"))
+                .andExpect(content().bytes(FACADE))
+                .andExpect(header().string("Cache-Control", allOf(containsString("max-age=31536000"), containsString("immutable"), containsString("public"))))
+                .andExpect(header().exists("ETag"));
+
+        mockMvc.perform(get(bathUrl))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("image/png"))
+                .andExpect(content().bytes(BATH));
+
+        // Sin versión o con una vieja: la foto actual, pero sin caché larga.
+        mockMvc.perform(get("/api/v1/rooms/" + id + "/photos/1").param("v", "abc"))
+                .andExpect(status().isOk())
+                .andExpect(content().bytes(ROOM))
+                .andExpect(header().string("Cache-Control", not(containsString("immutable"))));
+
+        String etag = mockMvc.perform(get(mainUrl)).andReturn().getResponse().getHeader("ETag");
+        mockMvc.perform(get(mainUrl).header("If-None-Match", etag))
+                .andExpect(status().isNotModified());
+
+        mockMvc.perform(get("/api/v1/rooms/" + id + "/photos/7")).andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/v1/rooms/" + id + "/photos/abc")).andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/v1/rooms/999999/photos/main")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void svgAndExternalPhotosAreNeverServedFromTheApi() throws Exception {
+        String svg = "data:image/svg+xml;base64," + Base64.getEncoder().encodeToString("<svg onload=alert(1)/>".getBytes());
+        Room room = roomRepository.save(Room.builder().property(property).title("SVG").pricePerMonth(java.math.BigDecimal.TEN)
+                .depositPrice(java.math.BigDecimal.ONE).roomType(RoomType.ROOM).status(RoomStatus.AVAILABLE)
+                .mainImageUrl(svg).build());
+        mockMvc.perform(get("/api/v1/rooms/" + room.getId() + "/photos/main")).andExpect(status().isNotFound());
+
+        Room external = roomRepository.save(Room.builder().property(property).title("Externa").pricePerMonth(java.math.BigDecimal.TEN)
+                .depositPrice(java.math.BigDecimal.ONE).roomType(RoomType.ROOM).status(RoomStatus.AVAILABLE)
+                .mainImageUrl("/images/demo/bano-1.jpg").build());
+        mockMvc.perform(get("/api/v1/rooms/" + external.getId()))
+                .andExpect(jsonPath("$.data.mainImageUrl").value("/images/demo/bano-1.jpg"));
+        mockMvc.perform(get("/api/v1/rooms/" + external.getId() + "/photos/main")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void editingWithTheShortUrlsKeepsTheStoredPhotos() throws Exception {
+        long id = publishWithInlinePhotos();
+        String detail = mockMvc.perform(get("/api/v1/rooms/" + id)).andReturn().getResponse().getContentAsString();
+        String facade = JsonPath.read(detail, "$.data.photos[0].url");
+        String room = JsonPath.read(detail, "$.data.photos[1].url");
+        String bath = JsonPath.read(detail, "$.data.photos[2].url");
+
+        // El propietario pone la foto del cuarto como portada: el formulario devuelve las URLs cortas.
+        String body = """
+                {"photos":[{"url":"%s","category":"ROOM"},{"url":"%s","category":"FACADE"},{"url":"%s","category":"BATHROOM"}]}"""
+                .formatted(room, facade, bath);
+        mockMvc.perform(put("/api/v1/rooms/" + id).with(as(owner)).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk());
+
+        Room saved = roomRepository.findByIdWithDetails(id).orElseThrow();
+        assertThat(saved.getMainImageUrl()).isEqualTo(inline("image/jpeg", ROOM));
+        assertThat(saved.getImages()).extracting(RoomImage::getImageUrl)
+                .containsExactly(inline("image/jpeg", ROOM), inline("image/jpeg", FACADE), inline("image/png", BATH));
+
+        // La portada nueva se sirve con la URL nueva.
+        String after = mockMvc.perform(get("/api/v1/rooms/" + id)).andReturn().getResponse().getContentAsString();
+        mockMvc.perform(get(JsonPath.<String>read(after, "$.data.mainImageUrl")))
+                .andExpect(content().bytes(ROOM));
+    }
+
+    @Test
+    void shortUrlsOfAnotherListingAreRejected() throws Exception {
+        long first = publishWithInlinePhotos();
+        long second = publishWithInlinePhotos();
+        String body = """
+                {"photos":[{"url":"/api/v1/rooms/%d/photos/main","category":"FACADE"},
+                           {"url":"/api/v1/rooms/%d/photos/1","category":"ROOM"},
+                           {"url":"/api/v1/rooms/%d/photos/2","category":"BATHROOM"}]}""".formatted(first, first, first);
+        mockMvc.perform(put("/api/v1/rooms/" + second).with(as(owner)).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(containsString("Formato de foto no válido")));
+
+        String missing = """
+                {"photos":[{"url":"/api/v1/rooms/%d/photos/main","category":"FACADE"},
+                           {"url":"/api/v1/rooms/%d/photos/1","category":"ROOM"},
+                           {"url":"/api/v1/rooms/%d/photos/6","category":"BATHROOM"}]}""".formatted(second, second, second);
+        mockMvc.perform(put("/api/v1/rooms/" + second).with(as(owner)).contentType(MediaType.APPLICATION_JSON).content(missing))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(containsString("ya no existe")));
+    }
+
+    @Test
+    void publicListingAndDetailHideOwnerEmailAndPaymentDataButOwnerPanelKeepsThem() throws Exception {
+        long id = publishWithInlinePhotos();
+        Room room = roomRepository.findById(id).orElseThrow();
+        room.setStatus(RoomStatus.AVAILABLE);
+        room.setPaymentMethod("MERCADO_PAGO");
+        room.setPaymentReference("OP-123456");
+        roomRepository.save(room);
+
+        String listing = mockMvc.perform(get("/api/v1/rooms").param("size", "50"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(listing).doesNotContain(owner.getEmail()).doesNotContain("OP-123456");
+        assertThat(JsonPath.<java.util.List<Object>>read(listing, "$.data.content[?(@.id == " + id + ")].publicationFeeAmount"))
+                .isNotEmpty(); // la portada destacada del inicio lo usa
+
+        String detail = mockMvc.perform(get("/api/v1/rooms/" + id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.ownerName").value("Olga Test"))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(detail).doesNotContain(owner.getEmail()).doesNotContain("OP-123456");
+
+        mockMvc.perform(get("/api/v1/rooms/my-rooms").with(as(owner)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].paymentReference").value("OP-123456"))
+                .andExpect(jsonPath("$.data[0].mainImageUrl").value(startsWith("/api/v1/rooms/" + id + "/photos/main?v=")));
+    }
+
+    // ------------------------------------------------------------------ ayudantes
+
+    /** Publica con tres fotos en base64 (como las sube la app) y devuelve el id. */
+    private long publishWithInlinePhotos() throws Exception {
+        String body = """
+                {"propertyId":%d,"title":"Con fotos subidas","roomType":"ROOM","pricePerMonth":400,"depositPrice":200,
+                 "photos":[{"url":"%s","category":"FACADE"},{"url":"%s","category":"ROOM"},{"url":"%s","category":"BATHROOM"}]}"""
+                .formatted(property.getId(), inline("image/jpeg", FACADE), inline("image/jpeg", ROOM), inline("image/png", BATH));
+        String created = mockMvc.perform(post("/api/v1/rooms").with(as(owner)).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long id = ((Number) JsonPath.read(created, "$.data.id")).longValue();
+        Room room = roomRepository.findById(id).orElseThrow();
+        room.setStatus(RoomStatus.AVAILABLE);
+        roomRepository.save(room);
+        return id;
+    }
+
+    private static String inline(String type, byte[] bytes) {
+        return "data:" + type + ";base64," + Base64.getEncoder().encodeToString(bytes);
+    }
+
+    private static RequestPostProcessor as(User u) {
+        return user(u.getEmail()).roles("OWNER");
+    }
+}

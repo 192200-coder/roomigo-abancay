@@ -17,6 +17,7 @@ import com.roomix.api.exception.BadRequestException;
 import com.roomix.api.exception.ResourceNotFoundException;
 import com.roomix.api.exception.UnauthorizedException;
 import com.roomix.api.mapper.RoomMapper;
+import com.roomix.api.mapper.RoomPhotoUrls;
 import com.roomix.api.repository.PropertyRepository;
 import com.roomix.api.repository.RoomRepository;
 import com.roomix.api.repository.specification.RoomSpecification;
@@ -25,6 +26,7 @@ import com.roomix.api.event.DomainEvents;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,6 +39,7 @@ import com.roomix.api.repository.ReservationRepository;
 import com.roomix.api.repository.ReviewRepository;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -215,7 +218,61 @@ public class RoomServiceImpl implements RoomService {
     public RoomResponseDto getRoomById(Long id) {
         Room room = roomRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Habitación no encontrada con ID: " + id));
-        return roomMapper.toDetailDto(room);
+        return roomMapper.toPublicDetailDto(room);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<String> getStoredPhoto(Long roomId, String slot) {
+        if (RoomPhotoUrls.MAIN.equals(slot)) {
+            return roomRepository.findMainImageUrlById(roomId);
+        }
+        int index;
+        try {
+            index = Integer.parseInt(slot);
+        } catch (NumberFormatException e) {
+            return Optional.empty();
+        }
+        if (index < 0 || index > 63) {
+            return Optional.empty();
+        }
+        return roomRepository.findImageUrlsByRoomId(roomId, PageRequest.of(index, 1)).stream().findFirst();
+    }
+
+    /**
+     * Al editar, el formulario devuelve las fotos que ya tenía con la URL corta que entregó la API
+     * ({@code /api/v1/rooms/{id}/photos/1?v=...}). Se cambian por la foto guardada antes de validar y de
+     * reemplazar la galería. Solo se aceptan URLs de la misma publicación.
+     */
+    private static List<RoomPhotoDto> resolveOwnPhotoUrls(Room room, List<RoomPhotoDto> photos) {
+        if (photos == null) {
+            return null;
+        }
+        return photos.stream()
+                .map(photo -> photo == null ? null
+                        : new RoomPhotoDto(resolveOwnPhotoUrl(room, photo.getUrl()), photo.getCategory()))
+                .toList();
+    }
+
+    private static String resolveOwnPhotoUrl(Room room, String url) {
+        return RoomPhotoUrls.ownSlot(room.getId(), url)
+                .map(slot -> {
+                    String stored = storedPhoto(room, slot);
+                    if (stored == null) {
+                        throw new BadRequestException("Una de las fotos ya no existe. Vuelve a abrir la edición e inténtalo de nuevo.");
+                    }
+                    return stored;
+                })
+                .orElse(url);
+    }
+
+    private static String storedPhoto(Room room, String slot) {
+        if (RoomPhotoUrls.MAIN.equals(slot)) {
+            return room.getMainImageUrl();
+        }
+        int index = Integer.parseInt(slot);
+        List<RoomImage> images = room.getImages();
+        return index < images.size() ? images.get(index).getImageUrl() : null;
     }
 
     @Override
@@ -232,7 +289,7 @@ public class RoomServiceImpl implements RoomService {
     @Transactional(readOnly = true)
     public PageResponseDto<RoomResponseDto> searchRooms(RoomFilterDto filter, Pageable pageable) {
         Page<Room> page = roomRepository.findAll(RoomSpecification.getRoomsByFilters(filter), pageable);
-        return PageResponseDto.fromPage(page.map(roomMapper::toDto));
+        return PageResponseDto.fromPage(page.map(roomMapper::toPublicDto));
     }
 
     @Override
@@ -349,11 +406,12 @@ public class RoomServiceImpl implements RoomService {
         // Fotos: null conserva las actuales (las publicaciones antiguas no se bloquean);
         // una lista las reemplaza y debe cumplir las mismas reglas que al publicar.
         if (request.getPhotos() != null) {
-            validatePhotos(request.getPhotos());
-            replacePhotos(room, request.getPhotos());
-            room.setMainImageUrl(request.getPhotos().get(0).getUrl().trim());
+            List<RoomPhotoDto> photos = resolveOwnPhotoUrls(room, request.getPhotos());
+            validatePhotos(photos);
+            replacePhotos(room, photos);
+            room.setMainImageUrl(photos.get(0).getUrl().trim());
         } else if (hasText(request.getMainImageUrl())) {
-            room.setMainImageUrl(request.getMainImageUrl().trim());
+            room.setMainImageUrl(resolveOwnPhotoUrl(room, request.getMainImageUrl().trim()));
         }
         if (request.getStatus() != null && !request.getStatus().isBlank()) {
             try {

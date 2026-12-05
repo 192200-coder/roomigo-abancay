@@ -53,6 +53,19 @@ muestran en la página, pero cualquiera puede leerlos en la API. Se corrige en l
 Efecto esperado: la búsqueda pasa de ~447 kB a unos 30 kB y la ficha de 263 kB a unos 5 kB, y las fotos se descargan
 en paralelo y quedan en caché. Es el cambio que más mueve el LCP de búsqueda y ficha.
 
+**Estado (4/12, rama `perf/fotos-por-url`): hecha.** Diferencias con lo planeado:
+
+- La URL es `/api/v1/rooms/{id}/photos/{main|n}?v=<huella>`. Con la huella actual responde con caché de un año
+  (`immutable`) y ETag; sin ella, o con una vieja, devuelve la foto actual sin caché larga. Solo sirve JPEG, PNG,
+  WebP y GIF (un SVG servido desde el propio dominio podría ejecutar código).
+- Al editar, el formulario devuelve esas URLs cortas: el backend las cambia por la foto guardada antes de validar.
+- La **descripción se queda** en el listado: el buscador del frontend filtra por ella y las 30 descripciones suman
+  ~2 kB. `publicationFeeAmount` también se queda (la portada destacada del inicio lo usa). Salen del listado y de la
+  ficha públicos `ownerEmail`, `paymentMethod` y `paymentReference`.
+- Punto 3: el inicio sigue pidiendo un solo listado (la portada destacada elige entre todos y `/buscar` reutiliza la
+  misma respuesta, que ahora pesa pocos kB). La ficha abierta por enlace ya no lo pide al arrancar: primero su
+  publicación, y el listado cuando ya se muestra.
+
 ### Fase 2: lo que pesa en el navegador (frontend, ~1 sesión, riesgo bajo)
 
 4. **Fuente de íconos recortada** a los íconos usados (156 kB → ~15–20 kB), generada con un script y con prueba que
@@ -82,3 +95,15 @@ en paralelo y quedan en caché. Es el cambio que más mueve el LCP de búsqueda 
   búsqueda y ficha en unos 2 s; las fases 2 y 3 llevan el resto.
 - Vigilar el presupuesto de 1 MB de carga inicial (hoy 997 kB): las fases 2 y 3 lo bajan, pero cualquier adorno nuevo
   debe ir diferido.
+
+## Seguimiento
+
+Mediana de 3 corridas de PageSpeed Insights móvil (método de `docs/auditoria/pagespeed-3dic.md`).
+
+| Fecha | Momento | Inicio | Búsqueda | Ficha 30 |
+|---|---|---|---|---|
+| 4/12, 22:10 | Antes de la fase 1 | 67 · LCP 6,6 s · 2 171 kB (59/67/73) | 75 · LCP 6,1 s · 1 607 kB | 74 · LCP 6,6 s · 1 217 kB |
+
+Antes de la fase 1, lo más pesado del inicio y de la búsqueda era el JSON del listado (313 kB comprimido, por las fotos
+en base64). Después venían el paquete principal (224 kB), las fotos demo en JPEG de 130–200 kB (fase 2, punto 5) y la
+fuente de íconos (156 kB, fase 2, punto 4).

@@ -132,7 +132,7 @@ public class Room {
     private BigDecimal publicationFeeAmount = new BigDecimal("15.00");
 
     @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("displayOrder ASC")
+    @OrderBy("displayOrder ASC, id ASC")
     @Builder.Default
     private List<RoomImage> images = new ArrayList<>();
 
