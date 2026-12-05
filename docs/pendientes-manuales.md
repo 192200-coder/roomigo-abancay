@@ -111,7 +111,12 @@ de abajo evitan cualquier cobro. Actualizado el 30 de noviembre de 2026.
 
 ## Próxima sesión (trabajo de código)
 
-> **Empezar aquí (cierre del 5/12):** `main` = PR #33, sin PRs abiertos. El plan de rendimiento quedó cerrado
+> **Empezar aquí (cierre del 5/12, noche):** `main` = PR #38. Pagos: los PR #35–#37 están desplegados (cobros por
+> reembolsar en `payment_refunds`, V11 aplicada; solo se aprueban anuncios con la tarifa pagada). **Pospuesto por
+> decisión del dueño:** pasar a la cuenta real de Mercado Pago (en Render, `MP_ACCESS_TOKEN` y `MP_WEBHOOK_SECRET` de
+> la aplicación real; la sección *Pasarela de pagos* debe decir «Cuenta real»).
+>
+> El plan de rendimiento quedó cerrado
 > por ahora: PageSpeed móvil del inicio **97** (accesibilidad, recomendaciones y SEO 100; agentes 4/4) y Search
 > Console dice «La URL está disponible para Google». Las opciones B y C del prerender y la hidratación incremental
 > están **archivadas** (ver el [plan](plan-rendimiento-movil.md)). El compañero debe leer el
@@ -150,7 +155,7 @@ frontend 9) y check de reglas en verde.
    hacer lo mismo, o la app arranca en blanco (NG0919). Medido de nuevo el 3/12: inicio en móvil 82 → 90
    ([`pagespeed-3dic.md`](auditoria/pagespeed-3dic.md)).
 5. Opcional: adaptar el **rediseño del modal de acceso** de Roi a nuestro flujo (sin OTP ni Supabase Auth).
-6. Opcional: verificación de correo **opcional** como `V11__…`, enviando el código con Brevo (ya integrado).
+6. Opcional: verificación de correo **opcional** como `V12__…`, enviando el código con Brevo (ya integrado).
 7. Opcional: prerenderizar las páginas públicas para que el HTML inicial ya traiga contenido (hoy Google lo ve tras
    ejecutar JavaScript, que es suficiente para indexar).
 8. ✅ **Sesión en cookie `HttpOnly` (30/11):** `roomigo_session` (`Secure`, `SameSite=Lax`, `Path=/api`) la emiten el

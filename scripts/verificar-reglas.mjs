@@ -29,6 +29,7 @@ const MIGRACIONES_APLICADAS = {
   'V8__perfil_y_recuperacion_de_contrasena.sql': '02a1f8b01964b0f4',
   'V9__retirar_codigos_de_acceso_social.sql': '671feec5ef9c7b98',
   'V10__proteger_tablas_en_supabase.sql': '5028c5c5a1ee87fc',
+  'V11__cobros_por_reembolsar.sql': 'cb6eb654a05c1f83',
 };
 
 // Archivos que producción necesita (despliegue, Google, datos demo).
