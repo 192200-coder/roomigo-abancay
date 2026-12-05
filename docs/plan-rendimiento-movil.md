@@ -208,6 +208,29 @@ inyecta desde el JS: recortarlos rinde poco. Opciones para la siguiente vuelta:
 3. Opción B (prerender de `/buscar` y fichas): da el mismo salto en esas páginas, pero sus datos quedarían fijos
    hasta el siguiente despliegue (habría que volver a compilar al publicar o usar ISR con funciones de Vercel).
 
+**Opción 1 probada (5/12, tarde): hidratación incremental, sin mejora medible. No se fusionó.** Rama
+`perf/hidratacion-incremental` (3e84afa, sin PR): catálogo, zonas y comunidad en `@defer (on immediate; hydrate on
+viewport)`, `withIncrementalHydration()` y los 2 hashes nuevos de event replay en la CSP. Paquete inicial 720 → 708 kB.
+Con 4G lento y CPU ×4 (servidor local con gzip, 5 corridas alternadas), el LCP quedó en 2,9–3,7 s antes y
+3,2–3,7 s después (mediana ~3,1 y ~3,2 s), y la tarea larga de la hidratación siguió en ~1 s: lo caro es arrancar
+`App` y el hero, no las secciones de abajo. No compensa mantener 2 hashes que cambian al actualizar Angular o al
+usar un evento nuevo en las plantillas.
+
+Lo que se aprendió del primer pintado (trazas `devtools.timeline` en Edge sin interfaz):
+- **Sin JavaScript el primer pintado también llega a los 2,8–3,6 s.** El JS no lo frena, y la red tampoco: el HTML,
+  el CSS y la portada llegan antes de 1,4 s, y bloquear fuentes o imágenes no lo adelanta.
+- Lo que pesa son **dos cálculos de diseño (Layout) completos de 0,6–0,9 s** (CPU ×4) para ~500 elementos. El
+  segundo lo provocan las fuentes de respaldo con `local('Arial')` de `src/fuentes.css`. Quitarlas deja un solo
+  cálculo, pero con JS el LCP no mejoró (3,1–3,8 s) y apareció algo de CLS: se quedan.
+- Solo con el menú y el hero, el primer diseño sigue costando ~0,4 s para 187 elementos. Ese costo probablemente
+  sea de resolver fuentes con un perfil nuevo en Windows y no tiene por qué repetirse igual en un celular. Hace
+  falta medirlo con PSI o un teléfono real antes de seguir optimizando.
+
+**PSI**: `FAILED_DOCUMENT_REQUEST` en casi todas las corridas desde el despliegue del #30 (11 de 11 espaciadas cada
+2 minutos; las pocas que pasaron dieron 96–97 en el inicio). Vercel responde 200 al agente de Lighthouse desde aquí.
+**Revisar en Vercel** (Firewall: protección contra bots o «Attack Challenge Mode») y en Search Console (inspección
+de URL en vivo), porque si Google no puede bajar la página también se afecta la indexación.
+
 ## Cómo se mide
 
 - Mismo método que el 3/12: `docs/auditoria/pagespeed-3dic.md` (mediana de 3 corridas por página, URL con parámetro
