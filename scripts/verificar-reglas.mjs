@@ -30,6 +30,7 @@ const MIGRACIONES_APLICADAS = {
   'V9__retirar_codigos_de_acceso_social.sql': '671feec5ef9c7b98',
   'V10__proteger_tablas_en_supabase.sql': '5028c5c5a1ee87fc',
   'V11__cobros_por_reembolsar.sql': 'cb6eb654a05c1f83',
+  'V12__tarifa_de_publicacion_configurable.sql': '286711862fb21965',
 };
 
 // Archivos que producción necesita (despliegue, Google, datos demo).
