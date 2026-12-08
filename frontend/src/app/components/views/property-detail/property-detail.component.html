@@ -192,6 +192,43 @@
           }
         </aside>
       </div>
+
+      @let related = relatedRooms(room);
+      @if (related.length) {
+        <section class="rg-related" aria-labelledby="rg-related-title">
+          <div class="rg-related__heading">
+            <div>
+              <p class="rg-detail-kicker">SIGUE EXPLORANDO</p>
+              <h2 id="rg-related-title">Otros inmuebles en Abancay</h2>
+            </div>
+            <a class="rg-related__all" href="/buscar" (click)="$event.preventDefault(); app.switchTab('catalog')">
+              Ver todos <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
+          </div>
+          <ul class="rg-related__grid">
+            @for (other of related; track other.id) {
+              <li>
+                <a class="rg-related-card" [href]="'/inmueble/' + other.id" (click)="openRelated($event, other)">
+                  <span class="rg-related-card__media">
+                    @if (other.mainImageUrl) {
+                      <img [src]="other.mainImageUrl" [attr.srcset]="other.mainImageUrl | srcset"
+                        sizes="(max-width: 700px) 50vw, 300px" alt="" loading="lazy" decoding="async">
+                    } @else {
+                      <i class="fa-regular fa-image" aria-hidden="true"></i>
+                    }
+                    <span class="rg-related-card__badge">{{ app.isForSale(other) ? 'En venta' : 'En alquiler' }}</span>
+                  </span>
+                  <span class="rg-related-card__body">
+                    <span class="rg-related-card__title">{{ other.title }}</span>
+                    <span class="rg-related-card__meta">{{ app.getRoomTypeName(other.roomType) }} · {{ other.propertyDistrict || other.propertyCity || 'Abancay' }}</span>
+                    <span class="rg-related-card__price">{{ app.priceText(other) }}<small>{{ app.priceSuffix(other) }}</small></span>
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
+      }
     </div>
   </section>
 } @else if (app.detailRoomId()) {
