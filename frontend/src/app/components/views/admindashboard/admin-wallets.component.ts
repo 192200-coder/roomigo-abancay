@@ -20,7 +20,8 @@ const REFUND_REASONS: Record<string, string> = {
   reserva_no_vigente: 'Se pagó una reserva ya cancelada o rechazada',
   monto_no_coincide: 'Mercado Pago cobró un monto distinto al esperado',
   cobro_duplicado: 'Cobro adicional de algo que ya estaba pagado',
-  publicacion_sin_costo: 'Se pagó una publicación que ya no tenía costo'
+  publicacion_sin_costo: 'Se pagó una publicación que ya no tenía costo',
+  publicacion_eliminada: 'Se pagó una publicación que ya se había eliminado'
 };
 
 /**

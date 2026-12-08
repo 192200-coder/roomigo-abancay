@@ -19,12 +19,22 @@ export const ROOM_STATUS_LABELS: Record<RoomStatus, string> = {
   OCCUPIED: 'Ocupado',
   RENTED: 'Alquilado',
   PENDING_APPROVAL: 'Pendiente de Aprobación',
-  MAINTENANCE: 'En Mantenimiento',
+  MAINTENANCE: 'Oculta',
   REJECTED: 'Rechazado',
   SOLD: 'Vendido'
 };
 
-export type RoomStatusEs = 'Disponible' | 'Ocupado' | 'Alquilado' | 'Pendiente de Aprobación' | 'En Mantenimiento' | 'Rechazado';
+export type RoomStatusEs = 'Disponible' | 'Ocupado' | 'Alquilado' | 'Pendiente de Aprobación' | 'Oculta' | 'Rechazado';
+
+/**
+ * Estados cuya ficha no es pública: en revisión, rechazada u oculta por su propietario (MAINTENANCE). El detalle
+ * público (GET /rooms/{id}) responde 404; el propietario y el administrador la leen con GET /rooms/{id}/manage.
+ */
+export const NOT_PUBLIC_ROOM_STATUSES: readonly RoomStatus[] = ['PENDING_APPROVAL', 'REJECTED', 'MAINTENANCE'];
+
+export function isPublicRoomStatus(status?: RoomStatus | null): boolean {
+  return !status || !NOT_PUBLIC_ROOM_STATUSES.includes(status);
+}
 export type ReservationStatus = 'PENDING' | 'CONFIRMED' | 'REJECTED' | 'CANCELLED' | 'COMPLETED';
 
 export interface User {

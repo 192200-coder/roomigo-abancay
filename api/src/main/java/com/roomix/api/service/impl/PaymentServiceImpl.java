@@ -144,6 +144,10 @@ public class PaymentServiceImpl implements PaymentService {
         PaymentInfo info = mercadoPago.getPayment(requireNumericId(providerPaymentId));
         PaymentReconciler.Result result = reconciler.apply(info)
                 .orElseThrow(() -> new ResourceNotFoundException("El pago no corresponde a ninguna operación de RoomiGo."));
+        if (result.allowedEmails().isEmpty()) {
+            // Pago de una publicación que se eliminó: queda en el historial y, si hubo cobro, para devolver.
+            throw new ConflictException("La publicación de este pago ya no existe. Si se te cobró, te devolveremos el dinero.");
+        }
         boolean allowed = result.allowedEmails().stream().anyMatch(e -> e.equalsIgnoreCase(userEmail));
         if (!allowed) {
             throw new AccessDeniedException("No tienes permiso para ver este pago.");

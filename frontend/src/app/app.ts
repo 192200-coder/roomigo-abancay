@@ -83,7 +83,8 @@ import {
   PaymentStatusResult,
   PublicationFeeQuote,
   PublicationFeeSettings,
-  FREE_PUBLICATION_METHODS
+  FREE_PUBLICATION_METHODS,
+  isPublicRoomStatus
 } from './core/models';
 
 /** Errores del formulario de registro, uno por campo (se muestran bajo cada campo). */
@@ -908,7 +909,7 @@ export class App implements OnInit {
       case 'OCCUPIED': return 'Ocupado';
       case 'RENTED': return 'Alquilado';
       case 'PENDING_APPROVAL': return 'Pendiente de Aprobación';
-      case 'MAINTENANCE': return 'En Mantenimiento';
+      case 'MAINTENANCE': return 'Oculta';
       case 'REJECTED': return 'Rechazado';
       case 'SOLD': return 'Vendido';
       default: return status || 'Disponible';
@@ -954,7 +955,9 @@ export class App implements OnInit {
    */
   private loadRoomGallery(room: Room): void {
     if (room.photos?.length) return;
-    this.api.getRoomById(room.id).subscribe({
+    // Oculta o en revisión: el detalle público da 404; el propietario o el admin la leen por /manage.
+    const detail = isPublicRoomStatus(room.status) ? this.api.getRoomById(room.id) : this.api.getRoomForManagement(room.id);
+    detail.subscribe({
       next: res => {
         const current = this.selectedRoom();
         // getRoomById tiene datos simulados de respaldo: solo se acepta la misma publicación.
@@ -1681,7 +1684,7 @@ export class App implements OnInit {
           REFUNDED: ['Este pago fue reembolsado.', 'info']
         };
         const inReview = payment.status === 'FAILED'
-          && ['reserva_no_vigente', 'monto_no_coincide', 'publicacion_sin_costo'].includes(payment.statusDetail ?? '');
+          && ['reserva_no_vigente', 'monto_no_coincide', 'publicacion_sin_costo', 'publicacion_eliminada'].includes(payment.statusDetail ?? '');
         const [text, type] = inReview
           ? ['Mercado Pago registró el cobro, pero no se aplicó. Te devolveremos el importe.', 'info' as const]
           : messages[payment.status] || messages['PENDING'];
@@ -1792,6 +1795,34 @@ export class App implements OnInit {
     });
   }
 
+  /** Publicaciones cuyo cambio de visibilidad está en curso (evita doble clic). */
+  readonly visibilityChanging = signal<ReadonlySet<number>>(new Set());
+
+  /**
+   * «Ocultar» / «Volver a publicar»: la publicación pasa de disponible a oculta (MAINTENANCE) y vuelve, sin
+   * perder fotos, opiniones ni pagos. Oculta no aparece en búsquedas y su ficha pública responde 404.
+   */
+  toggleRoomVisibility(room: Room): void {
+    if (this.visibilityChanging().has(room.id)) return;
+    const hide = room.status === 'AVAILABLE';
+    if (!hide && room.status !== 'MAINTENANCE') return;
+    this.visibilityChanging.update(ids => new Set(ids).add(room.id));
+    const done = () => this.visibilityChanging.update(ids => { const next = new Set(ids); next.delete(room.id); return next; });
+    this.api.updateRoomStatus(room.id, hide ? 'MAINTENANCE' : 'AVAILABLE').subscribe({
+      next: () => {
+        done();
+        this.showToast(hide ? `«${room.title}» quedó oculta: ya no aparece en búsquedas.` : `«${room.title}» volvió a publicarse.`, 'success');
+        if (this.auth.isAdmin()) this.loadAdminData();
+        if (this.auth.isOwner()) this.loadOwnerData();
+        this.loadRooms();
+      },
+      error: err => {
+        done();
+        this.showToast(apiErrorMessage(err, 'No se pudo cambiar la visibilidad.'), 'error');
+      }
+    });
+  }
+
   openOwnerDeleteRoomModal(room: Room): void {
     this.ownerDeletingRoom = room;
     this.showOwnerDeleteModal.set(true);
@@ -1819,7 +1850,7 @@ export class App implements OnInit {
       },
       error: err => {
         this.ownerDeletingLoading = false;
-        this.showToast(err.error?.message || 'Error al quitar la publicación', 'error');
+        this.showToast(apiErrorMessage(err, 'No se pudo quitar la publicación.'), 'error');
       }
     });
   }
@@ -2088,7 +2119,7 @@ export class App implements OnInit {
       },
       error: err => {
         this.adminDeletingLoading = false;
-        this.showToast(err.error?.message || 'Error al eliminar el anuncio', 'error');
+        this.showToast(apiErrorMessage(err, 'No se pudo eliminar el anuncio.'), 'error');
       }
     });
   }

@@ -7,7 +7,8 @@ import { PaymentStatus, PaymentStatusResult } from '../../../../core/models';
 const REFUND_MESSAGES: Record<string, string> = {
   reserva_no_vigente: 'Mercado Pago registró el cobro, pero la reserva ya no estaba aprobada. Te devolveremos el importe; no tienes que hacer nada.',
   monto_no_coincide: 'Mercado Pago cobró un monto distinto al de la reserva. Te devolveremos el importe; no tienes que hacer nada.',
-  publicacion_sin_costo: 'Tu publicación quedó sin costo mientras pagabas, así que no se aplicó el cobro. Te devolveremos el importe; no tienes que hacer nada.'
+  publicacion_sin_costo: 'Tu publicación quedó sin costo mientras pagabas, así que no se aplicó el cobro. Te devolveremos el importe; no tienes que hacer nada.',
+  publicacion_eliminada: 'La publicación se eliminó mientras pagabas, así que no se aplicó el cobro. Te devolveremos el importe; no tienes que hacer nada.'
 };
 
 /** Nombres legibles de los medios de pago de Mercado Pago Perú. */

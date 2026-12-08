@@ -129,7 +129,7 @@ de abajo evitan cualquier cobro. Actualizado el 5 de diciembre de 2026.
    líneas), que concentra la lógica de paneles y modales. Bajarlo exige repartir esa lógica en servicios o
    componentes diferidos; no compensa mientras el inicio siga en 97.
 4. Opcional: adaptar el **rediseño del modal de acceso** de Roi a nuestro flujo (sin OTP ni Supabase Auth).
-5. Opcional: verificación de correo **opcional** como `V13__…`, enviando el código con Brevo (ya integrado).
+5. Opcional: verificación de correo **opcional** como `V14__…` (V13 ya es «conservar pagos al eliminar»), enviando el código con Brevo (ya integrado).
 
 ### Decidido o archivado (no retomar sin que el equipo lo pida)
 
