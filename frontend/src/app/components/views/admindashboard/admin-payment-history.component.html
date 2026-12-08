@@ -1,0 +1,101 @@
+<section class="ph" aria-labelledby="ph-title">
+  <header class="ph-heading">
+    <div>
+      <h4 id="ph-title"><i class="fa-solid fa-receipt" aria-hidden="true"></i> Historial de cobros</h4>
+      <p>Reservas y publicaciones cobradas o por cobrar, con quién paga. Cada concepto muestra su último intento en Mercado Pago.</p>
+    </div>
+    <button type="button" class="ph-btn" (click)="load()" [disabled]="loading()" aria-label="Actualizar historial de cobros">
+      <i class="fa-solid fa-arrows-rotate" [class.fa-spin]="loading()" aria-hidden="true"></i>
+      <span>Actualizar</span>
+    </button>
+  </header>
+
+  <div class="ph-toolbar">
+    <div class="ph-filters" role="group" aria-label="Filtrar por estado">
+      @for (option of filters; track option.id) {
+        <button type="button" class="ph-chip" [attr.aria-pressed]="filter() === option.id" (click)="setFilter(option.id)">
+          {{ option.label }} <span class="ph-count">{{ counts()[option.id] }}</span>
+        </button>
+      }
+    </div>
+    <div class="ph-search-row">
+      <label class="ph-select">
+        <span class="sr-only">Tipo de cobro</span>
+        <select [ngModel]="purpose()" (ngModelChange)="setPurpose($event)">
+          <option value="ALL">Reservas y publicaciones</option>
+          <option value="BOOKING">Solo reservas</option>
+          <option value="ROOM_PUBLICATION">Solo publicaciones</option>
+        </select>
+      </label>
+      <label class="ph-search">
+        <span class="sr-only">Buscar cobros</span>
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" [ngModel]="query()" (ngModelChange)="setQuery($event)" placeholder="Inmueble, persona, medio o N.° de operación…">
+      </label>
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="ph-empty" role="alert">{{ error() }}</p>
+  } @else if (payments() === null) {
+    <p class="ph-empty" role="status"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Cargando cobros…</p>
+  } @else if (!visible().length) {
+    <p class="ph-empty">{{ payments()!.length ? 'No hay cobros con estos filtros.' : 'Todavía no hay cobros.' }}</p>
+  } @else {
+    <ul class="ph-list">
+      @for (p of page(); track p.paymentId) {
+        <li class="ph-row">
+          <div class="ph-main">
+            <p class="ph-concept">
+              <span class="ph-kind">{{ p.purpose === 'BOOKING' ? 'Reserva' : 'Publicación' }}</span>
+              @if (p.roomId) {
+                <a [href]="'/inmueble/' + p.roomId" target="_blank" rel="noopener">{{ conceptTitle(p.concept) }}</a>
+              } @else {
+                <span>{{ conceptTitle(p.concept) }}</span>
+              }
+            </p>
+            <p class="ph-meta">
+              @if (p.payerName) {
+                {{ p.payerName }}@if (p.payerEmail) { <span> · {{ p.payerEmail }}</span> }
+              } @else {
+                <span>Sin pagador: la publicación se eliminó</span>
+              }
+            </p>
+            <p class="ph-meta ph-num">
+              {{ methodLabel(p.paymentMethod) }}
+              @if (p.providerPaymentId) { · N.° {{ p.providerPaymentId }} }
+              · <time [attr.datetime]="p.paidAt || p.createdAt">{{ (p.paidAt || p.createdAt) | date:'d MMM y, HH:mm':undefined:'es-PE' }}</time>
+            </p>
+          </div>
+          <div class="ph-side">
+            <strong class="ph-amount ph-num">S/ {{ p.amount | number:'1.2-2' }}</strong>
+            <span class="ph-status" [attr.data-status]="p.status">{{ statusLabel(p.status) }}</span>
+          </div>
+          @if (p.refunds.length) {
+            <ul class="ph-refunds" aria-label="Cobros devueltos o por devolver">
+              @for (r of p.refunds; track r.providerPaymentId) {
+                <li>
+                  <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                  <span class="ph-num">Devolución de S/ {{ r.amount | number:'1.2-2' }} · N.° {{ r.providerPaymentId }}</span>
+                  <span class="ph-refund-reason">{{ reasonLabel(r.reason) }}</span>
+                  @if (r.refundedAt) {
+                    <span class="ph-status" data-status="COMPLETED">Devuelto el {{ r.refundedAt | date:'d MMM y':undefined:'es-PE' }}</span>
+                  } @else {
+                    <span class="ph-status" data-status="PENDING">Por devolver</span>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </li>
+      }
+    </ul>
+    @if (visible().length > page().length) {
+      <div class="ph-more">
+        <button type="button" class="ph-btn" (click)="showMore()">
+          Mostrar más <span class="ph-num">({{ visible().length - page().length }})</span>
+        </button>
+      </div>
+    }
+  }
+</section>

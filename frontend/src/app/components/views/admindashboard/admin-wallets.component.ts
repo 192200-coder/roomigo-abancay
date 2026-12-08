@@ -1,9 +1,11 @@
-import { Component, Inject, ViewEncapsulation, computed, effect, forwardRef, inject, signal, untracked } from '@angular/core';
+import { Component, Inject, ViewEncapsulation, computed, effect, forwardRef, inject, signal, untracked, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { App } from '../../../app';
 import { RoomixApiService } from '../../../core/roomix-api.service';
-import { PaymentGatewayStatus, PublicationFeeSettings } from '../../../core/models';
+import { apiErrorMessage } from '../../../core/api-errors';
+import { PaymentGatewayStatus, PaymentStatusResult, PublicationFeeSettings, REFUND_REASON_LABELS } from '../../../core/models';
+import { AdminPaymentHistoryComponent } from './admin-payment-history.component';
 
 /** Grupos de medios de pago, en el orden en que se muestran. Yape va aparte aunque Mercado Pago lo trate como débito. */
 const METHOD_GROUPS: { key: string; label: string; icon: string }[] = [
@@ -16,23 +18,15 @@ const METHOD_GROUPS: { key: string; label: string; icon: string }[] = [
 
 const SITES: Record<string, string> = { MPE: 'Perú', MLA: 'Argentina', MLM: 'México', MLC: 'Chile', MCO: 'Colombia', MLB: 'Brasil', MLU: 'Uruguay' };
 
-const REFUND_REASONS: Record<string, string> = {
-  reserva_no_vigente: 'Se pagó una reserva ya cancelada o rechazada',
-  monto_no_coincide: 'Mercado Pago cobró un monto distinto al esperado',
-  cobro_duplicado: 'Cobro adicional de algo que ya estaba pagado',
-  publicacion_sin_costo: 'Se pagó una publicación que ya no tenía costo',
-  publicacion_eliminada: 'Se pagó una publicación que ya se había eliminado'
-};
-
 /**
  * Pasarela de pagos (admin): la tarifa de publicación (editable), a qué cuenta de Mercado Pago cobra RoomiGo,
- * con qué medios, si la vuelta del comprador y el webhook están bien configurados y qué cobros hay que
- * reembolsar. Las credenciales viven en las variables de entorno del backend.
+ * con qué medios, si la vuelta del comprador y el webhook están bien configurados, qué cobros hay que
+ * reembolsar y el historial de cobros. Las credenciales viven en las variables de entorno del backend.
  */
 @Component({
   selector: 'app-admin-wallets',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AdminPaymentHistoryComponent],
   templateUrl: './admin-wallets.component.html',
   styleUrl: './admin-wallets.component.css',
   encapsulation: ViewEncapsulation.None
@@ -43,6 +37,11 @@ export class AdminWalletsComponent {
   readonly status = signal<PaymentGatewayStatus | null>(null);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
+
+  /** Cobro por reembolsar con la confirmación abierta, y el que se está marcando. */
+  readonly confirmingRefund = signal<string | null>(null);
+  readonly markingRefund = signal<string | null>(null);
+  private readonly history = viewChild(AdminPaymentHistoryComponent);
 
   /** Tarifa de publicación guardada y el borrador del formulario. */
   readonly fee = signal<PublicationFeeSettings | null>(null);
@@ -80,6 +79,27 @@ export class AdminWalletsComponent {
   refresh(): void {
     this.load();
     this.loadFee();
+    this.history()?.load();
+  }
+
+  /** El dinero ya se devolvió desde Mercado Pago y su aviso no llegó: sale de la lista y queda en Actividad. */
+  markRefundReturned(refund: PaymentStatusResult): void {
+    const id = refund.providerPaymentId;
+    if (!id || this.markingRefund()) return;
+    this.markingRefund.set(id);
+    this.api.markRefundReturnedAdmin(id).subscribe({
+      next: () => {
+        this.markingRefund.set(null);
+        this.confirmingRefund.set(null);
+        this.status.update(s => s && { ...s, needsRefund: s.needsRefund.filter(r => r.providerPaymentId !== id) });
+        this.app.showToast('Cobro marcado como devuelto.', 'success');
+        this.history()?.load();
+      },
+      error: err => {
+        this.markingRefund.set(null);
+        this.app.showToast(apiErrorMessage(err, 'No se pudo marcar el cobro como devuelto.'), 'error');
+      }
+    });
   }
 
   loadFee(): void {
@@ -167,6 +187,6 @@ export class AdminWalletsComponent {
   }
 
   refundReason(detail?: string): string {
-    return (detail && REFUND_REASONS[detail]) || 'Requiere revisión';
+    return (detail && REFUND_REASON_LABELS[detail]) || 'Requiere revisión';
   }
 }

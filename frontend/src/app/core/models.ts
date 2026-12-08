@@ -369,6 +369,66 @@ export interface PaymentGatewayStatus {
   needsRefund: PaymentStatusResult[];
 }
 
+/** Cobro de un concepto que RoomiGo no aplicó y había que devolver. */
+export interface AdminPaymentRefund {
+  providerPaymentId: string;
+  amount: number;
+  reason: string;
+  chargedAt?: string;
+  /** null mientras siga pendiente de devolución. */
+  refundedAt?: string | null;
+}
+
+/** Cobro en el historial del administrador (GET /admin/payments/history). */
+export interface AdminPayment {
+  paymentId: number;
+  purpose: PaymentPurpose;
+  concept: string;
+  /** null si la publicación se eliminó. */
+  roomId?: number | null;
+  reservationId?: number | null;
+  /** Inquilino (reserva) o propietario (publicación); null si la publicación se eliminó. */
+  payerName?: string | null;
+  payerEmail?: string | null;
+  amount: number;
+  currency: string;
+  status: PaymentStatus;
+  statusDetail?: string | null;
+  paymentMethod: string;
+  providerPaymentId?: string | null;
+  paidAt?: string | null;
+  createdAt: string;
+  refunds: AdminPaymentRefund[];
+}
+
+/** Nombres legibles de los medios de pago de Mercado Pago Perú. */
+const PAYMENT_METHOD_LABELS: Record<string, string> = {
+  yape: 'Yape',
+  visa: 'Visa',
+  master: 'Mastercard',
+  amex: 'American Express',
+  diners: 'Diners Club',
+  debvisa: 'Visa Débito',
+  debmaster: 'Mastercard Débito',
+  pagoefectivo_atm: 'PagoEfectivo',
+  paycash: 'PayCash',
+  account_money: 'Saldo de Mercado Pago',
+  MERCADO_PAGO: 'Mercado Pago'
+};
+
+export function paymentMethodLabel(method?: string | null): string {
+  return (method && PAYMENT_METHOD_LABELS[method]) || method || 'Mercado Pago';
+}
+
+/** Por qué hay que devolver un cobro (payment_refunds.reason), en palabras del administrador. */
+export const REFUND_REASON_LABELS: Record<string, string> = {
+  reserva_no_vigente: 'Se pagó una reserva ya cancelada o rechazada',
+  monto_no_coincide: 'Mercado Pago cobró un monto distinto al esperado',
+  cobro_duplicado: 'Cobro adicional de algo que ya estaba pagado',
+  publicacion_sin_costo: 'Se pagó una publicación que ya no tenía costo',
+  publicacion_eliminada: 'Se pagó una publicación que ya se había eliminado'
+};
+
 
 
 export type NotificationType =

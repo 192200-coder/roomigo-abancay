@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import {
   ApiResponse, PageResponse, Room, RoomFilter, RoomRequest, Property, PropertyRequest,
   Booking, BookingRequest, Review, ReviewRequest, AdminStats, VisitRequest,
-  VisitRequestPayload, VisitRequestStatus, User, PaymentGatewayStatus, PublicationFeeQuote, PublicationFeeSettings,
+  VisitRequestPayload, VisitRequestStatus, User, PaymentGatewayStatus, AdminPayment, PublicationFeeQuote, PublicationFeeSettings,
   AdminAction, AdminReview
 } from './models';
 import { AuthService } from './auth.service';
@@ -65,6 +65,14 @@ export class RoomixApiService {
   getAllRoomsAdmin() { return this.http.get<ApiResponse<Room[]>>(`${this.baseUrl}/admin/rooms`, { headers: this.auth.getAuthHeaders() }); }
   getPaymentGateway() {
     return this.http.get<ApiResponse<PaymentGatewayStatus>>(`${this.baseUrl}/admin/payments/gateway`, { headers: this.auth.getAuthHeaders() });
+  }
+  /** Historial de cobros (solo base de datos, no consulta a Mercado Pago). */
+  getPaymentHistoryAdmin(limit = 300) {
+    return this.http.get<ApiResponse<AdminPayment[]>>(`${this.baseUrl}/admin/payments/history`, { headers: this.auth.getAuthHeaders(), params: { limit } });
+  }
+  /** El cobro ya se devolvió desde Mercado Pago y su aviso no llegó. */
+  markRefundReturnedAdmin(providerPaymentId: string) {
+    return this.http.post<ApiResponse<null>>(`${this.baseUrl}/admin/payments/refunds/${encodeURIComponent(providerPaymentId)}/returned`, null, { headers: this.auth.getAuthHeaders() });
   }
   getPublicationFeeSettings() {
     return this.http.get<ApiResponse<PublicationFeeSettings>>(`${this.baseUrl}/admin/payments/publication-fee`, { headers: this.auth.getAuthHeaders() });

@@ -1,7 +1,7 @@
 import { Component, Inject, forwardRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { App } from '../../../../app';
-import { PaymentStatus, PaymentStatusResult } from '../../../../core/models';
+import { PaymentStatus, PaymentStatusResult, paymentMethodLabel } from '../../../../core/models';
 
 /** Cobros que Mercado Pago hizo pero RoomiGo no aplicó: se devuelven (ver PaymentReconciler en el backend). */
 const REFUND_MESSAGES: Record<string, string> = {
@@ -9,21 +9,6 @@ const REFUND_MESSAGES: Record<string, string> = {
   monto_no_coincide: 'Mercado Pago cobró un monto distinto al de la reserva. Te devolveremos el importe; no tienes que hacer nada.',
   publicacion_sin_costo: 'Tu publicación quedó sin costo mientras pagabas, así que no se aplicó el cobro. Te devolveremos el importe; no tienes que hacer nada.',
   publicacion_eliminada: 'La publicación se eliminó mientras pagabas, así que no se aplicó el cobro. Te devolveremos el importe; no tienes que hacer nada.'
-};
-
-/** Nombres legibles de los medios de pago de Mercado Pago Perú. */
-const PAYMENT_METHODS: Record<string, string> = {
-  yape: 'Yape',
-  visa: 'Visa',
-  master: 'Mastercard',
-  amex: 'American Express',
-  diners: 'Diners Club',
-  debvisa: 'Visa Débito',
-  debmaster: 'Mastercard Débito',
-  pagoefectivo_atm: 'PagoEfectivo',
-  paycash: 'PayCash',
-  account_money: 'Saldo de Mercado Pago',
-  MERCADO_PAGO: 'Mercado Pago'
 };
 
 @Component({
@@ -65,6 +50,6 @@ export class MpReceiptModalComponent {
   }
 
   methodLabel(method?: string): string {
-    return (method && PAYMENT_METHODS[method]) || method || 'Mercado Pago';
+    return paymentMethodLabel(method);
   }
 }
