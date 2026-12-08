@@ -29,6 +29,8 @@ public class PaymentRefund {
     public static final String REASON_DUPLICATE = "cobro_duplicado";
     /** Cobro de una publicación que ya no tenía costo (quedó gratis mientras el propietario pagaba). */
     public static final String REASON_PUBLICATION_FREE = "publicacion_sin_costo";
+    /** Mercado Pago cobró una publicación que el propietario ya había eliminado (V13). */
+    public static final String REASON_PUBLICATION_DELETED = "publicacion_eliminada";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

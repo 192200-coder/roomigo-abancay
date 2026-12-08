@@ -199,6 +199,11 @@ app-admin-dashboard .badge-rejected {
   color: var(--ui-danger-text, #be123c);
   border: 1px solid rgba(244, 63, 94, 0.25);
 }
+app-admin-dashboard .badge-hidden {
+  background: var(--ui-tint-warning, #fffbeb);
+  color: var(--ui-warning-text, #b45309);
+  border: 1px dashed rgba(245, 158, 11, 0.45);
+}
 app-admin-dashboard .badge-brand {
   background: var(--ui-tint-accent, #eaf2ff);
   color: var(--ui-accent-text, #1264e8);

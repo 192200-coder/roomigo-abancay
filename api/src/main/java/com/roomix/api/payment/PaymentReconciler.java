@@ -56,9 +56,11 @@ public class PaymentReconciler {
     public static final String DETAIL_DUPLICATE = PaymentRefund.REASON_DUPLICATE;
     /** Mercado Pago cobró una publicación que ya no tenía costo (gratis por la primera o por precio 0). */
     public static final String DETAIL_PUBLICATION_FREE = PaymentRefund.REASON_PUBLICATION_FREE;
+    /** Mercado Pago cobró una publicación que ya se eliminó (el pago quedó sin cuarto, V13). */
+    public static final String DETAIL_PUBLICATION_DELETED = PaymentRefund.REASON_PUBLICATION_DELETED;
     /** Detalles con los que el pago queda «en revisión» para el comprador hasta que se devuelva el cobro. */
     public static final Set<String> NEEDS_REFUND_DETAILS =
-            Set.of(DETAIL_AMOUNT_MISMATCH, DETAIL_BOOKING_NOT_ACTIVE, DETAIL_PUBLICATION_FREE);
+            Set.of(DETAIL_AMOUNT_MISMATCH, DETAIL_BOOKING_NOT_ACTIVE, DETAIL_PUBLICATION_FREE, DETAIL_PUBLICATION_DELETED);
 
     private final PaymentRepository paymentRepository;
     private final PaymentRefundRepository refundRepository;
@@ -109,8 +111,13 @@ public class PaymentReconciler {
                 refundReason = DETAIL_DUPLICATE;
             } else if (!alreadySettled && !bookingStillActive(payment)) {
                 log.error("Mercado Pago cobró {} (pago MP {}) pero la reserva está {}: no se aplica. Requiere reembolso.",
-                        payment.getExternalReference(), info.id(), payment.getReservation().getStatus());
+                        payment.getExternalReference(), info.id(),
+                        payment.getReservation() != null ? payment.getReservation().getStatus() : "eliminada");
                 refundReason = DETAIL_BOOKING_NOT_ACTIVE;
+            } else if (!alreadySettled && publicationDeleted(payment)) {
+                log.error("Mercado Pago cobró {} (pago MP {}) pero la publicación ya se eliminó: no se aplica. Requiere reembolso.",
+                        payment.getExternalReference(), info.id());
+                refundReason = DETAIL_PUBLICATION_DELETED;
             } else if (!alreadySettled && publicationAlreadyCovered(payment)) {
                 log.error("Mercado Pago cobró {} (pago MP {}) pero la publicación ya no tenía costo: no se aplica. Requiere reembolso.",
                         payment.getExternalReference(), info.id());
@@ -216,10 +223,16 @@ public class PaymentReconciler {
                 && payment.getCurrency().equalsIgnoreCase(info.currencyId());
     }
 
-    /** Un pago de reserva solo vale mientras la reserva siga aprobada por el propietario. */
+    /** Un pago de reserva solo vale mientras la reserva siga aprobada por el propietario (y exista). */
     private static boolean bookingStillActive(Payment payment) {
         return payment.getPurpose() != PaymentPurpose.BOOKING
-                || payment.getReservation().getStatus() == ReservationStatus.CONFIRMED;
+                || payment.getReservation() != null
+                && payment.getReservation().getStatus() == ReservationStatus.CONFIRMED;
+    }
+
+    /** La publicación que se iba a pagar se eliminó: el pago quedó en el historial sin cuarto (V13). */
+    private static boolean publicationDeleted(Payment payment) {
+        return payment.getPurpose() == PaymentPurpose.ROOM_PUBLICATION && payment.getRoom() == null;
     }
 
     /**
@@ -231,6 +244,9 @@ public class PaymentReconciler {
     }
 
     private void applyCompletedEffects(Payment payment) {
+        if (isOrphan(payment)) {
+            return; // solo llega aquí un pago ya aplicado antes de borrar su publicación
+        }
         if (payment.getPurpose() == PaymentPurpose.BOOKING) {
             Room room = payment.getReservation().getRoom();
             room.setStatus(RoomStatus.RENTED);
@@ -245,6 +261,9 @@ public class PaymentReconciler {
     }
 
     private void revertCompletedEffects(Payment payment) {
+        if (isOrphan(payment)) {
+            return; // la publicación o la reserva ya no existen: no hay nada que deshacer
+        }
         if (payment.getPurpose() == PaymentPurpose.BOOKING) {
             Room room = payment.getReservation().getRoom();
             if (room.getStatus() == RoomStatus.RENTED) {
@@ -258,28 +277,40 @@ public class PaymentReconciler {
         }
     }
 
-    /** Debe llamarse dentro de una transacción (navega relaciones LAZY). */
+    /** El pago perdió su cuarto o su reserva porque se eliminó la publicación (V13). */
+    public static boolean isOrphan(Payment payment) {
+        return payment.getPurpose() == PaymentPurpose.BOOKING ? payment.getReservation() == null : payment.getRoom() == null;
+    }
+
+    /**
+     * Debe llamarse dentro de una transacción (navega relaciones LAZY). Un pago huérfano no tiene a quién mostrarse:
+     * solo lo ve el administrador en el historial de cobros.
+     */
     public static Result describe(Payment payment) {
         boolean booking = payment.getPurpose() == PaymentPurpose.BOOKING;
-        Room room = booking ? payment.getReservation().getRoom() : payment.getRoom();
-        String ownerEmail = room.getProperty().getOwner().getEmail();
-        Set<String> allowed = booking
-                ? Set.of(payment.getReservation().getTenant().getEmail(), ownerEmail)
-                : Set.of(ownerEmail);
-        PaymentStatusDto dto = PaymentStatusDto.builder()
+        PaymentStatusDto.PaymentStatusDtoBuilder dto = PaymentStatusDto.builder()
                 .paymentId(payment.getId())
                 .purpose(payment.getPurpose())
-                .reservationId(booking ? payment.getReservation().getId() : null)
-                .roomId(room.getId())
-                .concept(booking ? "Reserva: " + room.getTitle() : "Publicación: " + room.getTitle())
                 .status(payment.getStatus())
                 .statusDetail(payment.getStatusDetail())
                 .amount(payment.getAmount())
                 .currency(payment.getCurrency())
                 .paymentMethod(payment.getPaymentMethod())
                 .providerPaymentId(payment.getProviderPaymentId())
-                .paidAt(payment.getPaidAt())
-                .build();
-        return new Result(dto, allowed);
+                .paidAt(payment.getPaidAt());
+        if (isOrphan(payment)) {
+            String title = payment.getTargetTitle() != null ? payment.getTargetTitle() : payment.getExternalReference();
+            dto.concept((booking ? "Reserva de publicación eliminada: " : "Publicación eliminada: ") + title);
+            return new Result(dto.build(), Set.of());
+        }
+        Room room = booking ? payment.getReservation().getRoom() : payment.getRoom();
+        String ownerEmail = room.getProperty().getOwner().getEmail();
+        Set<String> allowed = booking
+                ? Set.of(payment.getReservation().getTenant().getEmail(), ownerEmail)
+                : Set.of(ownerEmail);
+        dto.reservationId(booking ? payment.getReservation().getId() : null)
+                .roomId(room.getId())
+                .concept(booking ? "Reserva: " + room.getTitle() : "Publicación: " + room.getTitle());
+        return new Result(dto.build(), allowed);
     }
 }

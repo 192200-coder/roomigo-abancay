@@ -119,7 +119,9 @@ class ListingSaleAndPhotosIntegrationTest {
                 .andReturn().getResponse().getContentAsString();
         long id = idOf(created);
 
-        mockMvc.perform(get("/api/v1/rooms/" + id))
+        // En revisión la ficha no es pública; su propietario la ve completa
+        mockMvc.perform(get("/api/v1/rooms/" + id)).andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/v1/rooms/" + id + "/manage").with(as(owner, "OWNER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.photos.length()").value(4))
                 .andExpect(jsonPath("$.data.photos[0].category").value("FACADE"))

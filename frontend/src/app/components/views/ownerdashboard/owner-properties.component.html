@@ -14,6 +14,7 @@
           <option value="AVAILABLE">Disponible</option>
           <option value="PENDING_APPROVAL">En revisión</option>
           <option value="RENTED">Ocupado</option>
+          <option value="MAINTENANCE">Oculta</option>
           <option value="REJECTED">Rechazado</option>
         </select>
       </label>
@@ -30,13 +31,18 @@
               </div></td>
               <td class="inventory-price" data-label="Precio">{{ app.priceText(room) }}{{ app.priceSuffix(room) }}</td>
               <td data-label="Estado"><span class="inventory-status" [class.is-pending]="room.status === 'PENDING_APPROVAL'"
-                [class.is-rejected]="room.status === 'REJECTED'">{{ statusLabel(room.status) }}</span>
+                [class.is-rejected]="room.status === 'REJECTED'" [class.is-hidden]="room.status === 'MAINTENANCE'">{{ statusLabel(room.status) }}</span>
                 <small class="inventory-fee" [class.is-paid]="room.publicationFeePaid">{{ app.isFreePublication(room) ? 'Publicación gratis' : room.publicationFeePaid ? 'Publicación pagada' : 'Publicación sin pagar · S/ ' + ((room.publicationFeeAmount ?? app.publicationFee) | number:'1.2-2') }}</small></td>
               <td data-label="Gestionar"><div class="inventory-actions">
                 @if (!room.publicationFeePaid) {
                 <button type="button" class="inventory-pay" [disabled]="app.isPaying('room', room.id)" (click)="app.payPublication(room)">{{ app.isPaying('room', room.id) ? 'Abriendo Mercado Pago…' : 'Pagar S/ ' + ((room.publicationFeeAmount ?? app.publicationFee) | number:'1.2-2') }}</button>
                 }
                 <button type="button" (click)="app.openOwnerEditRoomModal(room)">Editar</button>
+                @if (room.status === 'AVAILABLE' || room.status === 'MAINTENANCE') {
+                <button type="button" [disabled]="app.visibilityChanging().has(room.id)" (click)="app.toggleRoomVisibility(room)"
+                  [attr.aria-label]="(room.status === 'AVAILABLE' ? 'Ocultar ' : 'Volver a publicar ') + room.title">
+                  {{ room.status === 'AVAILABLE' ? 'Ocultar' : 'Volver a publicar' }}</button>
+                }
                 <button type="button" (click)="app.openRoomDetails(room)">Ver ficha</button>
                 <button type="button" class="inventory-remove" (click)="app.openOwnerDeleteRoomModal(room)">Quitar</button>
               </div></td>

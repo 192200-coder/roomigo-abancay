@@ -73,8 +73,18 @@ public class RoomController {
         return ResponseEntity.ok(ApiResponseDto.success("Habitaciones del propietario", roomService.getRoomsByOwner(authentication.getName())));
     }
 
+    /** Sin caché de CDN: depende de quién pregunta y sirve también fichas ocultas o en revisión. */
+    @GetMapping("/{id}/manage")
+    @PreAuthorize("isAuthenticated()")
+    @Operation(summary = "Detalle para el propietario o el administrador",
+            description = "Incluye publicaciones ocultas, en revisión o rechazadas, que el detalle público no muestra.")
+    public ResponseEntity<ApiResponseDto<RoomResponseDto>> getRoomForManagement(@PathVariable Long id, Authentication authentication) {
+        return ResponseEntity.ok(ApiResponseDto.success("Detalle de habitación",
+                roomService.getRoomForManagement(id, authentication.getName())));
+    }
+
     @GetMapping("/{id}")
-    @Operation(summary = "Detalle de habitación por ID")
+    @Operation(summary = "Detalle de habitación por ID", description = "Solo publicaciones visibles; las ocultas o en revisión responden 404.")
     public ResponseEntity<ApiResponseDto<RoomResponseDto>> getRoomById(@PathVariable Long id) {
         return publicRead(ApiResponseDto.success("Detalle de habitación", roomService.getRoomById(id)));
     }

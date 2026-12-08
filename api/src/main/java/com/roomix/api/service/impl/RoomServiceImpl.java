@@ -38,6 +38,12 @@ import org.springframework.transaction.annotation.Transactional;
 import com.roomix.api.entity.User;
 import com.roomix.api.entity.Reservation;
 import com.roomix.api.entity.Review;
+import com.roomix.api.entity.Payment;
+import com.roomix.api.entity.enums.ReservationStatus;
+import com.roomix.api.repository.FavoriteRepository;
+import com.roomix.api.repository.PaymentRepository;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import com.roomix.api.repository.UserRepository;
 import com.roomix.api.repository.ReservationRepository;
 import com.roomix.api.repository.ReviewRepository;
@@ -60,9 +66,19 @@ public class RoomServiceImpl implements RoomService {
     private final RoomMapper roomMapper;
     private final ApplicationEventPublisher events;
     private final PublicationFeeService publicationFees;
+    private final PaymentRepository paymentRepository;
+    private final FavoriteRepository favoriteRepository;
+
+    private static final ZoneId LIMA = ZoneId.of("America/Lima");
 
     /** Estados en los que una publicación está en revisión y no se ve en el catálogo. */
     private static final Set<RoomStatus> MODERATION_STATUSES = EnumSet.of(RoomStatus.PENDING_APPROVAL, RoomStatus.REJECTED);
+    /**
+     * Estados cuya ficha no es pública: en revisión, rechazada u oculta (MAINTENANCE, «Ocultar» del propietario).
+     * Su detalle público responde 404; el propietario y el administrador la ven con getRoomForManagement.
+     */
+    private static final Set<RoomStatus> NOT_PUBLIC_STATUSES =
+            EnumSet.of(RoomStatus.PENDING_APPROVAL, RoomStatus.REJECTED, RoomStatus.MAINTENANCE);
 
     /** Máximo de fotos por publicación (3 obligatorias + hasta 5 adicionales). */
     static final int MAX_PHOTOS = 8;
@@ -249,7 +265,17 @@ public class RoomServiceImpl implements RoomService {
     @Transactional(readOnly = true)
     public RoomResponseDto getRoomById(Long id) {
         Room room = roomRepository.findById(id)
+                .filter(r -> !NOT_PUBLIC_STATUSES.contains(r.getStatus()))
                 .orElseThrow(() -> new ResourceNotFoundException("Habitación no encontrada con ID: " + id));
+        return roomMapper.toPublicDetailDto(room);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public RoomResponseDto getRoomForManagement(Long id, String userEmail) {
+        Room room = roomRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Habitación no encontrada con ID: " + id));
+        assertCanManage(room, userEmail);
         return roomMapper.toPublicDetailDto(room);
     }
 
@@ -468,6 +494,32 @@ public class RoomServiceImpl implements RoomService {
                 .orElseThrow(() -> new ResourceNotFoundException("Habitación no encontrada con ID: " + id));
         assertCanManage(room, userEmail);
 
+        List<Reservation> reservations = reservationRepository.findByRoomId(id);
+        LocalDate today = LocalDate.now(LIMA);
+        boolean activeTenant = reservations.stream().anyMatch(r -> r.getStatus() == ReservationStatus.CONFIRMED
+                && (r.getEndDate() == null || !r.getEndDate().isBefore(today)));
+        if (activeTenant) {
+            throw new ConflictException("Esta publicación tiene una reserva confirmada vigente. "
+                    + "Ocúltala en lugar de eliminarla, o espera a que termine la reserva.");
+        }
+
+        // Los pagos se conservan en el historial de cobros, sin enlace a lo que se borra (V13).
+        paymentRepository.findByRoomId(id).ifPresent(payment -> {
+            payment.setRoom(null);
+            payment.setTargetTitle(room.getTitle());
+            paymentRepository.save(payment);
+        });
+        for (Reservation reservation : reservations) {
+            Payment payment = reservation.getPayment();
+            if (payment != null) {
+                reservation.setPayment(null); // sin esto, la cascada de la reserva borraría el pago
+                payment.setReservation(null);
+                payment.setTargetTitle(room.getTitle());
+                paymentRepository.save(payment);
+            }
+        }
+
+        favoriteRepository.deleteByRoomId(id);
         visitRequestRepository.deleteByRoomId(id);
 
         List<Review> reviews = reviewRepository.findByRoomId(id);
@@ -475,8 +527,7 @@ public class RoomServiceImpl implements RoomService {
             reviewRepository.deleteAll(reviews);
         }
 
-        List<Reservation> reservations = reservationRepository.findByRoomId(id);
-        if (reservations != null && !reservations.isEmpty()) {
+        if (!reservations.isEmpty()) {
             reservationRepository.deleteAll(reservations);
         }
 

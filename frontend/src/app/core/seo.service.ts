@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { AppTab } from './view-url';
-import { Room } from './models';
+import { Room, isPublicRoomStatus } from './models';
 import { isForSale, mainPrice, roomTypeLabel } from './listings';
 
 const SITE_NAME = 'RoomiGo';
@@ -76,7 +76,8 @@ export class SeoService {
           title: `${room.title} | ${SITE_NAME}`,
           description: this.clip(summary + (room.description || ''), 158),
           image: room.photos?.[0]?.url || room.mainImageUrl || DEFAULT_IMAGE,
-          index: true,
+          // Oculta o en revisión: solo la ve su propietario o el administrador, nunca Google.
+          index: isPublicRoomStatus(room.status),
           type: 'product'
         };
       }

@@ -42,6 +42,13 @@ public class Payment {
     @JoinColumn(name = "room_id", unique = true)
     private Room room;
 
+    /**
+     * Título de la publicación cuando esta se eliminó (V13). Entonces room y reservation quedan en null y el pago
+     * sigue en el historial de cobros.
+     */
+    @Column(name = "target_title", length = 150)
+    private String targetTitle;
+
     /** Referencia propia enviada a Mercado Pago (p. ej. BOOKING-12). */
     @Column(name = "external_reference", nullable = false, unique = true, length = 80)
     private String externalReference;

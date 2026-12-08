@@ -35,6 +35,10 @@ export class RoomixApiService {
   }
 
   getRoomById(id: number) { return this.http.get<ApiResponse<Room>>(`${this.baseUrl}/rooms/${id}`); }
+  /** Detalle en cualquier estado (oculta o en revisión), solo para su propietario o el administrador. Sin caché de CDN. */
+  getRoomForManagement(id: number) {
+    return this.http.get<ApiResponse<Room>>(`${this.baseUrl}/rooms/${id}/manage`, { headers: this.auth.getAuthHeaders() });
+  }
   createRoom(request: RoomRequest) { return this.http.post<ApiResponse<Room>>(`${this.baseUrl}/rooms`, request, { headers: this.auth.getAuthHeaders() }); }
   updateRoomStatus(id: number, status: string) {
     return this.http.patch<ApiResponse<Room>>(`${this.baseUrl}/rooms/${id}/status`, null,

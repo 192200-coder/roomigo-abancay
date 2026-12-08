@@ -188,6 +188,8 @@
 
 .admin-delete-confirm {
   background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
+  /* El .btn-danger del panel admin pone texto rojo; sobre este fondo rojo va blanco. */
+  color: #ffffff !important; /* color-fijo: texto sobre el botón rojo */
   box-shadow: 0 6px 14px rgba(225, 29, 72, 0.2) !important;
 }
 

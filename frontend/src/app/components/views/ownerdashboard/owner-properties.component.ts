@@ -30,7 +30,7 @@ export class OwnerPropertiesComponent {
   statusLabel(status: string): string {
     const labels: Record<string, string> = {
       AVAILABLE: 'Disponible', PENDING_APPROVAL: 'En revisión', RENTED: 'Ocupado',
-      OCCUPIED: 'Ocupado', REJECTED: 'Rechazado', MAINTENANCE: 'Mantenimiento'
+      OCCUPIED: 'Ocupado', REJECTED: 'Rechazado', MAINTENANCE: 'Oculta'
     };
     return labels[status] || status;
   }

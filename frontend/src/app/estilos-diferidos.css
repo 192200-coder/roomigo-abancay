@@ -2465,6 +2465,24 @@
 }
 
 }
+.btn-action-visibility {
+  background: var(--ui-tint-warning, #fffbeb);
+  color: var(--ui-warning-text, #b45309);
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.btn-action-visibility:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+@media (hover: hover) and (pointer: fine) {
+.btn-action-visibility:not(:disabled):hover {
+  background: var(--ui-tint-warning, #fef3c7);
+  color: var(--ui-warning-text, #92400e);
+}
+
+}
 .btn-action-del {
   background: var(--ui-tint-danger, #fff1f2);
   color: var(--ui-danger-text, #e11d48);
