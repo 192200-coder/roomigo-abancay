@@ -67,6 +67,9 @@
         <i class="fa-solid fa-users" aria-hidden="true"></i> {{ adminSections.users }}
         <span class="panel-count">{{ app.adminUsers().length }}</span>
       </button>
+      <button type="button" class="panel-link" [attr.aria-current]="(app.adminTab() === 'activity') ? 'page' : null" (click)="app.adminTab.set('activity')">
+        <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> {{ adminSections.activity }}
+      </button>
     }
     <button type="button" class="panel-link panel-tablet-only" (click)="app.onSearchRoomsClick()">
       <i class="fa-regular fa-compass" aria-hidden="true"></i> Explorar inmuebles

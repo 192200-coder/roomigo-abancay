@@ -13,7 +13,7 @@ export type AppTab =
 /** `ALL` = resumen; `BOOKINGS` = todas las reservas; el resto filtra por estado o muestra visitas. */
 export type TenantSection = 'ALL' | 'BOOKINGS' | 'PENDING' | 'CONFIRMED' | 'REJECTED' | 'EXPLORE' | 'VISITS';
 export type OwnerSection = 'requests' | 'properties' | 'stats' | 'explore' | 'visits';
-export type AdminSection = 'crud' | 'pending' | 'reports' | 'explore' | 'wallets' | 'users';
+export type AdminSection = 'crud' | 'pending' | 'reports' | 'explore' | 'wallets' | 'users' | 'activity';
 
 export interface ViewState {
   tab: AppTab;
@@ -51,6 +51,7 @@ const ADMIN_PATHS: Record<AdminSection, string> = {
   reports: 'reportes',
   wallets: 'pasarela-pagos',
   users: 'usuarios',
+  activity: 'actividad',
   explore: 'explorar'
 };
 

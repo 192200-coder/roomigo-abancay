@@ -92,6 +92,9 @@ public class AuthServiceImpl implements AuthService {
                     new UsernamePasswordAuthenticationToken(normalizedEmail, request.getPassword())
             );
             loginAttemptService.loginSucceeded(normalizedEmail);
+        } catch (org.springframework.security.authentication.DisabledException ex) {
+            // Cuenta suspendida por el administrador (antes caía como error 500). Mismo aviso que con Google.
+            throw new UnauthorizedException("Tu cuenta está inactiva o suspendida. Escríbenos para revisarla.");
         } catch (org.springframework.security.core.AuthenticationException ex) {
             loginAttemptService.loginFailed(normalizedEmail);
             throw ex;

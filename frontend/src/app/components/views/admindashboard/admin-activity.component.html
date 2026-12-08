@@ -1,0 +1,53 @@
+@if (app.adminTab() === 'activity') {
+  <section class="admin-activity glass-card animate-fade-in" aria-labelledby="admin-activity-title">
+    <header class="admin-activity-heading">
+      <div>
+        <p class="rg-dashboard-eyebrow">BITÁCORA</p>
+        <h3 id="admin-activity-title">Actividad</h3>
+        <p>Lo que se hizo desde el panel de administración, de lo más reciente a lo más antiguo.</p>
+      </div>
+      <button type="button" class="btn btn-secondary" (click)="load()" [disabled]="loading()">
+        <i class="fa-solid fa-arrows-rotate" [class.fa-spin]="loading()" aria-hidden="true"></i>
+        Actualizar
+      </button>
+    </header>
+
+    <div class="admin-activity-filters" role="group" aria-label="Filtrar actividad">
+      @for (option of [['ALL', 'Todo'], ['ROOM', 'Publicaciones'], ['USER', 'Usuarios'], ['REVIEW', 'Opiniones'], ['PAYMENT', 'Pagos y tarifa']]; track option[0]) {
+        <button type="button" class="admin-activity-chip" [attr.aria-pressed]="filter() === option[0]"
+          (click)="filter.set($any(option[0]))">{{ option[1] }}</button>
+      }
+    </div>
+
+    @if (error()) {
+      <p class="admin-activity-empty" role="alert">{{ error() }}</p>
+    } @else if (loading() && !actions().length) {
+      <p class="admin-activity-empty" role="status"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Cargando actividad…</p>
+    } @else if (!visible().length) {
+      <p class="admin-activity-empty">
+        {{ actions().length ? 'No hay acciones de este tipo.' : 'Todavía no hay acciones registradas. Aparecerán aquí al aprobar, ocultar, suspender o cambiar la tarifa.' }}
+      </p>
+    } @else {
+      <ol class="admin-activity-list">
+        @for (action of visible(); track action.id) {
+          <li class="admin-activity-item" [attr.data-tone]="tone(action)">
+            <span class="admin-activity-icon" aria-hidden="true"><i class="fa-solid" [ngClass]="icon(action)"></i></span>
+            <div class="admin-activity-body">
+              <p class="admin-activity-what">
+                <strong>{{ label(action) }}</strong>
+                @if (action.targetLabel) {
+                  <span class="admin-activity-target">{{ action.targetLabel }}@if (action.targetId) { <span class="admin-activity-id">#{{ action.targetId }}</span> }</span>
+                }
+              </p>
+              @if (action.detail) { <p class="admin-activity-detail">{{ action.detail }}</p> }
+              <p class="admin-activity-meta">
+                <time [attr.datetime]="action.createdAt">{{ action.createdAt | date:'dd MMM yyyy, HH:mm' }}</time>
+                · {{ action.adminEmail }}
+              </p>
+            </div>
+          </li>
+        }
+      </ol>
+    }
+  </section>
+}

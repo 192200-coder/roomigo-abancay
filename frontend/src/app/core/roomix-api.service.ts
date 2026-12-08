@@ -4,7 +4,8 @@ import { Observable } from 'rxjs';
 import {
   ApiResponse, PageResponse, Room, RoomFilter, RoomRequest, Property, PropertyRequest,
   Booking, BookingRequest, Review, ReviewRequest, AdminStats, VisitRequest,
-  VisitRequestPayload, VisitRequestStatus, User, PaymentGatewayStatus, PublicationFeeQuote, PublicationFeeSettings
+  VisitRequestPayload, VisitRequestStatus, User, PaymentGatewayStatus, PublicationFeeQuote, PublicationFeeSettings,
+  AdminAction
 } from './models';
 import { AuthService } from './auth.service';
 import { getApiBaseUrl } from './api-config';
@@ -83,6 +84,21 @@ export class RoomixApiService {
   }
   getAdminStats() { return this.http.get<ApiResponse<AdminStats>>(`${this.baseUrl}/admin/stats`, { headers: this.auth.getAuthHeaders() }); }
   getAdminUsers() { return this.http.get<ApiResponse<User[]>>(`${this.baseUrl}/admin/users`, { headers: this.auth.getAuthHeaders() }); }
+  /** Suspender (cierra sus sesiones y oculta sus publicaciones) o reactivar una cuenta. */
+  setUserStatusAdmin(id: number, status: 'ACTIVE' | 'SUSPENDED', reason?: string) {
+    return this.http.patch<ApiResponse<User>>(`${this.baseUrl}/admin/users/${id}/status`, { status, reason: reason || null },
+      { headers: this.auth.getAuthHeaders() });
+  }
+  setUserRoleAdmin(id: number, role: 'ROLE_TENANT' | 'ROLE_OWNER') {
+    return this.http.patch<ApiResponse<User>>(`${this.baseUrl}/admin/users/${id}/role`, { role }, { headers: this.auth.getAuthHeaders() });
+  }
+  getUserRoomsAdmin(id: number) {
+    return this.http.get<ApiResponse<Room[]>>(`${this.baseUrl}/admin/users/${id}/rooms`, { headers: this.auth.getAuthHeaders() });
+  }
+  getAdminActivity(limit = 200) {
+    return this.http.get<ApiResponse<AdminAction[]>>(`${this.baseUrl}/admin/activity`,
+      { headers: this.auth.getAuthHeaders(), params: new HttpParams().set('limit', limit) });
+  }
   updateRoomLocation(id: number, locationData: { address: string; district: string; city?: string; latitude?: string; longitude?: string }) {
     return this.http.patch<ApiResponse<Room>>(`${this.baseUrl}/admin/rooms/${id}/location`, locationData, { headers: this.auth.getAuthHeaders() });
   }

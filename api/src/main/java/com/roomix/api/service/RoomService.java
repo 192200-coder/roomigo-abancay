@@ -26,7 +26,7 @@ public interface RoomService {
     List<RoomResponseDto> getAllRoomsForAdmin();
     RoomResponseDto approveRoom(Long id, String adminEmail);
     RoomResponseDto rejectRoom(Long id, String adminEmail, String reason);
-    RoomResponseDto updateRoomLocation(Long id, java.util.Map<String, String> locationData);
+    RoomResponseDto updateRoomLocation(Long id, java.util.Map<String, String> locationData, String adminEmail);
     /** Solo el propietario de la publicación o un administrador. */
     RoomResponseDto updateRoom(Long id, RoomRequestDto request, String userEmail);
     /** Solo el propietario de la publicación o un administrador. */

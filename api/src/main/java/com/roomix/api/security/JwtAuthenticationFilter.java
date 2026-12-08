@@ -55,6 +55,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String username = tokenProvider.getUsernameFromJWT(token);
 
             UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+            // Cuenta suspendida por el administrador: sus sesiones abiertas dejan de valer de inmediato.
+            if (!userDetails.isEnabled()) {
+                filterChain.doFilter(request, response);
+                return;
+            }
             // Token anterior a un cambio de contraseña: se ignora (la petición sigue como anónima).
             if (userDetails instanceof RoomixUserDetails details
                     && !details.acceptsTokenIssuedAt(tokenProvider.getIssuedAt(token))) {

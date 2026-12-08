@@ -4,7 +4,7 @@
  * Copyright 2024 Fonticons, Inc.
  */
 /* ARCHIVO GENERADO por scripts/recortar-iconos.mjs: no editar a mano.
- * 135 íconos de Font Awesome 6.7.2.
+ * 139 íconos de Font Awesome 6.7.2.
  * font-display: swap (el paquete trae block): el texto no espera a la fuente de íconos. */
 .fa {
   font-family: var(--fa-style-family, "Font Awesome 6 Free");
@@ -501,6 +501,9 @@ readers do not read off random characters that represent icons */
 .fa-clock {
   --fa: "\f017"; }
 
+.fa-clock-rotate-left {
+  --fa: "\f1da"; }
+
 .fa-cloud-arrow-up {
   --fa: "\f0ee"; }
 
@@ -512,6 +515,9 @@ readers do not read off random characters that represent icons */
 
 .fa-comment-dots {
   --fa: "\f4ad"; }
+
+.fa-comment-slash {
+  --fa: "\f4b3"; }
 
 .fa-compass {
   --fa: "\f14e"; }
@@ -750,11 +756,17 @@ readers do not read off random characters that represent icons */
 .fa-triangle-exclamation {
   --fa: "\f071"; }
 
+.fa-unlock {
+  --fa: "\f09c"; }
+
 .fa-user {
   --fa: "\f007"; }
 
 .fa-user-group {
   --fa: "\f500"; }
+
+.fa-user-pen {
+  --fa: "\f4ff"; }
 
 .fa-user-plus {
   --fa: "\f234"; }

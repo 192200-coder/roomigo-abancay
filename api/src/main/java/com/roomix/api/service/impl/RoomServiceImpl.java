@@ -42,6 +42,8 @@ import com.roomix.api.entity.Payment;
 import com.roomix.api.entity.enums.ReservationStatus;
 import com.roomix.api.repository.FavoriteRepository;
 import com.roomix.api.repository.PaymentRepository;
+import com.roomix.api.audit.AdminAudit;
+import com.roomix.api.entity.enums.AdminActionType;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import com.roomix.api.repository.UserRepository;
@@ -68,6 +70,7 @@ public class RoomServiceImpl implements RoomService {
     private final PublicationFeeService publicationFees;
     private final PaymentRepository paymentRepository;
     private final FavoriteRepository favoriteRepository;
+    private final AdminAudit audit;
 
     private static final ZoneId LIMA = ZoneId.of("America/Lima");
 
@@ -255,6 +258,28 @@ public class RoomServiceImpl implements RoomService {
             throw new ConflictException("No se puede aprobar: el propietario aún no pagó la tarifa de publicación.");
         }
         room.setStatus(target);
+        // Un cambio a mano (del propietario o del admin) manda sobre el ocultamiento por suspensión.
+        room.setHiddenBySuspension(false);
+    }
+
+    /** Registra en la bitácora la acción de un administrador sobre una publicación que no es suya. */
+    private void auditAdmin(String email, Room room, AdminActionType action, String detail) {
+        boolean owner = room.getProperty().getOwner().getEmail().equals(email);
+        if (!owner && isAdmin(email)) {
+            audit.record(email, action, AdminAudit.ROOM, room.getId(), room.getTitle(), detail);
+        }
+    }
+
+    private static String statusName(RoomStatus status) {
+        return switch (status) {
+            case AVAILABLE -> "Disponible";
+            case PENDING_APPROVAL -> "En revisión";
+            case REJECTED -> "Rechazada";
+            case MAINTENANCE -> "Oculta";
+            case RENTED -> "Alquilada";
+            case OCCUPIED -> "Ocupada";
+            case SOLD -> "Vendida";
+        };
     }
 
     private static boolean hasText(String value) {
@@ -373,6 +398,7 @@ public class RoomServiceImpl implements RoomService {
                 .orElseThrow(() -> new ResourceNotFoundException("Habitación no encontrada"));
         changeStatus(room, RoomStatus.AVAILABLE, true);
         Room saved = roomRepository.save(room);
+        audit.record(adminEmail, AdminActionType.ROOM_APPROVED, AdminAudit.ROOM, saved.getId(), saved.getTitle(), null);
         events.publishEvent(new DomainEvents.RoomModerated(saved.getId(), true, null));
         return roomMapper.toDto(saved);
     }
@@ -384,6 +410,7 @@ public class RoomServiceImpl implements RoomService {
                 .orElseThrow(() -> new ResourceNotFoundException("Habitación no encontrada"));
         room.setStatus(RoomStatus.REJECTED);
         Room saved = roomRepository.save(room);
+        audit.record(adminEmail, AdminActionType.ROOM_REJECTED, AdminAudit.ROOM, saved.getId(), saved.getTitle(), reason);
         events.publishEvent(new DomainEvents.RoomModerated(saved.getId(), false, reason));
         return roomMapper.toDto(saved);
     }
@@ -410,13 +437,18 @@ public class RoomServiceImpl implements RoomService {
         } catch (IllegalArgumentException e) {
             throw new BadRequestException("Estado de habitación inválido: " + status);
         }
+        RoomStatus previous = room.getStatus();
         changeStatus(room, newStatus, isAdmin);
+        if (isAdmin && !isOwner && previous != newStatus) {
+            audit.record(userEmail, AdminActionType.ROOM_STATUS_CHANGED, AdminAudit.ROOM, room.getId(), room.getTitle(),
+                    statusName(previous) + " → " + statusName(newStatus));
+        }
         return roomMapper.toDto(roomRepository.save(room));
     }
 
     @Override
     @Transactional
-    public RoomResponseDto updateRoomLocation(Long id, java.util.Map<String, String> locationData) {
+    public RoomResponseDto updateRoomLocation(Long id, java.util.Map<String, String> locationData, String adminEmail) {
         Room room = roomRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Habitación no encontrada"));
         Property property = room.getProperty();
@@ -436,6 +468,7 @@ public class RoomServiceImpl implements RoomService {
             try { property.setLongitude(new java.math.BigDecimal(locationData.get("longitude"))); } catch (Exception ignored) {}
         }
         propertyRepository.save(property);
+        audit.record(adminEmail, AdminActionType.ROOM_LOCATION_CHANGED, AdminAudit.ROOM, room.getId(), room.getTitle(), null);
         return roomMapper.toDto(room);
     }
 
@@ -484,6 +517,7 @@ public class RoomServiceImpl implements RoomService {
             }
         }
         PropertyCoordinates.apply(room.getProperty(), request.getLatitude(), request.getLongitude());
+        auditAdmin(userEmail, room, AdminActionType.ROOM_EDITED, null);
         return roomMapper.toDto(roomRepository.save(room));
     }
 
@@ -519,6 +553,7 @@ public class RoomServiceImpl implements RoomService {
             }
         }
 
+        auditAdmin(userEmail, room, AdminActionType.ROOM_DELETED, null);
         favoriteRepository.deleteByRoomId(id);
         visitRequestRepository.deleteByRoomId(id);
 

@@ -8,11 +8,12 @@ import { AdminReportsComponent } from './admin-reports.component';
 import { AdminPendingComponent } from './admin-pending.component';
 import { AdminCrudComponent } from './admin-crud.component';
 import { AdminUsersComponent } from './admin-users.component';
+import { AdminActivityComponent } from './admin-activity.component';
 
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [CommonModule, RoomCatalogComponent, DashboardSidebarComponent, AdminWalletsComponent, AdminReportsComponent, AdminPendingComponent, AdminCrudComponent, AdminUsersComponent],
+  imports: [CommonModule, RoomCatalogComponent, DashboardSidebarComponent, AdminWalletsComponent, AdminReportsComponent, AdminPendingComponent, AdminCrudComponent, AdminUsersComponent, AdminActivityComponent],
   templateUrl: './admindashboard.component.html',
   styleUrls: ['./admindashboard.component.css', './admin-dashboard-1.css', './admin-dashboard-2.css', './admin-dashboard-3.css', '../dashboard/dashboard-theme.css'],
   encapsulation: ViewEncapsulation.None
