@@ -4,7 +4,7 @@
       <div>
         <p class="rg-dashboard-eyebrow">COMUNIDAD ROOMIGO</p>
         <h3 id="admin-users-title">Usuarios</h3>
-        <p>Consulta las cuentas registradas y su rol dentro de la plataforma.</p>
+        <p>Cambia el rol de una cuenta, suspéndela o revisa sus publicaciones. Todo queda en Actividad.</p>
       </div>
       <button type="button" class="btn btn-secondary" (click)="app.loadAdminUsers()" [disabled]="app.loadingAdminUsers()">
         <i class="fa-solid fa-arrows-rotate" [class.fa-spin]="app.loadingAdminUsers()" aria-hidden="true"></i>
@@ -49,7 +49,8 @@
               <th>Contacto</th>
               <th>Rol</th>
               <th>Estado</th>
-              <th>Registro</th>
+              <th>Publicaciones</th>
+              <th><span class="sr-only">Acciones</span></th>
             </tr>
           </thead>
           <tbody>
@@ -64,7 +65,7 @@
                     }
                     <div>
                       <strong>{{ user.firstName }} {{ user.lastName }}</strong>
-                      <small>#{{ user.id }}</small>
+                      <small>#{{ user.id }} · desde {{ user.createdAt ? (user.createdAt | date:'dd MMM yyyy') : '—' }}</small>
                     </div>
                   </div>
                 </td>
@@ -72,10 +73,97 @@
                   <span class="admin-user-email">{{ user.email }}</span>
                   @if (user.phone) { <small class="admin-user-phone">{{ user.phone }}</small> }
                 </td>
-                <td><span class="admin-user-role" [class.admin-user-role--admin]="user.role === 'ROLE_ADMIN'">{{ app.adminUserRoleLabel(user.role) }}</span></td>
-                <td><span class="admin-user-status" [class.admin-user-status--inactive]="user.status !== 'ACTIVE'">{{ app.adminUserStatusLabel(user.status) }}</span></td>
-                <td class="admin-user-date">{{ user.createdAt ? (user.createdAt | date:'dd MMM yyyy') : '—' }}</td>
+                <td>
+                  @if (manageable(user)) {
+                    <label class="admin-user-role-select">
+                      <span class="sr-only">Rol de {{ user.firstName }} {{ user.lastName }}</span>
+                      <select [ngModel]="user.role" (ngModelChange)="changeRole(user, $event)" [disabled]="isBusy(user)">
+                        <option value="ROLE_TENANT">Inquilino</option>
+                        <option value="ROLE_OWNER">Propietario</option>
+                      </select>
+                    </label>
+                  } @else {
+                    <span class="admin-user-role" [class.admin-user-role--admin]="user.role === 'ROLE_ADMIN'">{{ app.adminUserRoleLabel(user.role) }}</span>
+                  }
+                </td>
+                <td>
+                  <span class="admin-user-status" [class.admin-user-status--inactive]="user.status === 'INACTIVE'"
+                    [class.admin-user-status--suspended]="user.status === 'SUSPENDED'">{{ app.adminUserStatusLabel(user.status) }}</span>
+                  @if (user.status === 'SUSPENDED' && user.suspensionReason) {
+                    <small class="admin-user-reason">{{ user.suspensionReason }}</small>
+                  }
+                </td>
+                <td>
+                  @if (user.publicationCount) {
+                    <button type="button" class="admin-user-link" (click)="toggleRooms(user)"
+                      [attr.aria-expanded]="expanded() === user.id" [attr.aria-controls]="'admin-user-rooms-' + user.id">
+                      {{ user.publicationCount }} {{ user.publicationCount === 1 ? 'publicación' : 'publicaciones' }}
+                      <i class="fa-solid fa-chevron-down" [class.is-open]="expanded() === user.id" aria-hidden="true"></i>
+                    </button>
+                  } @else {
+                    <span class="admin-user-date">—</span>
+                  }
+                </td>
+                <td class="admin-user-actions">
+                  @if (manageable(user)) {
+                    @if (user.status === 'SUSPENDED') {
+                      <button type="button" class="admin-user-action" [disabled]="isBusy(user)" (click)="reactivate(user)">
+                        <i class="fa-solid fa-unlock" aria-hidden="true"></i> Reactivar
+                      </button>
+                    } @else if (suspending() !== user.id) {
+                      <button type="button" class="admin-user-action admin-user-action--danger" [disabled]="isBusy(user)" (click)="openSuspend(user)">
+                        <i class="fa-solid fa-ban" aria-hidden="true"></i> Suspender
+                      </button>
+                    }
+                  } @else if (isSelf(user)) {
+                    <span class="admin-user-date">Tu cuenta</span>
+                  }
+                </td>
               </tr>
+              @if (suspending() === user.id) {
+                <tr class="admin-user-subrow">
+                  <td colspan="6">
+                    <form class="admin-user-suspend" (ngSubmit)="confirmSuspend(user)">
+                      <p>
+                        <strong>Suspender a {{ user.firstName }} {{ user.lastName }}.</strong>
+                        Se cierran sus sesiones y no podrá entrar.
+                        @if (user.publicationCount) { Sus publicaciones disponibles se ocultan hasta que la reactives. }
+                      </p>
+                      <label>
+                        <span>Motivo (solo lo ves tú, opcional)</span>
+                        <input type="text" name="reason" maxlength="300" [(ngModel)]="suspendReason" placeholder="Ej.: fotos que no son del inmueble">
+                      </label>
+                      <div class="admin-user-suspend-actions">
+                        <button type="button" class="admin-user-action" (click)="cancelSuspend()">Cancelar</button>
+                        <button type="submit" class="admin-user-action admin-user-action--danger-solid" [disabled]="isBusy(user)">
+                          {{ isBusy(user) ? 'Suspendiendo…' : 'Confirmar suspensión' }}
+                        </button>
+                      </div>
+                    </form>
+                  </td>
+                </tr>
+              }
+              @if (expanded() === user.id) {
+                <tr class="admin-user-subrow">
+                  <td colspan="6" [id]="'admin-user-rooms-' + user.id">
+                    @switch (roomsOf(user)) {
+                      @case ('loading') { <p class="admin-user-rooms-note" role="status">Cargando publicaciones…</p> }
+                      @case ('error') { <p class="admin-user-rooms-note">No se pudieron cargar sus publicaciones.</p> }
+                      @default {
+                        <ul class="admin-user-rooms">
+                          @for (room of roomList(user); track room.id) {
+                            <li>
+                              <span class="admin-user-room-id">#{{ room.id }}</span>
+                              <button type="button" class="admin-user-link" (click)="app.openRoomDetails(room)">{{ room.title }}</button>
+                              <span class="admin-user-room-status">{{ app.getRoomStatusName(room.status) }}</span>
+                            </li>
+                          }
+                        </ul>
+                      }
+                    }
+                  </td>
+                </tr>
+              }
             }
           </tbody>
         </table>

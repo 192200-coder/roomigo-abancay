@@ -3,9 +3,14 @@ package com.roomix.api.controller;
 import com.roomix.api.dto.common.ApiResponseDto;
 import com.roomix.api.dto.request.RoomRequestDto;
 import com.roomix.api.dto.response.RoomResponseDto;
-import com.roomix.api.dto.response.UserResponseDto;
+import com.roomix.api.dto.request.AdminUserStatusRequestDto;
+import com.roomix.api.dto.request.ChangeRoleRequestDto;
+import com.roomix.api.dto.response.AdminActionDto;
+import com.roomix.api.dto.response.AdminUserDto;
+import com.roomix.api.entity.enums.UserStatus;
+import com.roomix.api.service.AdminUserService;
+import jakarta.validation.Valid;
 import com.roomix.api.entity.enums.RoomStatus;
-import com.roomix.api.mapper.UserMapper;
 import com.roomix.api.repository.PropertyRepository;
 import com.roomix.api.repository.ReservationRepository;
 import com.roomix.api.repository.RoomRepository;
@@ -19,7 +24,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.data.domain.Sort;
 
 import java.math.BigDecimal;
 import java.util.HashMap;
@@ -39,16 +43,48 @@ public class AdminController {
     private final ReservationRepository reservationRepository;
     private final UserRepository userRepository;
     private final PropertyRepository propertyRepository;
-    private final UserMapper userMapper;
+    private final AdminUserService adminUserService;
 
     @GetMapping("/users")
-    @Operation(summary = "Obtener todos los usuarios de la plataforma")
-    public ResponseEntity<ApiResponseDto<List<UserResponseDto>>> getAllUsers() {
-        List<UserResponseDto> users = userRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt"))
-                .stream()
-                .map(userMapper::toDto)
-                .toList();
-        return ResponseEntity.ok(ApiResponseDto.success("Listado de usuarios de RoomiGo", users));
+    @Operation(summary = "Obtener todos los usuarios de la plataforma",
+            description = "Incluye el motivo de suspensión y cuántas publicaciones tiene cada cuenta.")
+    public ResponseEntity<ApiResponseDto<List<AdminUserDto>>> getAllUsers() {
+        return ResponseEntity.ok(ApiResponseDto.success("Listado de usuarios de RoomiGo", adminUserService.listUsers()));
+    }
+
+    @PatchMapping("/users/{id}/status")
+    @Operation(summary = "Suspender o reactivar una cuenta",
+            description = "Suspender cierra sus sesiones y oculta sus publicaciones disponibles; reactivar las vuelve a publicar.")
+    public ResponseEntity<ApiResponseDto<AdminUserDto>> changeUserStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody AdminUserStatusRequestDto request,
+            Authentication authentication) {
+        AdminUserDto user = adminUserService.changeStatus(id, request.getStatus(), request.getReason(), authentication.getName());
+        return ResponseEntity.ok(ApiResponseDto.success(
+                user.getStatus() == UserStatus.SUSPENDED ? "Cuenta suspendida" : "Cuenta reactivada", user));
+    }
+
+    @PatchMapping("/users/{id}/role")
+    @Operation(summary = "Cambiar una cuenta entre inquilino y propietario")
+    public ResponseEntity<ApiResponseDto<AdminUserDto>> changeUserRole(
+            @PathVariable Long id,
+            @Valid @RequestBody ChangeRoleRequestDto request,
+            Authentication authentication) {
+        return ResponseEntity.ok(ApiResponseDto.success("Rol actualizado",
+                adminUserService.changeRole(id, request.getRole(), authentication.getName())));
+    }
+
+    @GetMapping("/users/{id}/rooms")
+    @Operation(summary = "Publicaciones de un usuario (en cualquier estado)")
+    public ResponseEntity<ApiResponseDto<List<RoomResponseDto>>> getUserRooms(@PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponseDto.success("Publicaciones del usuario", adminUserService.roomsOf(id)));
+    }
+
+    @GetMapping("/activity")
+    @Operation(summary = "Bitácora: últimas acciones del administrador")
+    public ResponseEntity<ApiResponseDto<List<AdminActionDto>>> getActivity(
+            @RequestParam(defaultValue = "200") int limit) {
+        return ResponseEntity.ok(ApiResponseDto.success("Actividad del administrador", adminUserService.recentActions(limit)));
     }
 
     @GetMapping("/rooms/pending")
@@ -88,8 +124,9 @@ public class AdminController {
     @Operation(summary = "Actualizar manualmente la ubicación de una habitación (Administrador)")
     public ResponseEntity<ApiResponseDto<RoomResponseDto>> updateRoomLocation(
             @PathVariable Long id,
-            @RequestBody Map<String, String> locationData) {
-        RoomResponseDto response = roomService.updateRoomLocation(id, locationData);
+            @RequestBody Map<String, String> locationData,
+            Authentication authentication) {
+        RoomResponseDto response = roomService.updateRoomLocation(id, locationData, authentication.getName());
         return ResponseEntity.ok(ApiResponseDto.success("Ubicación de la habitación actualizada manualmente con éxito", response));
     }
 

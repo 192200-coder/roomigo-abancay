@@ -2,7 +2,7 @@ import { Component, Inject, Injectable, forwardRef, input, signal } from '@angul
 import { App } from '../../../app';
 
 export type PanelRole = 'tenant' | 'owner' | 'admin';
-type Destination = 'summary' | 'properties' | 'bookings' | 'visits' | 'favorites' | 'requests' | 'stats' | 'users' | 'pending' | 'reports' | 'wallets';
+type Destination = 'summary' | 'properties' | 'bookings' | 'visits' | 'favorites' | 'requests' | 'stats' | 'users' | 'pending' | 'reports' | 'wallets' | 'activity';
 interface PanelLink { id: Destination; label: string; icon: string; count?: number; }
 
 /** Presentation-only anchors: summary and inventory use the same existing route. */
@@ -39,7 +39,8 @@ export class PanelMobileNavigationComponent {
       { id: 'properties', label: 'Inmuebles', icon: 'fa-building', count: this.app.adminAllRooms().length },
       { id: 'pending', label: 'Verificaciones', icon: 'fa-shield-halved', count: this.app.pendingRooms().length },
       { id: 'reports', label: 'Reportes', icon: 'fa-chart-line' },
-      { id: 'wallets', label: 'Pasarela de pagos', icon: 'fa-credit-card' }];
+      { id: 'wallets', label: 'Pasarela de pagos', icon: 'fa-credit-card' },
+      { id: 'activity', label: 'Actividad', icon: 'fa-clock-rotate-left' }];
   }
 
   active(id: Destination): boolean {
@@ -81,7 +82,7 @@ export class PanelMobileNavigationComponent {
         this.app.adminTab.set('crud');
         if (id === 'summary') this.app.adminFilterStatus = 'ALL';
         else anchor = '.admin-crud-block';
-      } else if (id === 'users' || id === 'pending' || id === 'reports' || id === 'wallets') this.app.adminTab.set(id);
+      } else if (id === 'users' || id === 'pending' || id === 'reports' || id === 'wallets' || id === 'activity') this.app.adminTab.set(id);
       this.app.switchTab('admin-panel');
       if (id === 'users') this.app.loadAdminUsers();
     }

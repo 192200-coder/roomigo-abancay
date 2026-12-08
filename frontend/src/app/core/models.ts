@@ -47,6 +47,27 @@ export interface User {
   role: string;
   status: string;
   createdAt?: string;
+  /** Solo en la lista del administrador: motivo anotado al suspender. */
+  suspensionReason?: string | null;
+  /** Solo en la lista del administrador: publicaciones que tiene como propietario. */
+  publicationCount?: number;
+}
+
+/** Acciones del administrador que guarda la bitácora (GET /admin/activity). */
+export type AdminActionType =
+  | 'ROOM_APPROVED' | 'ROOM_REJECTED' | 'ROOM_EDITED' | 'ROOM_STATUS_CHANGED' | 'ROOM_LOCATION_CHANGED' | 'ROOM_DELETED'
+  | 'USER_SUSPENDED' | 'USER_REACTIVATED' | 'USER_ROLE_CHANGED' | 'PUBLICATION_FEE_UPDATED' | 'REVIEW_DELETED'
+  | 'REFUND_MARKED';
+
+export interface AdminAction {
+  id: number;
+  adminEmail: string;
+  action: AdminActionType;
+  targetType: 'ROOM' | 'USER' | 'REVIEW' | 'PAYMENT' | 'SETTINGS';
+  targetId?: number | null;
+  targetLabel?: string | null;
+  detail?: string | null;
+  createdAt: string;
 }
 
 

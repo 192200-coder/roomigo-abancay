@@ -121,6 +121,14 @@ public class Room {
     @Builder.Default
     private boolean publicationFeePaid = false;
 
+    /**
+     * Se ocultó (MAINTENANCE) porque se suspendió la cuenta del propietario (V14). Al reactivarla vuelve a
+     * publicarse; cualquier cambio de estado a mano lo apaga.
+     */
+    @Column(name = "hidden_by_suspension", nullable = false)
+    @Builder.Default
+    private boolean hiddenBySuspension = false;
+
     @Column(name = "payment_method", length = 50)
     private String paymentMethod;
 

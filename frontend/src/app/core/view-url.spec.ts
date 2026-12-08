@@ -19,3 +19,10 @@ describe('dirección de la pasarela de pagos (admin)', () => {
     expect(urlToView('/admin/toString')).toBeNull();
   });
 });
+
+describe('dirección de la bitácora (admin)', () => {
+  it('usa /admin/actividad en los dos sentidos', () => {
+    expect(viewToUrl({ ...base, admin: 'activity' })).toBe('/admin/actividad');
+    expect(urlToView('/admin/actividad')).toEqual({ tab: 'admin-panel', admin: 'activity' });
+  });
+});

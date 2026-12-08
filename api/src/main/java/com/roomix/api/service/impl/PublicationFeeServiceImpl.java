@@ -12,6 +12,8 @@ import com.roomix.api.repository.PlatformSettingsRepository;
 import com.roomix.api.repository.RoomRepository;
 import com.roomix.api.repository.UserRepository;
 import com.roomix.api.service.PublicationFeeService;
+import com.roomix.api.audit.AdminAudit;
+import com.roomix.api.entity.enums.AdminActionType;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -45,6 +47,7 @@ public class PublicationFeeServiceImpl implements PublicationFeeService {
     private final PlatformSettingsRepository settingsRepository;
     private final RoomRepository roomRepository;
     private final UserRepository userRepository;
+    private final AdminAudit audit;
 
     private PlatformSettings settings() {
         return settingsRepository.findById(PlatformSettings.SINGLETON_ID)
@@ -84,6 +87,10 @@ public class PublicationFeeServiceImpl implements PublicationFeeService {
         log.info("Tarifa de publicación cambiada a S/ {} (primera gratis: {}, pago para aprobar: {}) por {}; {} publicaciones sin pagar {}.",
                 fee, settings.isFirstPublicationFree(), settings.isApproveRequiresPayment(), adminEmail, affected,
                 fee.signum() == 0 ? "quedaron sin costo" : "pasaron al nuevo precio");
+        audit.record(adminEmail, AdminActionType.PUBLICATION_FEE_UPDATED, AdminAudit.SETTINGS, null, "Tarifa de publicación",
+                "S/ " + fee.toPlainString()
+                        + " · primera gratis: " + (settings.isFirstPublicationFree() ? "sí" : "no")
+                        + " · exigir pago para aprobar: " + (settings.isApproveRequiresPayment() ? "sí" : "no"));
         return toDto(settings);
     }
 

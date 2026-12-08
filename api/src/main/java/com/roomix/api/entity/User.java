@@ -61,6 +61,10 @@ public class User {
     @Builder.Default
     private UserStatus status = UserStatus.ACTIVE;
 
+    /** Motivo que anotó el administrador al suspender la cuenta (V14). Solo lo ve el administrador. */
+    @Column(name = "suspension_reason", length = 300)
+    private String suspensionReason;
+
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;

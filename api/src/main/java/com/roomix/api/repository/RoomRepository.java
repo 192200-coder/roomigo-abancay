@@ -18,6 +18,13 @@ public interface RoomRepository extends JpaRepository<Room, Long>, JpaSpecificat
 
     Page<Room> findByPropertyOwnerId(Long ownerId, Pageable pageable);
 
+    /** Todas las publicaciones de un propietario, de la más nueva a la más antigua (gestión de usuarios). */
+    List<Room> findByPropertyOwnerIdOrderByCreatedAtDesc(Long ownerId);
+
+    /** [id del propietario, cantidad de publicaciones] para la lista de usuarios del administrador. */
+    @Query("select p.owner.id, count(r) from Room r join r.property p group by p.owner.id")
+    List<Object[]> countRoomsByOwner();
+
     long countByPropertyOwnerId(Long ownerId);
 
     @Query("SELECT r FROM Room r " +
