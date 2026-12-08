@@ -31,6 +31,8 @@ const MIGRACIONES_APLICADAS = {
   'V10__proteger_tablas_en_supabase.sql': '5028c5c5a1ee87fc',
   'V11__cobros_por_reembolsar.sql': 'cb6eb654a05c1f83',
   'V12__tarifa_de_publicacion_configurable.sql': '286711862fb21965',
+  'V13__conservar_pagos_al_eliminar.sql': '27aefd70c2787285',
+  'V14__gestion_de_usuarios_y_bitacora.sql': '0455298550c4572d',
 };
 
 // Archivos que producción necesita (despliegue, Google, datos demo).
