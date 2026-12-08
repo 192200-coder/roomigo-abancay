@@ -10,7 +10,18 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 public interface ReviewRepository extends JpaRepository<Review, Long> {
+    /** Estado de una opinión visible en la ficha. */
+    String PUBLISHED = "PUBLISHED";
+    /** Retirada por el administrador: no se muestra ni cuenta, pero sigue ocupando su reserva (no se repite). */
+    String REMOVED = "REMOVED";
+
     List<Review> findByRoomId(Long roomId);
+    List<Review> findByRoomIdAndStatusOrderByCreatedAtDesc(Long roomId, String status);
+    long countByRoomIdAndStatus(Long roomId, String status);
+
+    /** Todas, para la moderación del administrador (con cuarto y autor en la misma consulta). */
+    @Query("SELECT r FROM Review r JOIN FETCH r.room JOIN FETCH r.user ORDER BY r.createdAt DESC, r.id DESC")
+    List<Review> findAllForModeration();
     Page<Review> findByRoomIdAndStatus(Long roomId, String status, Pageable pageable);
     boolean existsByReservationId(Long reservationId);
 

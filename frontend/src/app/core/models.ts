@@ -59,6 +59,19 @@ export type AdminActionType =
   | 'USER_SUSPENDED' | 'USER_REACTIVATED' | 'USER_ROLE_CHANGED' | 'PUBLICATION_FEE_UPDATED' | 'REVIEW_DELETED'
   | 'REFUND_MARKED';
 
+/** Una opinión en la moderación del administrador (GET /admin/reviews). */
+export interface AdminReview {
+  id: number;
+  roomId: number;
+  roomTitle: string;
+  authorName: string;
+  authorEmail?: string | null;
+  rating: number;
+  comment?: string | null;
+  status: 'PUBLISHED' | 'REMOVED';
+  createdAt: string;
+}
+
 export interface AdminAction {
   id: number;
   adminEmail: string;

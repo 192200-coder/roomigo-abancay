@@ -17,7 +17,7 @@ const ACTION_LABELS: Record<AdminActionType, string> = {
   USER_REACTIVATED: 'Reactivó una cuenta',
   USER_ROLE_CHANGED: 'Cambió el rol de una cuenta',
   PUBLICATION_FEE_UPDATED: 'Cambió la tarifa de publicación',
-  REVIEW_DELETED: 'Eliminó una opinión',
+  REVIEW_DELETED: 'Retiró una opinión',
   REFUND_MARKED: 'Marcó un cobro como devuelto'
 };
 

@@ -26,3 +26,10 @@ describe('dirección de la bitácora (admin)', () => {
     expect(urlToView('/admin/actividad')).toEqual({ tab: 'admin-panel', admin: 'activity' });
   });
 });
+
+describe('dirección de la moderación de opiniones (admin)', () => {
+  it('usa /admin/opiniones en los dos sentidos', () => {
+    expect(viewToUrl({ ...base, admin: 'reviews' })).toBe('/admin/opiniones');
+    expect(urlToView('/admin/opiniones')).toEqual({ tab: 'admin-panel', admin: 'reviews' });
+  });
+});

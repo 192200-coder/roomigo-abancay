@@ -1,0 +1,81 @@
+@if (app.adminTab() === 'reviews') {
+  <section class="admin-reviews glass-card animate-fade-in" aria-labelledby="admin-reviews-title">
+    <header class="admin-reviews-heading">
+      <div>
+        <p class="rg-dashboard-eyebrow">MODERACIÓN</p>
+        <h3 id="admin-reviews-title">Opiniones</h3>
+        <p>Retira las opiniones ofensivas o falsas. Dejan de verse en la ficha y de contar en su promedio.</p>
+      </div>
+      <button type="button" class="btn btn-secondary" (click)="load()" [disabled]="loading()">
+        <i class="fa-solid fa-arrows-rotate" [class.fa-spin]="loading()" aria-hidden="true"></i>
+        Actualizar
+      </button>
+    </header>
+
+    <div class="admin-reviews-toolbar">
+      <div class="admin-reviews-filters" role="group" aria-label="Filtrar opiniones">
+        @for (option of filters; track option.id) {
+          <button type="button" class="admin-reviews-chip" [attr.aria-pressed]="filter() === option.id" (click)="filter.set(option.id)">
+            {{ option.label }} <span class="admin-reviews-count">{{ counts()[option.id] }}</span>
+          </button>
+        }
+      </div>
+      <label class="admin-reviews-search">
+        <span class="sr-only">Buscar opiniones</span>
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" [ngModel]="query()" (ngModelChange)="query.set($event)" placeholder="Buscar por texto, autor o inmueble…">
+      </label>
+    </div>
+
+    @if (error()) {
+      <p class="admin-reviews-empty" role="alert">{{ error() }}</p>
+    } @else if (loading() && !reviews().length) {
+      <p class="admin-reviews-empty" role="status"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Cargando opiniones…</p>
+    } @else if (!visible().length) {
+      <p class="admin-reviews-empty">{{ reviews().length ? 'No hay opiniones con estos filtros.' : 'Todavía nadie dejó una opinión.' }}</p>
+    } @else {
+      <ul class="admin-reviews-list">
+        @for (review of visible(); track review.id) {
+          <li class="admin-review" [class.is-removed]="review.status === 'REMOVED'">
+            <div class="admin-review-top">
+              <span class="admin-review-stars" [attr.aria-label]="review.rating + ' de 5 estrellas'">
+                @for (on of stars(review.rating); track $index) {
+                  <i class="fa-star" [class.fa-solid]="on" [class.fa-regular]="!on" aria-hidden="true"></i>
+                }
+              </span>
+              @if (review.status === 'REMOVED') { <span class="admin-review-badge">Retirada</span> }
+              <time class="admin-review-date" [attr.datetime]="review.createdAt">{{ review.createdAt | date:'dd MMM yyyy' }}</time>
+            </div>
+            <p class="admin-review-comment">{{ review.comment || 'Sin comentario, solo calificación.' }}</p>
+            <p class="admin-review-meta">
+              {{ review.authorName }}@if (review.authorEmail) { <span> · {{ review.authorEmail }}</span> }
+              · en <a [href]="'/inmueble/' + review.roomId" target="_blank" rel="noopener">{{ review.roomTitle }}</a>
+            </p>
+            @if (review.status === 'PUBLISHED') {
+              @if (removing() === review.id) {
+                <form class="admin-review-remove" (ngSubmit)="confirmRemove(review)">
+                  <label>
+                    <span>Motivo (queda en Actividad, opcional)</span>
+                    <input type="text" name="reason" maxlength="300" [(ngModel)]="reason" placeholder="Ej.: insultos, no estuvo en el inmueble">
+                  </label>
+                  <div class="admin-review-actions">
+                    <button type="button" class="admin-review-btn" (click)="removing.set(null)">Cancelar</button>
+                    <button type="submit" class="admin-review-btn admin-review-btn--danger-solid" [disabled]="busy() === review.id">
+                      {{ busy() === review.id ? 'Retirando…' : 'Retirar opinión' }}
+                    </button>
+                  </div>
+                </form>
+              } @else {
+                <div class="admin-review-actions">
+                  <button type="button" class="admin-review-btn admin-review-btn--danger" (click)="openRemove(review)">
+                    <i class="fa-solid fa-comment-slash" aria-hidden="true"></i> Retirar
+                  </button>
+                </div>
+              }
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}

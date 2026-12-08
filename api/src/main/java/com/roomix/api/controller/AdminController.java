@@ -9,6 +9,8 @@ import com.roomix.api.dto.response.AdminActionDto;
 import com.roomix.api.dto.response.AdminUserDto;
 import com.roomix.api.entity.enums.UserStatus;
 import com.roomix.api.service.AdminUserService;
+import com.roomix.api.service.ReviewService;
+import com.roomix.api.dto.response.AdminReviewDto;
 import jakarta.validation.Valid;
 import com.roomix.api.entity.enums.RoomStatus;
 import com.roomix.api.repository.PropertyRepository;
@@ -44,6 +46,7 @@ public class AdminController {
     private final UserRepository userRepository;
     private final PropertyRepository propertyRepository;
     private final AdminUserService adminUserService;
+    private final ReviewService reviewService;
 
     @GetMapping("/users")
     @Operation(summary = "Obtener todos los usuarios de la plataforma",
@@ -78,6 +81,26 @@ public class AdminController {
     @Operation(summary = "Publicaciones de un usuario (en cualquier estado)")
     public ResponseEntity<ApiResponseDto<List<RoomResponseDto>>> getUserRooms(@PathVariable Long id) {
         return ResponseEntity.ok(ApiResponseDto.success("Publicaciones del usuario", adminUserService.roomsOf(id)));
+    }
+
+    @GetMapping("/reviews")
+    @Operation(summary = "Opiniones para moderar (publicadas y retiradas)")
+    public ResponseEntity<ApiResponseDto<List<AdminReviewDto>>> getReviews() {
+        return ResponseEntity.ok(ApiResponseDto.success("Opiniones de RoomiGo", reviewService.getReviewsForModeration()));
+    }
+
+    @DeleteMapping("/reviews/{id}")
+    @Operation(summary = "Retirar una opinión",
+            description = "Deja de verse y de contar en el promedio; el inquilino no puede volver a publicarla con esa reserva.")
+    public ResponseEntity<ApiResponseDto<AdminReviewDto>> removeReview(
+            @PathVariable Long id,
+            @RequestParam(required = false) String reason,
+            Authentication authentication) {
+        if (reason != null && reason.length() > 300) {
+            throw new com.roomix.api.exception.BadRequestException("El motivo admite hasta 300 caracteres.");
+        }
+        return ResponseEntity.ok(ApiResponseDto.success("Opinión retirada",
+                reviewService.removeReview(id, reason, authentication.getName())));
     }
 
     @GetMapping("/activity")

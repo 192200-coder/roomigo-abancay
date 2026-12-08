@@ -5,7 +5,7 @@ import {
   ApiResponse, PageResponse, Room, RoomFilter, RoomRequest, Property, PropertyRequest,
   Booking, BookingRequest, Review, ReviewRequest, AdminStats, VisitRequest,
   VisitRequestPayload, VisitRequestStatus, User, PaymentGatewayStatus, PublicationFeeQuote, PublicationFeeSettings,
-  AdminAction
+  AdminAction, AdminReview
 } from './models';
 import { AuthService } from './auth.service';
 import { getApiBaseUrl } from './api-config';
@@ -94,6 +94,14 @@ export class RoomixApiService {
   }
   getUserRoomsAdmin(id: number) {
     return this.http.get<ApiResponse<Room[]>>(`${this.baseUrl}/admin/users/${id}/rooms`, { headers: this.auth.getAuthHeaders() });
+  }
+  getAdminReviews() {
+    return this.http.get<ApiResponse<AdminReview[]>>(`${this.baseUrl}/admin/reviews`, { headers: this.auth.getAuthHeaders() });
+  }
+  /** Retira una opinión: deja de verse y de contar en el promedio (queda en Actividad). */
+  removeReviewAdmin(id: number, reason?: string) {
+    const params = reason ? new HttpParams().set('reason', reason) : undefined;
+    return this.http.delete<ApiResponse<AdminReview>>(`${this.baseUrl}/admin/reviews/${id}`, { headers: this.auth.getAuthHeaders(), params });
   }
   getAdminActivity(limit = 200) {
     return this.http.get<ApiResponse<AdminAction[]>>(`${this.baseUrl}/admin/activity`,
