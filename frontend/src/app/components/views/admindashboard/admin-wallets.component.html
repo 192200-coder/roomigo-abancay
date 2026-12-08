@@ -174,7 +174,8 @@
     <p class="gw-muted"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> No hay cobros pendientes de devolución.</p>
     } @else {
     <p class="gw-muted">Mercado Pago cobró estas operaciones pero RoomiGo no las aplicó. Devuélvelas desde la cuenta de Mercado Pago
-      (Actividad → el pago → Devolver dinero); al hacerlo, RoomiGo las marcará como reembolsadas.</p>
+      (Actividad → el pago → Devolver dinero); al hacerlo, RoomiGo las marcará como reembolsadas. Si el aviso de Mercado Pago no llega,
+      usa «Marcar como devuelto».</p>
     <ul class="gw-refund-list">
       @for (p of s.needsRefund; track p.providerPaymentId) {
       <li>
@@ -186,11 +187,28 @@
           <strong class="gw-num">S/ {{ p.amount | number:'1.2-2' }}</strong>
           <span class="gw-num">N.° {{ p.providerPaymentId || '—' }}</span>
         </div>
+        @if (p.providerPaymentId) {
+        <div class="gw-refund-actions">
+          @if (confirmingRefund() === p.providerPaymentId) {
+          <span class="gw-refund-question">¿Ya devolviste este dinero desde Mercado Pago?</span>
+          <button type="button" class="gw-refund-btn" (click)="confirmingRefund.set(null)">Cancelar</button>
+          <button type="button" class="gw-refund-btn gw-refund-btn--solid" (click)="markRefundReturned(p)" [disabled]="markingRefund() === p.providerPaymentId">
+            {{ markingRefund() === p.providerPaymentId ? 'Marcando…' : 'Sí, ya lo devolví' }}
+          </button>
+          } @else {
+          <button type="button" class="gw-refund-btn" (click)="confirmingRefund.set(p.providerPaymentId)">
+            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Marcar como devuelto
+          </button>
+          }
+        </div>
+        }
       </li>
       }
     </ul>
     }
   </section>
   }
+
+  <app-admin-payment-history></app-admin-payment-history>
 </section>
 }
