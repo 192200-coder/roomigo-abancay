@@ -31,13 +31,14 @@
   inset: 0;
   z-index: 2000;
   pointer-events: none;
-  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 1rem max(1rem, env(safe-area-inset-left));
 }
 
+/* Los avisos salen en la esquina derecha, DEBAJO de la barra superior (es sticky y siempre está a la vista).
+   --altura-navbar la mide NavbarComponent; 73px es su alto actual, por si aún no se midió. */
 .toast-banner {
   position: absolute;
-  top: 0;
-  right: 0;
+  top: calc(var(--altura-navbar, 73px) + 12px);
+  right: max(16px, env(safe-area-inset-right));
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -124,8 +125,12 @@
 }
 
 @media (max-width: 520px) {
-  .toast-region { padding-top: max(0.75rem, env(safe-area-inset-top)); padding-right: max(0.75rem, env(safe-area-inset-right)); padding-left: max(0.75rem, env(safe-area-inset-left)); }
-  .toast-banner { width: 100%; }
+  .toast-banner {
+    top: calc(var(--altura-navbar, 73px) + 8px);
+    right: max(12px, env(safe-area-inset-right));
+    left: max(12px, env(safe-area-inset-left));
+    width: auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1711,6 +1716,31 @@
 /* Marcador mientras llega el código de una vista diferida (@defer en app.html): reserva alto
    para que el pie de página no suba y vuelva a bajar. */
 .view-loading {
+  position: relative;
   min-height: 60vh;
   min-height: 60dvh;
+}
+
+/* Si el código de la vista tarda (red lenta, primer ingreso del día), aparece un indicador. Entra con
+   retraso, así que en una carga rápida no llega a verse. */
+.view-loading::after {
+  content: '';
+  position: absolute;
+  top: 96px;
+  left: 50%;
+  width: 32px;
+  height: 32px;
+  margin-left: -16px;
+  border: 3px solid var(--ui-border, rgba(15, 23, 42, 0.08));
+  border-top-color: var(--ui-accent-text, #2563eb);
+  border-radius: 50%;
+  opacity: 0;
+  animation: view-loading-in 200ms cubic-bezier(0.16, 1, 0.3, 1) 400ms forwards, view-loading-spin 800ms linear infinite;
+}
+
+@keyframes view-loading-in { to { opacity: 1; } }
+@keyframes view-loading-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .view-loading::after { animation: view-loading-in 200ms cubic-bezier(0.16, 1, 0.3, 1) 400ms forwards; }
 }

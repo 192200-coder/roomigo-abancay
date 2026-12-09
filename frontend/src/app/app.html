@@ -31,6 +31,8 @@
         <app-favorites></app-favorites>
       } @placeholder {
         <div class="view-loading" aria-busy="true"></div>
+      } @error {
+        <app-vista-no-cargada></app-vista-no-cargada>
       }
     }
 
@@ -43,6 +45,8 @@
         <app-signin></app-signin>
       } @placeholder {
         <div class="view-loading" aria-busy="true"></div>
+      } @error {
+        <app-vista-no-cargada></app-vista-no-cargada>
       }
     }
 
@@ -51,6 +55,8 @@
         <app-tenant-dashboard></app-tenant-dashboard>
       } @placeholder {
         <div class="view-loading" aria-busy="true"></div>
+      } @error {
+        <app-vista-no-cargada></app-vista-no-cargada>
       }
     }
 
@@ -59,6 +65,8 @@
         <app-owner-dashboard></app-owner-dashboard>
       } @placeholder {
         <div class="view-loading" aria-busy="true"></div>
+      } @error {
+        <app-vista-no-cargada></app-vista-no-cargada>
       }
     }
 
@@ -67,6 +75,8 @@
         <app-account></app-account>
       } @placeholder {
         <div class="view-loading" aria-busy="true"></div>
+      } @error {
+        <app-vista-no-cargada></app-vista-no-cargada>
       }
     }
 
@@ -75,6 +85,8 @@
         <app-admin-dashboard></app-admin-dashboard>
       } @placeholder {
         <div class="view-loading" aria-busy="true"></div>
+      } @error {
+        <app-vista-no-cargada></app-vista-no-cargada>
       }
     }
   </main>
@@ -96,6 +108,8 @@
     <app-mp-receipt-modal></app-mp-receipt-modal>
     <app-settings-modal></app-settings-modal>
     <app-auth-modal></app-auth-modal>
+  } @error {
+    <app-vista-no-cargada [flotante]="true"></app-vista-no-cargada>
   }
 
   <!-- ==================== PIE DE PÁGINA ==================== -->
