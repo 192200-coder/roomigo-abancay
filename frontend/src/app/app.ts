@@ -3126,6 +3126,11 @@ export class App implements OnInit {
       this.showToast('Regístrate o inicia sesión como Propietario para publicar tu inmueble', 'info');
       return;
     }
+    if (this.auth.isAdmin()) {
+      this.switchTab('admin-panel');
+      this.showToast('Como administrador gestionas las publicaciones desde este panel. Para publicar un inmueble usa una cuenta de Propietario.', 'info');
+      return;
+    }
     if (!this.auth.isOwner()) {
       this.showToast('Tu cuenta actual es de Inquilino. Inicia sesión como Propietario para publicar inmuebles.', 'info');
       return;
