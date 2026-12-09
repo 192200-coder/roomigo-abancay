@@ -75,7 +75,9 @@
             @else { <div class="reviews-list">@for (rev of app.roomReviews(); track rev.id) { <article class="review-bubble"><div class="review-author"><i class="fa-solid fa-circle-user" aria-hidden="true"></i><strong>{{ rev.authorName }}</strong><span class="review-stars">@for (s of [1,2,3,4,5]; track s) { <i class="fa-solid fa-star" [class.star-active]="s <= rev.rating" aria-hidden="true"></i> }</span></div><p class="review-comment">“{{ rev.comment }}”</p></article> }</div> }
           </section>
 
-          <footer class="detail-actions"><button class="btn btn-secondary" type="button" (click)="app.closeRoomDetails()">Cerrar</button>
+          <footer class="detail-actions">
+            <a class="detail-full-link" [href]="'/inmueble/' + r.id" (click)="openFullPage($event, r)">Ver publicación completa <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            <button class="btn btn-secondary" type="button" (click)="app.closeRoomDetails()">Cerrar</button>
             @if (!app.auth.isAdmin() && !app.auth.isOwner()) { <button class="btn btn-primary" type="button" [disabled]="r.status !== 'AVAILABLE'" (click)="app.openBookingModal(r)"><i class="fa-solid fa-key" aria-hidden="true"></i> Reservar habitación</button> }
           </footer>
         </div>

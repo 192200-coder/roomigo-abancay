@@ -64,6 +64,13 @@ export class RoomDetailModalComponent {
     galleryElement?.scrollTo({ left: index * galleryElement.clientWidth, behavior: 'smooth' });
   }
 
+  /** Clic normal: cierra el modal y abre la ficha en la app. Ctrl, Mayús o Cmd: lo resuelve el navegador (otra pestaña). */
+  openFullPage(event: MouseEvent, room: Room): void {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    this.app.openRoomPage(room);
+  }
+
   onDialogKeydown(event: KeyboardEvent, room: Room, galleryElement: HTMLElement): void {
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
