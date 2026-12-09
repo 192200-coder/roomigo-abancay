@@ -58,7 +58,19 @@
     </div>
     @for (property of app.myProperties(); track property.id) {
       @if (!app.getRoomsForProperty(property.id).length) {
-        <p class="inventory-unlisted">{{ property.title }} · {{ property.address }} · Sin habitaciones publicadas</p>
+        <div class="inventory-unlisted">
+          <p><strong>{{ property.title }}</strong> · {{ property.address }} · Sin publicaciones</p>
+          <div class="inventory-unlisted-actions">
+            @if (confirmingPropertyId() === property.id) {
+              <span role="status">¿Quitar esta dirección?</span>
+              <button type="button" class="inventory-remove" [disabled]="removingPropertyId() === property.id" (click)="removeProperty(property)">{{ removingPropertyId() === property.id ? 'Quitando…' : 'Sí, quitar' }}</button>
+              <button type="button" [disabled]="removingPropertyId() === property.id" (click)="confirmingPropertyId.set(null)">No</button>
+            } @else {
+              <button type="button" (click)="app.openNewRoomModalFor(property.id)">Publicar aquí</button>
+              <button type="button" class="inventory-remove" [attr.aria-label]="'Quitar la dirección ' + property.address" (click)="confirmingPropertyId.set(property.id)">Quitar dirección</button>
+            }
+          </div>
+        </div>
       }
     }
   </section>

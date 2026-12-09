@@ -1367,6 +1367,32 @@ export class App implements OnInit {
     this.showNewRoomModal.set(true);
   }
 
+  /** «Publicar aquí» en una dirección sin publicaciones: abre el formulario con ella elegida. */
+  openNewRoomModalFor(propertyId: number): void {
+    this.openNewRoomModal();
+    if (this.myProperties().some(p => p.id === propertyId)) {
+      this.newRoomPropertyMode = 'select';
+      this.newRoomPropertyId = propertyId;
+    }
+  }
+
+  /** Quita una dirección que ya no tiene publicaciones (el backend lo rechaza con 409 si aún tiene). */
+  removeOwnerProperty(property: Property, done: () => void): void {
+    this.api.deleteProperty(property.id).subscribe({
+      next: () => {
+        done();
+        this.myProperties.update(list => list.filter(p => p.id !== property.id));
+        if (this.newRoomPropertyId === property.id) this.newRoomPropertyId = this.myProperties()[0]?.id ?? null;
+        this.showToast(`Dirección «${property.address}» quitada de tu cuenta`, 'info');
+      },
+      error: err => {
+        done();
+        this.showToast(apiErrorMessage(err, 'No se pudo quitar la dirección.'), 'error');
+        this.loadOwnerData();
+      }
+    });
+  }
+
   closeNewRoomModal(): void {
     this.showNewRoomModal.set(false);
     this.resetNewRoomForm();

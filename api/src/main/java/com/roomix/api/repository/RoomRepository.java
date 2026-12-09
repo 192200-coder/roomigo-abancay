@@ -27,6 +27,8 @@ public interface RoomRepository extends JpaRepository<Room, Long>, JpaSpecificat
 
     long countByPropertyOwnerId(Long ownerId);
 
+    boolean existsByPropertyId(Long propertyId);
+
     @Query("SELECT r FROM Room r " +
             "LEFT JOIN FETCH r.property p " +
             "LEFT JOIN FETCH r.images " +

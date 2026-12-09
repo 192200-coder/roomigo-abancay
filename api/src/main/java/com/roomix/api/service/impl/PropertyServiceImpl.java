@@ -4,10 +4,12 @@ import com.roomix.api.dto.request.PropertyRequestDto;
 import com.roomix.api.dto.response.PropertyResponseDto;
 import com.roomix.api.entity.Property;
 import com.roomix.api.entity.User;
+import com.roomix.api.exception.ConflictException;
 import com.roomix.api.exception.ResourceNotFoundException;
 import com.roomix.api.exception.UnauthorizedException;
 import com.roomix.api.mapper.PropertyMapper;
 import com.roomix.api.repository.PropertyRepository;
+import com.roomix.api.repository.RoomRepository;
 import com.roomix.api.repository.UserRepository;
 import com.roomix.api.service.PropertyService;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +24,7 @@ import java.util.stream.Collectors;
 public class PropertyServiceImpl implements PropertyService {
 
     private final PropertyRepository propertyRepository;
+    private final RoomRepository roomRepository;
     private final UserRepository userRepository;
     private final PropertyMapper propertyMapper;
 
@@ -71,6 +74,11 @@ public class PropertyServiceImpl implements PropertyService {
 
         if (!property.getOwner().getEmail().equals(ownerEmail)) {
             throw new UnauthorizedException("No tiene permisos para eliminar esta propiedad");
+        }
+        // Property.rooms es CascadeType.ALL: borrarla se llevaría sus publicaciones sin pasar por la baja de
+        // RoomService (pagos, reservas, favoritos). Solo se quita una dirección que ya no tiene publicaciones.
+        if (roomRepository.existsByPropertyId(id)) {
+            throw new ConflictException("Esta dirección todavía tiene publicaciones. Elimínalas primero desde Mis inmuebles.");
         }
 
         propertyRepository.delete(property);
