@@ -2304,6 +2304,8 @@ export class App implements OnInit {
             text-align: left;
             padding: 8px 10px;
             border: 1px solid #0044d4;
+            /* Más grueso que el borde gris de las celdas: con border-collapse gana el más ancho. */
+            border-bottom-width: 2px;
             font-size: 10px;
             text-transform: uppercase;
             letter-spacing: 0.03em;
