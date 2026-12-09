@@ -112,48 +112,57 @@ de abajo evitan cualquier cobro. Actualizado el 5 de diciembre de 2026.
 
 ## Próxima sesión (trabajo de código)
 
-> **Empezar aquí (cierre del 8/12, noche):** `main` incluye los PR #45–#52, desplegados en Vercel. No hay PRs
-> abiertos. El #51 arregla el panel en blanco al entrar y pone los toasts bajo la barra superior. El #52 arregla los
-> informes PDF y Excel del admin (ahora `.xlsx` real, sin ventana emergente, con precio de venta y estados bien).
-> Falta que el dueño pruebe esos dos informes en producción con su cuenta. Primero, lo que reportó el dueño el 8/12.
+> **Empezar aquí (cierre del 8/12, segunda sesión):** `main` (b0fa31d) incluye los PR #45–#58, desplegados en
+> Vercel y Render. No hay PRs abiertos. El dueño probó en producción los informes PDF y Excel (#52): funcionan.
+> Lo que reportó el 8/12 quedó resuelto, salvo Brevo, que archivó. Lo siguiente es revisar las opiniones.
 
-### Reportado por el dueño el 8/12 (empezar por aquí)
+### 1. Revisar cómo funcionan las opiniones y calificaciones (pedido del dueño el 8/12)
 
-1. **El administrador recibe el aviso pensado para inquilinos.** Con sesión de admin, «Quiero publicar mi
-   inmueble» (sección «Para propietarios» del inicio) muestra «Tu cuenta actual es de Inquilino…».
-   - Causa: `onPublishPropertyClick()` en `app.ts` (~3120) solo distingue «sin sesión» de «no es propietario».
-   - Arreglo: un mensaje por rol. Para el admin, «Las cuentas de administrador no publican inmuebles; usa una
-     cuenta de propietario», o llevarlo a su panel. Revisar si otros avisos de rol asumen lo mismo; buscar en
-     `app.ts` «Acceso exclusivo» y «exclusivas para cuentas de inquilinos».
-2. **Recuperar la contraseña «no existe» para el usuario.** El flujo sí existe: el modal de acceso tiene
-   «¿Olvidaste tu contraseña?», el modo `forgot` y `POST /auth/password/forgot` con un código de 6 dígitos. Pero
-   **en producción el correo no sale**, porque Render gratuito bloquea SMTP y Brevo sigue sin configurar (ver
-   «Estado y pendientes por servicio»). El código solo queda en los Logs de Render.
-   - Para el dueño: crear la cuenta en Brevo y poner `BREVO_API_KEY` y `BREVO_SENDER_EMAIL` en Render.
-   - Para el código:
-     - Comprobar de punta a punta que llega el correo.
-     - Hacer más visible el enlace (también en `/ingresar`).
-     - Decidir qué ve una cuenta creada con Google, que no tiene contraseña: hoy se le pide confirmar con
-       Google en Mi cuenta (PR #41).
-     - Revisar el texto que se muestra cuando el envío falla.
-3. **«Mis inmuebles: 1 · Publicados por tu cuenta» sin publicaciones.** Pasa en el panel del propietario, con
-   la tabla vacía y «1 inmuebles · 0 habitaciones registradas».
-   - Causa: la tarjeta cuenta `myProperties()`, que son los **inmuebles** (la dirección), no las
-     **publicaciones** (`Room`). Queda un `Property` sin cuartos cuando se elimina la publicación (la baja
-     conserva el inmueble) o cuando se crea el inmueble y falla el alta del cuarto.
-   - Arreglo: que la tarjeta cuente publicaciones (`ownerRooms`, o el que use `owner-properties`), con el
-     texto acorde.
-   - Decidir también qué hacer con los inmuebles sin cuartos: ocultarlos, reutilizarlos al publicar o
-     borrarlos con la última publicación. Esto último toca el backend y quizá una migración V15.
-   - Archivos: `ownerdashboard.component.html` (~línea 29) y `owner-properties.component.html` (línea 5).
-4. **El modal de una publicación no lleva a su página completa.** `room-detail-modal.component.html` solo tiene
-   «Cerrar» y «Reservar habitación», sin enlace a `/inmueble/:id`. El dueño lo pidió con énfasis.
-   - Arreglo: un enlace real `<a href="/inmueble/{{ r.id }}">`, «Ver publicación completa», en el pie del modal
-     y quizá en la cabecera. Al hacer clic normal, cerrar el modal y abrir la ficha con `openRoomPage(r)`; con
-     Ctrl o clic central, que se abra en otra pestaña.
-   - El modal se abre desde las tarjetas del inicio, el CRUD del admin, «Ver ficha» del propietario y el
-     panel del inquilino.
-   - Validar en escritorio, en móvil y con teclado.
+El dueño quiere revisar los comentarios, opiniones y calificaciones. Antes de cambiar nada, probarlo de punta a
+punta con una cuenta de inquilino y otra de propietario, y mostrarle al dueño cómo funciona hoy.
+
+Cómo funciona hoy, según el código (sin probar en producción):
+- **Quién califica:** solo el inquilino de una reserva **CONFIRMED o COMPLETED**, una vez por reserva (`reviews.reservation_id`
+  es único). La regla está en `ReviewServiceImpl.createReview`, que llama a `POST /api/v1/reviews` con `bookingId`,
+  `rating` y `comment`.
+- **Dónde se califica:** el botón «Calificar» de la reserva en el panel del inquilino
+  (`tenantdashboard.component.html` ~140) abre `review-modal`, de 1 a 5 estrellas más el comentario.
+- **Dónde se ve:** la lista sale en el modal de la publicación («Reseñas de inquilinos» / «Nuevo · Sin reseñas aún»)
+  y en la ficha `/inmueble/:id`. El promedio (`averageRating`, `totalReviews`) solo se muestra en la ficha;
+  `refreshRating(room)` lo recalcula al crear una reseña.
+- **Moderación:** el admin puede retirar reseñas (estado distinto de `PUBLISHED`; ver `AdminReviewModerationIntegrationTest`).
+  Las retiradas no se listan.
+- **Aviso:** al crear una reseña se publica `ReviewCreated` (notificación).
+
+Puntos a revisar o decidir con el dueño:
+- El botón «Calificar» se muestra aunque la reserva ya tenga reseña: el segundo intento falla con 409. Lo mejor
+  sería ocultarlo o mostrar «Ya calificaste».
+- Con una reserva CONFIRMED se puede calificar antes de mudarse. ¿Debería exigirse COMPLETED o que haya empezado la estadía?
+- Las tarjetas del catálogo y del inicio no muestran las estrellas. ¿Agregarlas (sirve también para SEO, con datos
+  estructurados `AggregateRating`)?
+- El propietario no puede responder a una opinión. ¿Se quiere?
+- ¿Recalcula `refreshRating` el promedio cuando el admin retira una reseña?
+- Revisar la longitud máxima y la validación del comentario, y que no se muestren datos personales del autor
+  (`authorName`).
+- Validar en Edge: escritorio, móvil, teclado y tema oscuro.
+
+### Archivado por el dueño: correo de recuperación de contraseña (Brevo)
+
+El dueño lo dejó para más adelante (8/12): no proponerlo hasta que lo pida. El flujo `forgot` existe, pero en
+producción el correo no sale porque falta configurar `BREVO_API_KEY` y `BREVO_SENDER_EMAIL` en Render. Cuando se
+retome:
+- Probar de punta a punta que llega el correo.
+- Hacer más visible «¿Olvidaste tu contraseña?» (también en `/ingresar`).
+- Revisar el caso de las cuentas creadas con Google y el texto que se muestra si el envío falla.
+
+### Resuelto el 8/12 (como referencia)
+
+- #54: borde azul completo en la cabecera del informe PDF.
+- #55: el admin ya no ve el aviso de «Inquilino» al pulsar «Publicar inmueble»; va a su panel.
+- #56: enlace «Ver publicación completa» en el modal, que lleva a `/inmueble/:id`.
+- #57: «Mis publicaciones» cuenta publicaciones (`Room`), no direcciones.
+- #58: las direcciones sin publicaciones se pueden reutilizar («Publicar aquí») o quitar («Quitar dirección»).
+  El backend responde 409 si la dirección aún tiene publicaciones, porque `Property.rooms` va en cascada.
 
 ### Pendientes de código, por prioridad
 
