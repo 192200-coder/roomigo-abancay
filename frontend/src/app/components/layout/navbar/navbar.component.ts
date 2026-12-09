@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, Inject, computed, forwardRef, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, HostListener, Inject, afterNextRender, computed, forwardRef, inject, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ADMIN_SECTIONS, OWNER_SECTIONS, PANELS, TENANT_SECTIONS } from '../../../core/panel-navigation';
 import { DEFAULT_SECTIONS } from '../../../core/view-url';
@@ -37,7 +37,21 @@ export class NavbarComponent {
 
   readonly profileMenuOpen = signal(false);
 
-  constructor(@Inject(forwardRef(() => App)) public app: App) {}
+  constructor(@Inject(forwardRef(() => App)) public app: App) {
+    // Publica el alto real de la barra en --altura-navbar para que los avisos (toasts) salgan debajo de ella.
+    // Cambia con el ancho de pantalla y con la fila de secciones de los paneles, por eso se observa.
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      if (typeof ResizeObserver === 'undefined') return;
+      const raiz = document.documentElement;
+      const publicar = () => raiz.style.setProperty('--altura-navbar', `${Math.round(host.getBoundingClientRect().height)}px`);
+      const observador = new ResizeObserver(publicar);
+      observador.observe(host);
+      publicar();
+      destroyRef.onDestroy(() => observador.disconnect());
+    });
+  }
 
   goHome(event: MouseEvent): void {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

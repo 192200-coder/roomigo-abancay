@@ -11,6 +11,7 @@ import { RoomCatalogComponent } from './components/views/roomcatalog/roomcatalog
 import { PropertyDetailComponent } from './components/views/property-detail/property-detail.component';
 import { SignInComponent } from './components/views/signin/signin.component';
 import { ToastComponent } from './shared/components/toast/toast.component';
+import { VistaNoCargadaComponent } from './shared/components/vista-no-cargada/vista-no-cargada.component';
 import { NavbarComponent } from './components/layout/navbar/navbar.component';
 import { MobileNavDrawerComponent } from './components/layout/mobile-nav-drawer/mobile-nav-drawer.component';
 import { FooterComponent } from './components/layout/footer/footer.component';
@@ -107,6 +108,7 @@ import { APP_REF } from './core/app-ref';
     CommonModule,
     FormsModule,
     ToastComponent,
+    VistaNoCargadaComponent,
     NavbarComponent,
     MobileNavDrawerComponent,
     LandingPageComponent,
