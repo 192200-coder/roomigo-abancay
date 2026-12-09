@@ -47,6 +47,8 @@ export class RoomixApiService {
   }
 
   getMyProperties() { return this.http.get<ApiResponse<Property[]>>(`${this.baseUrl}/properties/my-properties`, { headers: this.auth.getAuthHeaders() }); }
+  /** Solo para direcciones sin publicaciones: el backend responde 409 si aún tiene alguna. */
+  deleteProperty(id: number) { return this.http.delete<ApiResponse<void>>(`${this.baseUrl}/properties/${id}`, { headers: this.auth.getAuthHeaders() }); }
   getMyRooms() { return this.http.get<ApiResponse<Room[]>>(`${this.baseUrl}/rooms/my-rooms`, { headers: this.auth.getAuthHeaders() }); }
   createProperty(request: PropertyRequest) { return this.http.post<ApiResponse<Property>>(`${this.baseUrl}/properties`, request, { headers: this.auth.getAuthHeaders() }); }
 

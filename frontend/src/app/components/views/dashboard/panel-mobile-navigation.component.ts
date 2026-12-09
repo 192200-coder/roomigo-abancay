@@ -30,7 +30,7 @@ export class PanelMobileNavigationComponent {
       { id: 'visits', label: 'Mis visitas', icon: 'fa-calendar', count: this.app.tenantVisits().length },
       { id: 'favorites', label: 'Favoritos', icon: 'fa-heart', count: this.app.favorites.count() }];
     if (this.role() === 'owner') return [summary,
-      { id: 'properties', label: 'Mis inmuebles', icon: 'fa-house', count: this.app.myProperties().length },
+      { id: 'properties', label: 'Mis inmuebles', icon: 'fa-house', count: this.app.ownerRooms().length },
       { id: 'requests', label: 'Solicitudes', icon: 'fa-clipboard', count: this.app.getOwnerStatusCount('PENDING') },
       { id: 'visits', label: 'Visitas', icon: 'fa-calendar', count: this.app.pendingVisitCount() },
       { id: 'stats', label: 'Ingresos', icon: 'fa-chart-line' }];

@@ -1,7 +1,8 @@
-import { Component, Inject, forwardRef } from '@angular/core';
+import { Component, Inject, forwardRef, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { App } from '../../../app';
+import { Property } from '../../../core/models';
 
 @Component({
   selector: 'app-owner-properties',
@@ -15,6 +16,18 @@ export class OwnerPropertiesComponent {
   query = '';
   status = 'ALL';
   constructor(@Inject(forwardRef(() => App)) public app: App) {}
+
+  /** Dirección sin publicaciones a la espera del «Sí, quitar», y la que se está quitando. */
+  readonly confirmingPropertyId = signal<number | null>(null);
+  readonly removingPropertyId = signal<number | null>(null);
+
+  removeProperty(property: Property): void {
+    this.removingPropertyId.set(property.id);
+    this.app.removeOwnerProperty(property, () => {
+      this.removingPropertyId.set(null);
+      this.confirmingPropertyId.set(null);
+    });
+  }
 
   get rooms() {
     return this.app.myProperties().flatMap(property => this.app.getRoomsForProperty(property.id));
