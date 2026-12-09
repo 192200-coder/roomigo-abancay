@@ -1,5 +1,6 @@
 import { EN_NAVEGADOR } from './core/almacen';
-import { escaparCeldaExcel, escaparHtml } from './core/escapar-html';
+import { escaparHtml } from './core/escapar-html';
+import { crearXlsx } from './core/exportar-xlsx';
 import { cargarEstilosDiferidos } from './core/estilos-diferidos';
 import { Coordinates } from './core/abancay-location';
 import { AuthModalComponent } from './components/ui/modals/auth-modal/auth-modal.component';
@@ -2144,93 +2145,48 @@ export class App implements OnInit {
     const dateStr = now.toLocaleDateString('es-PE', { year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\//g, '-');
     const timeStr = now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
 
-    let html = `
-      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
-      <head>
-        <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-        <!--[if gte mso 9]>
-        <xml>
-          <x:ExcelWorkbook>
-            <x:ExcelWorksheets>
-              <x:ExcelWorksheet>
-                <x:Name>Auditoria Inventario General</x:Name>
-                <x:WorksheetOptions>
-                  <x:DisplayGridlines/>
-                </x:WorksheetOptions>
-              </x:ExcelWorksheet>
-            </x:ExcelWorksheets>
-          </x:ExcelWorkbook>
-        </xml>
-        <![endif]-->
-        <style>
-          th { background-color: #0052ff; color: #ffffff; font-weight: bold; border: 1px solid #cbd5e1; padding: 10px 14px; font-size: 11pt; text-align: left; }
-          td { border: 1px solid #e2e8f0; padding: 8px 12px; font-size: 10pt; font-family: Calibri, sans-serif; }
-          .title { font-size: 16pt; font-weight: bold; color: #0052ff; }
-          .subtitle { font-size: 10pt; color: #475569; }
-          .price { font-weight: bold; color: #059669; }
-          .txt { mso-number-format: "\\@"; }
-        </style>
-      </head>
-      <body>
-        <table>
-          <tr><td colspan="8" class="title">ROOMIGO ABANCAY - AUDITORÍA DETALLADA DEL INVENTARIO GENERAL</td></tr>
-          <tr><td colspan="8" class="subtitle">Provincia de Abancay, Región Apurímac • Fecha de emisión: ${dateStr} ${timeStr} • Total registros: ${rooms.length} cuartos</td></tr>
-          <tr><td colspan="8"></td></tr>
-          <thead>
-            <tr>
-              <th style="width: 70px; text-align: center;">ID</th>
-              <th style="width: 260px;">Habitación / Inmueble</th>
-              <th style="width: 190px;">Propietario</th>
-              <th style="width: 240px;">Dirección en Abancay</th>
-              <th style="width: 130px; text-align: right;">Precio / Mes (PEN)</th>
-              <th style="width: 110px; text-align: center;">Publicación</th>
-              <th style="width: 140px; text-align: center;">Código Op.</th>
-              <th style="width: 130px; text-align: center;">Estado</th>
-            </tr>
-          </thead>
-          <tbody>
-    `;
-
-    rooms.forEach(r => {
-      const price = Number(r.pricePerMonth || 0).toFixed(2);
-      const owner = r.ownerName || 'Propietario';
-      const address = r.propertyAddress || 'Abancay';
-      const wallet = this.publicationPaymentLabel(r);
-      const opCode = r.paymentReference || 'N/A';
-      const statusText = r.status === 'AVAILABLE' ? 'DISPONIBLE' : (r.status === 'RENTED' ? 'ALQUILADO' : r.status);
-
-      html += `
-        <tr>
-          <td style="text-align: center;">#${escaparHtml(r.id)}</td>
-          <td class="txt"><b>${escaparCeldaExcel(r.title)}</b></td>
-          <td class="txt">${escaparCeldaExcel(owner)}</td>
-          <td class="txt">${escaparCeldaExcel(address)}</td>
-          <td class="price" style="text-align: right;">S/. ${price}</td>
-          <td class="txt" style="text-align: center;">${escaparCeldaExcel(wallet)}</td>
-          <td class="txt" style="text-align: center;">${escaparCeldaExcel(opCode)}</td>
-          <td class="txt" style="text-align: center;">${escaparCeldaExcel(statusText)}</td>
-        </tr>
-      `;
-    });
-
-    html += `
-          </tbody>
-        </table>
-      </body>
-      </html>
-    `;
-
-    const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `Auditoria_Inventario_General_Abancay_${dateStr}.xls`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-
-    this.showToast('Auditoría del Inventario exportada a Excel exitosamente', 'success');
+    try {
+      const libro = crearXlsx({
+        nombre: 'Inventario',
+        titulo: 'ROOMIGO ABANCAY - AUDITORÍA DETALLADA DEL INVENTARIO GENERAL',
+        subtitulo: `Provincia de Abancay, Región Apurímac • Fecha de emisión: ${dateStr} ${timeStr} • Total registros: ${rooms.length} inmuebles`,
+        columnas: [
+          { encabezado: 'ID', ancho: 7, tipo: 'entero' },
+          { encabezado: 'Inmueble', ancho: 42 },
+          { encabezado: 'Propietario', ancho: 30 },
+          { encabezado: 'Dirección en Abancay', ancho: 40 },
+          { encabezado: 'Operación', ancho: 12 },
+          { encabezado: 'Precio (S/)', ancho: 15, tipo: 'moneda' },
+          { encabezado: 'Publicación', ancho: 16 },
+          { encabezado: 'Código Op.', ancho: 20 },
+          { encabezado: 'Estado', ancho: 22 }
+        ],
+        filas: rooms.map(r => [
+          r.id,
+          r.title,
+          r.ownerName || 'Propietario',
+          r.propertyAddress || 'Abancay',
+          isForSale(r) ? 'Venta' : 'Alquiler',
+          mainPrice(r),
+          this.publicationPaymentLabel(r),
+          r.paymentReference || 'N/A',
+          this.getRoomStatusName(r.status)
+        ])
+      }, now);
+      const url = URL.createObjectURL(libro);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Auditoria_Inventario_General_Abancay_${dateStr}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      // Se libera después: revocarlo en el mismo instante puede cortar la descarga en algunos navegadores.
+      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+      this.showToast('Auditoría del Inventario exportada a Excel', 'success');
+    } catch (err) {
+      console.error('No se pudo generar el Excel', err);
+      this.showToast('No se pudo generar el archivo de Excel. Inténtalo de nuevo.', 'error');
+    }
   }
 
   exportInventoryToPdf(): void {
@@ -2250,20 +2206,14 @@ export class App implements OnInit {
     const adminUser = this.auth.currentUser();
     const adminName = adminUser ? `${adminUser.firstName || ''} ${adminUser.lastName || ''}`.trim() : 'Administrador General';
 
-    const printWindow = window.open('', '_blank', 'width=1050,height=800');
-    if (!printWindow) {
-      this.showToast('Por favor permite ventanas emergentes para imprimir el reporte PDF', 'info');
-      return;
-    }
-
     let rowsHtml = '';
     rooms.forEach(r => {
-      const price = Number(r.pricePerMonth || 0).toFixed(2);
+      const price = `${this.priceText(r)}${this.priceSuffix(r)}`;
       const owner = r.ownerName || 'Propietario';
       const address = r.propertyAddress || 'Abancay';
       const wallet = this.publicationPaymentLabel(r);
       const opCode = r.paymentReference || 'N/A';
-      const statusLabel = r.status === 'AVAILABLE' ? 'Disponible' : (r.status === 'RENTED' ? 'Alquilado' : r.status);
+      const statusLabel = this.getRoomStatusName(r.status);
       const statusClass = r.status === 'AVAILABLE' ? 'status-available' : 'status-rented';
 
       rowsHtml += `
@@ -2272,7 +2222,7 @@ export class App implements OnInit {
           <td><strong>${escaparHtml(r.title)}</strong></td>
           <td>${escaparHtml(owner)}</td>
           <td>${escaparHtml(address)}</td>
-          <td class="right text-emerald"><strong>S/. ${price}</strong></td>
+          <td class="right text-emerald"><strong>${escaparHtml(price)}</strong></td>
           <td class="center"><span class="wallet-pill">${escaparHtml(wallet)}</span></td>
           <td class="center font-mono">${escaparHtml(opCode)}</td>
           <td class="center"><span class="badge ${statusClass}">${escaparHtml(statusLabel)}</span></td>
@@ -2441,7 +2391,7 @@ export class App implements OnInit {
               <th style="width: 25%;">Habitación / Inmueble</th>
               <th style="width: 18%;">Propietario</th>
               <th style="width: 20%;">Dirección (Abancay)</th>
-              <th style="width: 10%; text-align: right;">Precio / Mes</th>
+              <th style="width: 10%; text-align: right;">Precio</th>
               <th style="width: 7%; text-align: center;">Publicación</th>
               <th style="width: 8%; text-align: center;">Código Op.</th>
               <th style="width: 7%; text-align: center;">Estado</th>
@@ -2461,13 +2411,49 @@ export class App implements OnInit {
       </html>
     `;
 
-    // Todo dato de usuario va escapado (escaparHtml): la ventana comparte el origen de la app.
-    // La impresión se pide desde aquí y no con un <script> en el documento, que la CSP de producción bloquea.
-    printWindow.document.open();
-    printWindow.document.write(docContent);
-    printWindow.document.close();
-    printWindow.focus();
-    setTimeout(() => printWindow.print(), 300);
+    // Todo dato de usuario va escapado (escaparHtml): el documento comparte el origen de la app.
+    this.printHtmlDocument(docContent);
+  }
+
+  /**
+   * Imprime un documento armado a mano desde un marco oculto en la misma página (el diálogo deja «Guardar como
+   * PDF»). Antes se abría una ventana emergente: el bloqueador la podía impedir, en el móvil abría otra pestaña
+   * y quedaba abierta al terminar. La impresión se pide desde aquí y no con un <script> en el documento, que la
+   * CSP de producción bloquea.
+   */
+  private printHtmlDocument(html: string): void {
+    document.getElementById('roomigo-print-frame')?.remove();
+    const frame = document.createElement('iframe');
+    frame.id = 'roomigo-print-frame';
+    frame.title = 'Documento para imprimir';
+    frame.tabIndex = -1;
+    frame.setAttribute('aria-hidden', 'true');
+    frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+    document.body.appendChild(frame);
+
+    const printWindow = frame.contentWindow;
+    const printDocument = frame.contentDocument;
+    if (!printWindow || !printDocument) {
+      frame.remove();
+      this.showToast('No se pudo preparar el reporte para imprimir. Inténtalo de nuevo.', 'error');
+      return;
+    }
+    printDocument.open();
+    printDocument.write(html);
+    printDocument.close();
+    printWindow.addEventListener('afterprint', () => setTimeout(() => frame.remove(), 500), { once: true });
+
+    // Una breve espera para que el marco termine de maquetar antes de abrir el diálogo.
+    setTimeout(() => {
+      try {
+        printWindow.focus();
+        printWindow.print();
+      } catch (err) {
+        console.error('No se pudo abrir la impresión', err);
+        frame.remove();
+        this.showToast('No se pudo abrir la impresión del reporte. Inténtalo de nuevo.', 'error');
+      }
+    }, 250);
   }
 
   // ==========================================
