@@ -32,6 +32,18 @@
   z-index: 2000;
   pointer-events: none;
 }
+/* Como popover, quitar los estilos del navegador (borde, fondo, tamaño ajustado). */
+.toast-region[popover] {
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  color: inherit;
+  background: transparent;
+  border: 0;
+}
+.toast-region[popover]:not(:popover-open) { display: none; }
 
 /* Los avisos salen en la esquina derecha, DEBAJO de la barra superior (es sticky y siempre está a la vista).
    --altura-navbar la mide NavbarComponent; 73px es su alto actual, por si aún no se midió. */

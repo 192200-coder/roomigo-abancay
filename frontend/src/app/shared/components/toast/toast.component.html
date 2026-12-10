@@ -1,5 +1,5 @@
 <!-- ==================== TOAST NOTIFICATION ==================== -->
-<div class="toast-region" role="region" aria-label="Avisos del sistema">
+<div #region class="toast-region" popover="manual" role="region" aria-label="Avisos del sistema">
   @if (app.toast(); as t) {
   <div class="toast-banner" [class]="'toast-banner toast-' + t.type"
        [attr.role]="t.type === 'error' ? 'alert' : 'status'"

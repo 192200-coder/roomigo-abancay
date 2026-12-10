@@ -32,9 +32,9 @@ public final class RoomPhotoResizer {
     }
 
     /**
-     * La foto con ese ancho como máximo, en JPEG. Si ya es igual o más angosta, la misma foto recodificada cuando así
-     * pesa bastante menos (algunas subidas llegan poco comprimidas: una de 720 px pesaba 158 kB); si no, o si no se
-     * puede leer, la original.
+     * La foto con ese ancho como máximo, en JPEG. Si ya es igual o más angosta, la misma foto recodificada solo cuando
+     * así pesa al menos un 10 % menos (sirve para subidas guardadas casi sin compresión); si no, o si no se puede leer,
+     * la original. Una foto con mucho detalle puede pesar igual o más al recodificarla, y entonces se deja tal cual.
      */
     public static RoomPhotoUrls.DecodedPhoto resize(RoomPhotoUrls.DecodedPhoto photo, int maxWidth) {
         try {
