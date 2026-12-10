@@ -131,8 +131,10 @@ Corregido en la misma rama:
 - Las reservas Canceladas y Concluidas ya no se muestran como «Rechazada» (paneles del inquilino y del propietario).
 - Ya estaba bien: retirar una opinión recalcula el promedio de la ficha.
 
-Queda abierto (no urgente): el propietario no tiene botón para marcar una reserva como «Concluida», aunque el backend
-lo permite (requiere el pago acreditado). Con la regla nueva no hace falta para calificar.
+Hecho después (9/12, rama `feat/concluir-reserva`): el propietario tiene el botón **«Concluir»** en «Solicitudes», con
+confirmación en línea. Aparece si la reserva está aprobada, el pago está acreditado y la estadía ya empezó (`canComplete`).
+Al concluir, el cuarto alquilado vuelve a estar disponible y el inquilino recibe el aviso `BOOKING_COMPLETED`, que lo
+invita a calificar o le agradece si ya lo hizo.
 
 ### Archivado por el dueño: correo de recuperación de contraseña (Brevo)
 

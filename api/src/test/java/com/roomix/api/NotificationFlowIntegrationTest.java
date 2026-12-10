@@ -107,6 +107,12 @@ class NotificationFlowIntegrationTest {
                         .content("{\"bookingId\":" + bookingId + ",\"rating\":5,\"comment\":\"Muy limpio y tranquilo\"}"))
                 .andExpect(status().isCreated());
         assertThat(latest(owner).getType()).isEqualTo("REVIEW_RECEIVED");
+
+        // 5) El propietario concluye la estadía -> aviso al inquilino (ya calificó: solo agradece)
+        mockMvc.perform(patch("/api/v1/bookings/" + bookingId + "/status").param("status", "COMPLETED").with(user(owner.getEmail()).roles("OWNER")))
+                .andExpect(status().isOk());
+        assertThat(latest(tenant).getType()).isEqualTo("BOOKING_COMPLETED");
+        assertThat(latest(tenant).getMessage()).contains("Gracias por tu opinión");
     }
 
     @Test

@@ -142,8 +142,16 @@ public class BookingServiceImpl implements BookingService {
         User owner = userRepository.findByEmail(ownerEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("Propietario no encontrado"));
 
-        return reservationRepository.findByRoomPropertyOwnerId(owner.getId()).stream()
-                .map(bookingMapper::toDto)
+        List<Reservation> reservations = reservationRepository.findByRoomPropertyOwnerId(owner.getId());
+        LocalDate today = ReviewRules.today();
+        return reservations.stream()
+                .map(reservation -> {
+                    BookingResponseDto dto = bookingMapper.toDto(reservation);
+                    dto.setCanComplete(reservation.getStatus() == ReservationStatus.CONFIRMED
+                            && dto.getPaymentStatus() == PaymentStatus.COMPLETED
+                            && stayStarted(reservation, today));
+                    return dto;
+                })
                 .collect(Collectors.toList());
     }
 
@@ -176,7 +184,9 @@ public class BookingServiceImpl implements BookingService {
         // inquilino paga por Mercado Pago (ver PaymentReconciler). Las fechas ya quedan
         // protegidas porque existsOverlappingReservation considera reservas confirmadas.
         // Solo se libera un cuarto alquilado: uno en moderación o en mantenimiento sigue igual.
-        if (status == ReservationStatus.REJECTED || status == ReservationStatus.CANCELLED) {
+        // Al concluir la estadía el cuarto también vuelve a estar disponible.
+        if (status == ReservationStatus.REJECTED || status == ReservationStatus.CANCELLED
+                || status == ReservationStatus.COMPLETED) {
             Room room = reservation.getRoom();
             if (room.getStatus() == RoomStatus.RENTED) {
                 room.setStatus(RoomStatus.AVAILABLE);
@@ -193,7 +203,7 @@ public class BookingServiceImpl implements BookingService {
      * Ciclo de vida de una reserva:
      * <pre>
      * PENDING   -> CONFIRMED | REJECTED | CANCELLED
-     * CONFIRMED -> CANCELLED (solo sin pago acreditado) | COMPLETED (solo con pago acreditado)
+     * CONFIRMED -> CANCELLED (solo sin pago acreditado) | COMPLETED (con pago acreditado y estadía iniciada)
      * REJECTED, CANCELLED, COMPLETED: finales
      * </pre>
      * Una reserva pagada no se cancela desde RoomiGo: el cobro está en Mercado Pago y primero hay que
@@ -221,6 +231,14 @@ public class BookingServiceImpl implements BookingService {
         if (to == ReservationStatus.COMPLETED && !paid) {
             throw new ConflictException("Solo se puede dar por concluida una reserva con el pago acreditado.");
         }
+        if (to == ReservationStatus.COMPLETED && !stayStarted(reservation, ReviewRules.today())) {
+            throw new ConflictException("La estadía empieza el " + reservation.getStartDate()
+                    + ": se puede concluir desde ese día.");
+        }
+    }
+
+    private static boolean stayStarted(Reservation reservation, LocalDate today) {
+        return reservation.getStartDate() != null && !reservation.getStartDate().isAfter(today);
     }
 
     private static String label(ReservationStatus status) {

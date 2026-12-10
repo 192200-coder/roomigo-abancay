@@ -337,6 +337,37 @@ class PaymentFlowIntegrationTest {
     }
 
     @Test
+    void ownerConcludesAPaidStayOnlyOnceItStarted() throws Exception {
+        Reservation reservation = checkedOutReservation();
+        String ref = "BOOKING-" + reservation.getId();
+        when(mercadoPago.getPayment("9301")).thenReturn(mpPayment(9301L, "approved", ref, "750.00"));
+        signedWebhook("9301").andExpect(status().isOk());
+        assertThat(roomRepository.findById(room.getId()).orElseThrow().getStatus()).isEqualTo(RoomStatus.RENTED);
+
+        // Pagada, pero la estadía empieza mañana: todavía no se concluye.
+        mockMvc.perform(get("/api/v1/bookings/owner-requests").with(asOwner()))
+                .andExpect(jsonPath("$.data[?(@.id == " + reservation.getId() + ")].canComplete").value(false));
+        mockMvc.perform(patch("/api/v1/bookings/" + reservation.getId() + "/status").param("status", "COMPLETED").with(asOwner()))
+                .andExpect(status().isConflict());
+
+        Reservation stay = reservationRepository.findById(reservation.getId()).orElseThrow();
+        stay.setStartDate(com.roomix.api.service.ReviewRules.today());
+        reservationRepository.save(stay);
+        mockMvc.perform(get("/api/v1/bookings/owner-requests").with(asOwner()))
+                .andExpect(jsonPath("$.data[?(@.id == " + reservation.getId() + ")].canComplete").value(true));
+        mockMvc.perform(patch("/api/v1/bookings/" + reservation.getId() + "/status").param("status", "COMPLETED").with(asOwner()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("COMPLETED"));
+
+        // El cuarto vuelve a estar disponible y la reserva concluida ya no cambia.
+        assertThat(roomRepository.findById(room.getId()).orElseThrow().getStatus()).isEqualTo(RoomStatus.AVAILABLE);
+        mockMvc.perform(get("/api/v1/bookings/owner-requests").with(asOwner()))
+                .andExpect(jsonPath("$.data[?(@.id == " + reservation.getId() + ")].canComplete").value(false));
+        mockMvc.perform(patch("/api/v1/bookings/" + reservation.getId() + "/status").param("status", "CANCELLED").with(asOwner()))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
     void otherUsersCannotReadThePayment() throws Exception {
         Reservation reservation = checkedOutReservation();
         when(mercadoPago.getPayment("4001")).thenReturn(mpPayment(4001L, "pending", "BOOKING-" + reservation.getId(), "750.00"));

@@ -1340,11 +1340,11 @@ export class App implements OnInit {
     this.loadVisits();
   }
 
-  updateBookingStatus(bookingId: number, status: 'CONFIRMED' | 'REJECTED'): void {
+  updateBookingStatus(bookingId: number, status: 'CONFIRMED' | 'REJECTED' | 'COMPLETED'): void {
     this.api.updateBookingStatus(bookingId, status).subscribe({
       next: res => {
         if (res.success) {
-          const actionText = status === 'CONFIRMED' ? 'confirmada' : 'rechazada';
+          const actionText = status === 'CONFIRMED' ? 'confirmada' : (status === 'COMPLETED' ? 'concluida' : 'rechazada');
           this.showToast(`Reserva ${actionText} exitosamente`, 'success');
           this.loadOwnerData();
           this.loadRooms();
