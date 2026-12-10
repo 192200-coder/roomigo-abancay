@@ -256,7 +256,7 @@ class RoomPhotoUrlsIntegrationTest {
 
     @Test
     void narrowButHeavyPhotosAreRecompressedAndLightOnesKeptAsIs() throws Exception {
-        // 720 px, ya más angosta que 800, pero guardada casi sin compresión (como una subida real de 158 kB)
+        // 720 px, ya más angosta que 800, pero guardada casi sin compresión (calidad 1.0)
         byte[] heavy = jpeg(noisyImage(720, 960), 1.0f);
         String heavyUrl = photoUrlOf(heavy);
         byte[] served = mockMvc.perform(get(heavyUrl + "&w=800"))

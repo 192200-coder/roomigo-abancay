@@ -2849,6 +2849,7 @@ export class App implements OnInit {
           this.authLoading = false;
           const details = err.error?.errors?.join(', ');
           this.authError = details || err.error?.message || 'Correo o contraseña incorrectos';
+          this.cdr.markForCheck(); // sin zone.js: sin esto el botón quedaba en «Conectando…» y no salía el error
         }
       });
     } else {
@@ -2875,6 +2876,7 @@ export class App implements OnInit {
             }
           } else {
             this.authError = res.message || 'No se pudo completar el registro. Inténtalo nuevamente.';
+            this.cdr.markForCheck();
           }
         },
         error: err => {
@@ -2883,6 +2885,7 @@ export class App implements OnInit {
           this.authError = err.status === 409
             ? (err.error?.message || 'Este correo ya está registrado. Inicia sesión o utiliza otro correo.')
             : (details || err.error?.message || 'Error al registrar la cuenta');
+          this.cdr.markForCheck();
         }
       });
     }

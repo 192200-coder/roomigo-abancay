@@ -112,9 +112,10 @@ de abajo evitan cualquier cobro. Actualizado el 5 de diciembre de 2026.
 
 ## Próxima sesión (trabajo de código)
 
-> **Empezar aquí (cierre del 8/12, segunda sesión):** `main` (b0fa31d) incluye los PR #45–#58, desplegados en
-> Vercel y Render. No hay PRs abiertos. El dueño probó en producción los informes PDF y Excel (#52): funcionan.
-> Lo que reportó el 8/12 quedó resuelto, salvo Brevo, que archivó. Lo siguiente es revisar las opiniones.
+> **Empezar aquí (cierre del 9/12):** `main` incluye #60 (opiniones), #61 («Concluir» del propietario) y el modal
+> de acceso de Roi adaptado. No quedan pendientes de código urgentes. Lo que sigue depende del dueño: la lista
+> «Para hacer primero» de arriba (Search Console, aviso a Roi, proteger `main`, GA4), medir PageSpeed y probar en
+> producción calificar y concluir con una reserva pagada real.
 
 ### 1. Opiniones y calificaciones — revisado y decidido el 9/12 (rama `feat/opiniones-revision`)
 
@@ -165,7 +166,12 @@ retome:
 3. Opcional, riesgo medio — **JS sin usar (~68 KiB)** en el trozo principal: casi todo es `App` (`app.ts`, ~2000
    líneas), que concentra la lógica de paneles y modales. Bajarlo exige repartir esa lógica en servicios o
    componentes diferidos; no compensa mientras el inicio siga en 97.
-4. Opcional: adaptar el **rediseño del modal de acceso** de Roi a nuestro flujo (sin OTP ni Supabase Auth).
+4. ~~Adaptar el rediseño del modal de acceso de Roi~~: hecho el 9/12 (rama `feat/modal-acceso-roi`). `<dialog>`
+   nativo (hoja inferior en el celular), campos con ícono, tarjetas de rol, prefijo +51 y guía de contraseña. Se
+   conservó el inicio de sesión dentro del modal; no entraron el código por correo, Supabase ni la lista cerrada de
+   dominios, y el teléfono sigue siendo opcional. De paso: un login o registro fallido dejaba el botón en
+   «Conectando…» sin mostrar el error (faltaba `markForCheck`, la app no usa zone.js), y los avisos ahora son un
+   `popover` para verse encima del diálogo.
 5. Opcional: verificación de correo **opcional** como `V15__…` (V13 es «conservar pagos al eliminar» y V14 «gestión de usuarios y bitácora»), enviando el código con Brevo (ya integrado).
 
 ### Decidido o archivado (no retomar sin que el equipo lo pida)
@@ -189,7 +195,8 @@ retome:
 - **Precarga de la portada quitada de `index.html`:** el inicio prerenderizado ya trae la `<img>` con
   `fetchpriority="high"`; su hash salió de la CSP.
 - **Fotos subidas poco comprimidas:** si una foto ya es más angosta que el ancho pedido, la API la recodifica a JPEG
-  cuando así pesa al menos un 10 % menos (la del inmueble 29, de 720 px, pesaba 158 kB).
+  cuando así pesa al menos un 10 % menos. Si no baja (fotos con mucho detalle, como la del inmueble 29: 158 kB, y
+  recomprimida 166 kB), se sirve la original.
 
 ### Historial
 
