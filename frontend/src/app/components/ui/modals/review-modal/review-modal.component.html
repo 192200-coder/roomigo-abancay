@@ -25,9 +25,11 @@
       </div>
 
       <div class="form-group">
-        <label class="form-label">Comentario y opinión</label>
-        <textarea class="form-textarea" rows="4" [(ngModel)]="app.reviewComment"
+        <label class="form-label" for="review-comment">Comentario y opinión</label>
+        <textarea id="review-comment" class="form-textarea" rows="4" [(ngModel)]="app.reviewComment" maxlength="1000"
+          aria-describedby="review-comment-count" required
           placeholder="¿Qué tal fue la comodidad, agua caliente, internet y trato en el cuarto?"></textarea>
+        <p id="review-comment-count" class="review-comment-count">{{ app.reviewComment.length }} / 1000 · Se publicará con tu nombre e inicial del apellido.</p>
       </div>
 
       <div class="modal-actions">

@@ -1295,6 +1295,13 @@
   align-items: center;
 }
 
+.review-comment-count {
+  margin: 6px 0 0;
+  color: var(--ui-text-muted, #64748b);
+  font-size: 12px;
+  font-feature-settings: 'tnum';
+}
+
 .text-electric-blue {
   color: var(--ui-accent-text, #0052ff) !important;
 }

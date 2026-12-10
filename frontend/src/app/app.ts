@@ -1239,6 +1239,17 @@ export class App implements OnInit {
     this.switchTab('catalog');
   }
 
+  /** Texto del estado de una reserva para los paneles. */
+  bookingStatusLabel(status: string): string {
+    switch (status) {
+      case 'PENDING': return 'En Espera';
+      case 'CONFIRMED': return 'Confirmada';
+      case 'COMPLETED': return 'Concluida';
+      case 'CANCELLED': return 'Cancelada';
+      default: return 'Rechazada';
+    }
+  }
+
   getTenantStatusCount(status: 'CONFIRMED' | 'PENDING' | 'REJECTED'): number {
     return this.tenantBookings().filter(b => b.status === status).length;
   }
@@ -1280,6 +1291,7 @@ export class App implements OnInit {
           this.closeReviewModal();
           this.showToast('¡Reseña publicada exitosamente!', 'success');
           this.loadRooms();
+          this.loadTenantBookings();
         }
       },
       error: err => {

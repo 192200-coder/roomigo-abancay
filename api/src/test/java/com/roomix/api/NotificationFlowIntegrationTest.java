@@ -47,6 +47,7 @@ class NotificationFlowIntegrationTest {
     @Autowired private PropertyRepository propertyRepository;
     @Autowired private RoomRepository roomRepository;
     @Autowired private NotificationRepository notificationRepository;
+    @Autowired private com.roomix.api.repository.ReservationRepository reservationRepository;
 
     @MockitoBean private MercadoPagoClient mercadoPago;
 
@@ -98,7 +99,10 @@ class NotificationFlowIntegrationTest {
         assertThat(types(tenant)).containsExactly("PAYMENT_CONFIRMED", "BOOKING_APPROVED");
         assertThat(types(owner)).containsExactly("PAYMENT_RECEIVED", "BOOKING_REQUEST");
 
-        // 4) Reseña -> el propietario recibe aviso
+        // 4) Reseña (desde el inicio de la estadía) -> el propietario recibe aviso
+        var stay = reservationRepository.findById(bookingId).orElseThrow();
+        stay.setStartDate(LocalDate.now(java.time.ZoneId.of("America/Lima")));
+        reservationRepository.save(stay);
         mockMvc.perform(post("/api/v1/reviews").with(asTenant()).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"bookingId\":" + bookingId + ",\"rating\":5,\"comment\":\"Muy limpio y tranquilo\"}"))
                 .andExpect(status().isCreated());

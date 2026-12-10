@@ -24,6 +24,7 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
     List<Review> findAllForModeration();
     Page<Review> findByRoomIdAndStatus(Long roomId, String status, Pageable pageable);
     boolean existsByReservationId(Long reservationId);
+    List<Review> findByReservationIdIn(java.util.Collection<Long> reservationIds);
 
     @Query("SELECT COALESCE(AVG(r.rating), 0.0) FROM Review r WHERE r.room.id = :roomId AND r.status = 'PUBLISHED'")
     Double getAverageRatingByRoomId(@Param("roomId") Long roomId);

@@ -1,4 +1,5 @@
 import { SrcsetPipe } from '../../../core/imagen-responsiva';
+import { CardRatingComponent } from '../../ui/card-rating/card-rating.component';
 import { Component, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -12,7 +13,7 @@ import { formatPen, mainPrice } from '../../../core/listings';
 @Component({
   selector: 'app-room-catalog',
   standalone: true,
-  imports: [CommonModule, FormsModule, LeafletMapComponent, SrcsetPipe],
+  imports: [CommonModule, FormsModule, LeafletMapComponent, SrcsetPipe, CardRatingComponent],
   templateUrl: './roomcatalog.component.html',
   styleUrls: ['./roomcatalog.component.css', './roomcatalog-styles-1.css', './roomcatalog-styles-2.css', './roomcatalog-styles-3.css']
 })

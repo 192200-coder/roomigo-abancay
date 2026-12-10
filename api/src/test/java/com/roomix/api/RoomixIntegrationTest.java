@@ -59,6 +59,9 @@ class RoomixIntegrationTest {
     private UserRepository userRepository;
 
     @Autowired
+    private com.roomix.api.repository.ReservationRepository reservationRepository;
+
+    @Autowired
     private com.roomix.api.repository.PlatformSettingsRepository settingsRepository;
 
     private static final String OWNER_EMAIL = "carlos.owner." + System.currentTimeMillis() + "@test.com";
@@ -395,6 +398,30 @@ class RoomixIntegrationTest {
                 .comment("Excelente habitación, muy cómoda y todo limpio.")
                 .build();
 
+        // Confirmada pero antes de mudarse: todavía no se califica.
+        mockMvc.perform(get("/api/v1/bookings/my-bookings").header("Authorization", "Bearer " + tenantToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[?(@.id == " + bookingId + ")].canReview").value(false));
+        mockMvc.perform(post("/api/v1/reviews")
+                        .header("Authorization", "Bearer " + tenantToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(reviewRequest)))
+                .andExpect(status().isBadRequest());
+
+        // Llega el día de inicio de la estadía.
+        var stay = reservationRepository.findById(bookingId).orElseThrow();
+        stay.setStartDate(com.roomix.api.service.ReviewRules.today());
+        reservationRepository.save(stay);
+        mockMvc.perform(get("/api/v1/bookings/my-bookings").header("Authorization", "Bearer " + tenantToken))
+                .andExpect(jsonPath("$.data[?(@.id == " + bookingId + ")].canReview").value(true));
+
+        // Sin comentario no se acepta.
+        mockMvc.perform(post("/api/v1/reviews")
+                        .header("Authorization", "Bearer " + tenantToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"bookingId\":" + bookingId + ",\"rating\":4,\"comment\":\"   \"}"))
+                .andExpect(status().isBadRequest());
+
         mockMvc.perform(post("/api/v1/reviews")
                         .header("Authorization", "Bearer " + tenantToken)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -410,7 +437,14 @@ class RoomixIntegrationTest {
         mockMvc.perform(get("/api/v1/reviews/room/" + roomId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data").isArray())
-                .andExpect(jsonPath("$.data[0].rating").value(5));
+                .andExpect(jsonPath("$.data[0].rating").value(5))
+                .andExpect(jsonPath("$.data[0].authorName").value(org.hamcrest.Matchers.matchesPattern("^\\S+ \\S\\.$")));
+
+        // Ya calificada: el panel muestra sus estrellas y no ofrece calificar otra vez.
+        mockMvc.perform(get("/api/v1/bookings/my-bookings").header("Authorization", "Bearer " + tenantToken))
+                .andExpect(jsonPath("$.data[?(@.id == " + bookingId + ")].canReview").value(false))
+                .andExpect(jsonPath("$.data[?(@.id == " + bookingId + ")].reviewRating").value(5))
+                .andExpect(jsonPath("$.data[?(@.id == " + bookingId + ")].reviewStatus").value("PUBLISHED"));
     }
 
     @Test

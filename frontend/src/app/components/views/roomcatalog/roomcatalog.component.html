@@ -175,6 +175,7 @@
                 <p class="rg-property-card__segment">
                   <i [class]="app.roomTypeIcon(room.roomType)" aria-hidden="true"></i>
                   {{ app.getRoomTypeName(room.roomType) }} <span aria-hidden="true">·</span> {{ app.audienceLabel(room.roomType) }}
+                  <app-card-rating class="rg-property-card__rating" [averageRating]="room.averageRating" [totalReviews]="room.totalReviews" />
                 </p>
                 <p class="rg-property-card__features">
                   @if (room.bedrooms) {

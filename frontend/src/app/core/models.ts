@@ -227,6 +227,12 @@ export interface Booking {
   status: ReservationStatus;
   notes?: string;
   createdAt?: string;
+  /** Solo en «Mis reservas»: ya puede calificar (estadía iniciada o concluida y sin opinión). */
+  canReview?: boolean;
+  /** Solo en «Mis reservas»: estrellas de su opinión, si ya calificó. */
+  reviewRating?: number | null;
+  /** Solo en «Mis reservas»: PUBLISHED o REMOVED (retirada por el administrador). */
+  reviewStatus?: 'PUBLISHED' | 'REMOVED' | null;
 }
 
 export interface BookingRequest {

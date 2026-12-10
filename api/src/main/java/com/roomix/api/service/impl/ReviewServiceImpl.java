@@ -17,6 +17,7 @@ import com.roomix.api.mapper.ReviewMapper;
 import com.roomix.api.repository.ReservationRepository;
 import com.roomix.api.repository.ReviewRepository;
 import com.roomix.api.repository.RoomRepository;
+import com.roomix.api.service.ReviewRules;
 import com.roomix.api.service.ReviewService;
 import com.roomix.api.event.DomainEvents;
 import lombok.RequiredArgsConstructor;
@@ -49,7 +50,11 @@ public class ReviewServiceImpl implements ReviewService {
         }
 
         if (reservation.getStatus() != ReservationStatus.COMPLETED && reservation.getStatus() != ReservationStatus.CONFIRMED) {
-            throw new BadRequestException("Solo se pueden calificar reservas confirmadas o completadas");
+            throw new BadRequestException("Solo se pueden calificar reservas confirmadas o concluidas");
+        }
+
+        if (!ReviewRules.stayAllowsReview(reservation, ReviewRules.today())) {
+            throw new BadRequestException("Podrás calificar desde el inicio de tu estadía (" + reservation.getStartDate() + ")");
         }
 
         if (reviewRepository.existsByReservationId(reservation.getId())) {
@@ -63,7 +68,7 @@ public class ReviewServiceImpl implements ReviewService {
                 .user(reservation.getTenant())
                 .reservation(reservation)
                 .rating(request.getRating())
-                .comment(request.getComment())
+                .comment(request.getComment().strip())
                 .build();
 
         Review savedReview = reviewRepository.save(review);

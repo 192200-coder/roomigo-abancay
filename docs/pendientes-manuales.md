@@ -116,35 +116,23 @@ de abajo evitan cualquier cobro. Actualizado el 5 de diciembre de 2026.
 > Vercel y Render. No hay PRs abiertos. El dueño probó en producción los informes PDF y Excel (#52): funcionan.
 > Lo que reportó el 8/12 quedó resuelto, salvo Brevo, que archivó. Lo siguiente es revisar las opiniones.
 
-### 1. Revisar cómo funcionan las opiniones y calificaciones (pedido del dueño el 8/12)
+### 1. Opiniones y calificaciones — revisado y decidido el 9/12 (rama `feat/opiniones-revision`)
 
-El dueño quiere revisar los comentarios, opiniones y calificaciones. Antes de cambiar nada, probarlo de punta a
-punta con una cuenta de inquilino y otra de propietario, y mostrarle al dueño cómo funciona hoy.
+Decisiones del dueño (9/12):
+- Se califica una reserva **Concluida**, o **Confirmada cuya fecha de inicio ya llegó** (hora de Lima). Antes de mudarse, no.
+- Las tarjetas del inicio y de `/buscar` muestran «★ 4.5 (3)» o «Nuevo». **Sin** `AggregateRating` (beneficio SEO incierto).
+- El propietario **no** responde opiniones por ahora.
+- En público el autor sale como nombre + inicial del apellido («Flor Q.»); el admin sigue viendo el nombre completo.
 
-Cómo funciona hoy, según el código (sin probar en producción):
-- **Quién califica:** solo el inquilino de una reserva **CONFIRMED o COMPLETED**, una vez por reserva (`reviews.reservation_id`
-  es único). La regla está en `ReviewServiceImpl.createReview`, que llama a `POST /api/v1/reviews` con `bookingId`,
-  `rating` y `comment`.
-- **Dónde se califica:** el botón «Calificar» de la reserva en el panel del inquilino
-  (`tenantdashboard.component.html` ~140) abre `review-modal`, de 1 a 5 estrellas más el comentario.
-- **Dónde se ve:** la lista sale en el modal de la publicación («Reseñas de inquilinos» / «Nuevo · Sin reseñas aún»)
-  y en la ficha `/inmueble/:id`. El promedio (`averageRating`, `totalReviews`) solo se muestra en la ficha;
-  `refreshRating(room)` lo recalcula al crear una reseña.
-- **Moderación:** el admin puede retirar reseñas (estado distinto de `PUBLISHED`; ver `AdminReviewModerationIntegrationTest`).
-  Las retiradas no se listan.
-- **Aviso:** al crear una reseña se publica `ReviewCreated` (notificación).
+Corregido en la misma rama:
+- «Calificar» solo aparece cuando se puede (`canReview` en `GET /bookings/my-bookings`). Si ya calificó, se ve «★★★★☆ Ya calificaste esta estadía», o «El administrador retiró tu opinión».
+- Antes de la fecha de inicio: «Podrás calificar desde el inicio de tu estadía (dd/mm/aaaa)».
+- El comentario es obligatorio y admite hasta 1000 caracteres, también en el backend. El modal muestra un contador.
+- Las reservas Canceladas y Concluidas ya no se muestran como «Rechazada» (paneles del inquilino y del propietario).
+- Ya estaba bien: retirar una opinión recalcula el promedio de la ficha.
 
-Puntos a revisar o decidir con el dueño:
-- El botón «Calificar» se muestra aunque la reserva ya tenga reseña: el segundo intento falla con 409. Lo mejor
-  sería ocultarlo o mostrar «Ya calificaste».
-- Con una reserva CONFIRMED se puede calificar antes de mudarse. ¿Debería exigirse COMPLETED o que haya empezado la estadía?
-- Las tarjetas del catálogo y del inicio no muestran las estrellas. ¿Agregarlas (sirve también para SEO, con datos
-  estructurados `AggregateRating`)?
-- El propietario no puede responder a una opinión. ¿Se quiere?
-- ¿Recalcula `refreshRating` el promedio cuando el admin retira una reseña?
-- Revisar la longitud máxima y la validación del comentario, y que no se muestren datos personales del autor
-  (`authorName`).
-- Validar en Edge: escritorio, móvil, teclado y tema oscuro.
+Queda abierto (no urgente): el propietario no tiene botón para marcar una reserva como «Concluida», aunque el backend
+lo permite (requiere el pago acreditado). Con la regla nueva no hace falta para calificar.
 
 ### Archivado por el dueño: correo de recuperación de contraseña (Brevo)
 

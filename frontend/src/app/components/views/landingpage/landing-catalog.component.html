@@ -68,6 +68,7 @@
             <p class="rg-room-location">{{ room.propertyAddress || (room.propertyDistrict ? (room.propertyDistrict + ', Abancay') : (room.propertyCity || 'Abancay')) }}</p>
             <h3><a class="rg-room-link" [href]="'/inmueble/' + room.id" (click)="$event.preventDefault()">{{ room.title }}</a></h3>
             <p class="rg-room-meta">
+              <app-card-rating [averageRating]="room.averageRating" [totalReviews]="room.totalReviews" />
               <span>{{ app.getRoomTypeName(room.roomType) }}</span>
               @if (room.privateBathroom) { <span>Baño privado</span> }
               @if (room.sizeSqm) { <span>{{ room.sizeSqm }} m²</span> }

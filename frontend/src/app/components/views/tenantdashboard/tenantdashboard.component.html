@@ -108,8 +108,9 @@
                 </p>
               </div>
               <span class="badge" [class.badge-pending]="b.status === 'PENDING'"
-                [class.badge-confirmed]="b.status === 'CONFIRMED'" [class.badge-rejected]="b.status === 'REJECTED'">
-                {{ b.status === 'PENDING' ? 'En Espera' : (b.status === 'CONFIRMED' ? 'Confirmada' : 'Rechazada') }}
+                [class.badge-confirmed]="b.status === 'CONFIRMED' || b.status === 'COMPLETED'"
+                [class.badge-rejected]="b.status === 'REJECTED' || b.status === 'CANCELLED'">
+                {{ app.bookingStatusLabel(b.status) }}
               </span>
             </div>
             <div class="booking-meta-grid">
@@ -132,14 +133,27 @@
                 </p>
               </div>
             </div>
-            <div class="booking-pay-row">@if (app.canPayBooking(b)) {<button class="btn btn-primary btn-pay-mp" [disabled]="app.isPaying('booking', b.id)" (click)="app.payBooking(b)" title="Pagar primer mes y depósito con Mercado Pago">@if (app.isPaying('booking', b.id)) {<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>} @else {<i class="fa-solid fa-lock" aria-hidden="true"></i>} <span>Pagar S/ {{ (b.initialPayment ?? b.totalPrice) | number:'1.2-2' }}</span></button>} @else if (b.paymentStatus === 'COMPLETED') {<span class="badge badge-confirmed"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Pago inicial acreditado</span>}</div><div class="booking-card-footer">
+            <div class="booking-pay-row">@if (app.canPayBooking(b)) {<button class="btn btn-primary btn-pay-mp" [disabled]="app.isPaying('booking', b.id)" (click)="app.payBooking(b)" title="Pagar primer mes y depósito con Mercado Pago">@if (app.isPaying('booking', b.id)) {<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>} @else {<i class="fa-solid fa-lock" aria-hidden="true"></i>} <span>Pagar S/ {{ (b.initialPayment ?? b.totalPrice) | number:'1.2-2' }}</span></button>} @else if (b.paymentStatus === 'COMPLETED') {<span class="badge badge-confirmed"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Pago inicial acreditado</span>}</div>@if (b.reviewRating) {
+            <p class="booking-review-note" [class.is-removed]="b.reviewStatus === 'REMOVED'">
+              @if (b.reviewStatus === 'REMOVED') {
+              <i class="fa-solid fa-comment-slash" aria-hidden="true"></i> El administrador retiró tu opinión.
+              } @else {
+              <span class="booking-review-stars" [attr.aria-label]="b.reviewRating + ' de 5 estrellas'">@for (s of [1,2,3,4,5]; track s) {<i class="fa-solid fa-star" [class.is-on]="s <= b.reviewRating" aria-hidden="true"></i>}</span> Ya calificaste esta estadía.
+              }
+            </p>
+            } @else if (b.status === 'CONFIRMED' && !b.canReview) {
+            <p class="booking-review-note"><i class="fa-regular fa-star" aria-hidden="true"></i> Podrás calificar desde el inicio de tu estadía ({{ b.startDate | date:'dd/MM/yyyy' }}).</p>
+            }
+            <div class="booking-card-footer">
               <button class="btn btn-whatsapp" (click)="app.contactOwnerWhatsApp(b.room.ownerPhone, b.room.title)"
                 title="Coordinar entrega de llaves y mudanza por WhatsApp">
                 <i class="fa-brands fa-whatsapp"></i> <span>WhatsApp</span>
               </button>
+              @if (b.canReview) {
               <button class="btn btn-warning" (click)="app.openReviewModal(b.id)" title="Calificar habitación">
-                <i class="fa-solid fa-star"></i> <span>Calificar</span>
+                <i class="fa-solid fa-star" aria-hidden="true"></i> <span>Calificar</span>
               </button>
+              }
               <button class="btn btn-secondary" (click)="app.openRoomDetails(b.room)" title="Ver detalles completos de la habitación">
                 <i class="fa-solid fa-eye"></i> <span>Ver Habitación</span>
               </button>
