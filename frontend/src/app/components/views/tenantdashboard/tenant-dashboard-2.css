@@ -138,6 +138,39 @@ app-tenant-dashboard .notes-text {
   margin: 4px 0 0 0;
   line-height: 1.4;
 }
+/* Estado de la opinión de la reserva */
+app-tenant-dashboard .booking-review-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px;
+  color: var(--ui-text-body, #314967);
+  background: var(--ui-surface-muted, #f8fafc);
+  border: 1px solid var(--ui-border, #dfe6ef);
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+app-tenant-dashboard .booking-review-note > i {
+  color: var(--ui-text-muted, #5b6b82);
+}
+app-tenant-dashboard .booking-review-note.is-removed {
+  color: var(--ui-danger-text, #be123c);
+  background: var(--ui-tint-danger, #fff1f2);
+}
+app-tenant-dashboard .booking-review-note.is-removed > i {
+  color: inherit;
+}
+app-tenant-dashboard .booking-review-stars {
+  display: inline-flex;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--ui-border-strong, #cbd5e1);
+}
+app-tenant-dashboard .booking-review-stars .is-on {
+  color: var(--ui-warning-text, #e6a233);
+}
 app-tenant-dashboard .booking-card-footer {
   display: flex;
   gap: 8px;

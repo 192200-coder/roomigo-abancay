@@ -29,4 +29,10 @@ public class BookingResponseDto {
     private ReservationStatus status;
     private String notes;
     private LocalDateTime createdAt;
+    /** Solo para el inquilino: puede calificar ahora (estadía iniciada o concluida y sin opinión). */
+    private Boolean canReview;
+    /** Solo para el inquilino: estrellas de su opinión, si ya calificó. */
+    private Integer reviewRating;
+    /** Solo para el inquilino: PUBLISHED o REMOVED (retirada por el admin). */
+    private String reviewStatus;
 }

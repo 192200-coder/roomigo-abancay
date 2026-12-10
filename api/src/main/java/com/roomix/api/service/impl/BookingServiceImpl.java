@@ -3,6 +3,7 @@ package com.roomix.api.service.impl;
 import com.roomix.api.dto.request.BookingRequestDto;
 import com.roomix.api.dto.response.BookingResponseDto;
 import com.roomix.api.entity.Reservation;
+import com.roomix.api.entity.Review;
 import com.roomix.api.entity.Room;
 import com.roomix.api.entity.User;
 import com.roomix.api.entity.enums.PaymentStatus;
@@ -15,9 +16,11 @@ import com.roomix.api.exception.UnauthorizedException;
 import com.roomix.api.mapper.BookingMapper;
 import com.roomix.api.repository.PaymentRepository;
 import com.roomix.api.repository.ReservationRepository;
+import com.roomix.api.repository.ReviewRepository;
 import com.roomix.api.repository.RoomRepository;
 import com.roomix.api.repository.UserRepository;
 import com.roomix.api.service.BookingService;
+import com.roomix.api.service.ReviewRules;
 import com.roomix.api.event.DomainEvents;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -27,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -34,6 +38,7 @@ import java.util.stream.Collectors;
 public class BookingServiceImpl implements BookingService {
 
     private final ReservationRepository reservationRepository;
+    private final ReviewRepository reviewRepository;
     private final PaymentRepository paymentRepository;
     private final RoomRepository roomRepository;
     private final UserRepository userRepository;
@@ -112,8 +117,22 @@ public class BookingServiceImpl implements BookingService {
         User tenant = userRepository.findByEmail(tenantEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("Inquilino no encontrado"));
 
-        return reservationRepository.findByTenantId(tenant.getId()).stream()
-                .map(bookingMapper::toDto)
+        List<Reservation> reservations = reservationRepository.findByTenantId(tenant.getId());
+        Map<Long, Review> reviews = reservations.isEmpty() ? Map.of()
+                : reviewRepository.findByReservationIdIn(reservations.stream().map(Reservation::getId).toList()).stream()
+                        .collect(Collectors.toMap(r -> r.getReservation().getId(), r -> r, (a, b) -> a));
+        LocalDate today = ReviewRules.today();
+        return reservations.stream()
+                .map(reservation -> {
+                    BookingResponseDto dto = bookingMapper.toDto(reservation);
+                    Review review = reviews.get(reservation.getId());
+                    dto.setCanReview(review == null && ReviewRules.stayAllowsReview(reservation, today));
+                    if (review != null) {
+                        dto.setReviewRating(review.getRating());
+                        dto.setReviewStatus(review.getStatus());
+                    }
+                    return dto;
+                })
                 .collect(Collectors.toList());
     }
 
