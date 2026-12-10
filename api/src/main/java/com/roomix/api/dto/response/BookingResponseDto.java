@@ -35,4 +35,6 @@ public class BookingResponseDto {
     private Integer reviewRating;
     /** Solo para el inquilino: PUBLISHED o REMOVED (retirada por el admin). */
     private String reviewStatus;
+    /** Solo para el propietario: puede concluirla (aprobada, pagada y con la estadía iniciada). */
+    private Boolean canComplete;
 }

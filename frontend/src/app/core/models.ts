@@ -233,6 +233,8 @@ export interface Booking {
   reviewRating?: number | null;
   /** Solo en «Mis reservas»: PUBLISHED o REMOVED (retirada por el administrador). */
   reviewStatus?: 'PUBLISHED' | 'REMOVED' | null;
+  /** Solo en «Solicitudes» del propietario: puede concluirla (aprobada, pagada y con la estadía iniciada). */
+  canComplete?: boolean;
 }
 
 export interface BookingRequest {
@@ -438,7 +440,7 @@ export const REFUND_REASON_LABELS: Record<string, string> = {
 
 
 export type NotificationType =
-  | 'BOOKING_REQUEST' | 'BOOKING_APPROVED' | 'BOOKING_REJECTED' | 'BOOKING_CANCELLED'
+  | 'BOOKING_REQUEST' | 'BOOKING_APPROVED' | 'BOOKING_REJECTED' | 'BOOKING_CANCELLED' | 'BOOKING_COMPLETED'
   | 'PAYMENT_CONFIRMED' | 'PAYMENT_RECEIVED' | 'PUBLICATION_PAID'
   | 'ROOM_APPROVED' | 'ROOM_REJECTED' | 'REVIEW_RECEIVED'
   | 'VISIT_REQUESTED' | 'VISIT_CONFIRMED' | 'VISIT_DECLINED' | 'VISIT_CANCELLED';

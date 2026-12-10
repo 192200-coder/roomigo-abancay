@@ -11,6 +11,7 @@ const ICONS: Record<NotificationType, string> = {
   BOOKING_APPROVED: 'fa-circle-check',
   BOOKING_REJECTED: 'fa-circle-xmark',
   BOOKING_CANCELLED: 'fa-ban',
+  BOOKING_COMPLETED: 'fa-flag-checkered',
   PAYMENT_CONFIRMED: 'fa-wallet',
   PAYMENT_RECEIVED: 'fa-sack-dollar',
   PUBLICATION_PAID: 'fa-receipt',
@@ -34,6 +35,7 @@ const DESTINATIONS: Record<NotificationType, Destination> = {
   REVIEW_RECEIVED: { tab: 'owner-panel', ownerTab: 'properties' },
   BOOKING_APPROVED: { tab: 'my-bookings' },
   BOOKING_REJECTED: { tab: 'my-bookings' },
+  BOOKING_COMPLETED: { tab: 'my-bookings' },
   PAYMENT_CONFIRMED: { tab: 'my-bookings' },
   // Las visitas llevan a la sección de visitas del rol actual (propietario o interesado).
   VISIT_REQUESTED: { tab: 'visits' },
@@ -43,7 +45,7 @@ const DESTINATIONS: Record<NotificationType, Destination> = {
 };
 
 const TONES: Partial<Record<NotificationType, 'success' | 'danger' | 'warning'>> = {
-  BOOKING_APPROVED: 'success', PAYMENT_CONFIRMED: 'success', PAYMENT_RECEIVED: 'success',
+  BOOKING_APPROVED: 'success', BOOKING_COMPLETED: 'success', PAYMENT_CONFIRMED: 'success', PAYMENT_RECEIVED: 'success',
   PUBLICATION_PAID: 'success', ROOM_APPROVED: 'success',
   BOOKING_REJECTED: 'danger', ROOM_REJECTED: 'danger', BOOKING_CANCELLED: 'danger',
   REVIEW_RECEIVED: 'warning',

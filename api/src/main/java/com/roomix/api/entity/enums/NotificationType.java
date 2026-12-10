@@ -10,6 +10,8 @@ public enum NotificationType {
     BOOKING_REJECTED,
     /** Propietario: el inquilino canceló la reserva. */
     BOOKING_CANCELLED,
+    /** Inquilino: el propietario dio por concluida la estadía (invita a calificar). */
+    BOOKING_COMPLETED,
     /** Inquilino: su pago inicial fue acreditado. */
     PAYMENT_CONFIRMED,
     /** Propietario: recibió el pago inicial de una reserva. */

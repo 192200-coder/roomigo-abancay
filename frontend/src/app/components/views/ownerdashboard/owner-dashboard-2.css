@@ -49,6 +49,15 @@ app-owner-dashboard .action-btn-group {
   gap: 6px;
   align-items: center;
 }
+app-owner-dashboard .complete-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ui-text-body, #314967);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
 app-owner-dashboard .action-btn-group .btn-sm {
   padding: 6px 10px;
   font-size: 11px;

@@ -74,6 +74,12 @@ public class NotificationEventListener {
                 case CANCELLED -> notifications.notify(owner(r.getRoom()), NotificationType.BOOKING_CANCELLED,
                         "Reserva cancelada",
                         "La reserva #" + r.getId() + " de " + room + " fue cancelada.");
+                case COMPLETED -> notifications.notify(r.getTenant(), NotificationType.BOOKING_COMPLETED,
+                        "Tu estadía concluyó",
+                        reviewRepository.existsByReservationId(r.getId())
+                                ? "El propietario dio por concluida tu estadía en " + room + ". ¡Gracias por tu opinión!"
+                                : "El propietario dio por concluida tu estadía en " + room
+                                        + ". Cuéntales a otros cómo te fue: califícala desde Mis reservas.");
                 default -> { /* sin aviso */ }
             }
         }));
