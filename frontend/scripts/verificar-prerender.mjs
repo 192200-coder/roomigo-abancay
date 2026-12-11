@@ -41,7 +41,8 @@ regla(!html.includes('ng-localhost'), 'El HTML menciona ng-localhost (host inter
 const csp = JSON.parse(leer('vercel.json')).headers.flatMap(h => h.headers).find(h => h.key === 'Content-Security-Policy')?.value ?? '';
 const scriptSrc = (/(?:^|;)\s*script-src ([^;]*)/.exec(csp)?.[1] ?? '').split(/\s+/);
 for (const [, attrs, codigo] of html.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g)) {
-  if (/type="application\/json"/.test(attrs)) continue;
+  // Bloques de datos (estado de Angular, JSON-LD): el navegador no los ejecuta y la CSP no los revisa.
+  if (/type="application\/(ld\+)?json"/.test(attrs)) continue;
   const hash = `'sha256-${crypto.createHash('sha256').update(codigo).digest('base64')}'`;
   regla(scriptSrc.includes(hash), `Script en línea sin hash en la CSP (${hash}): ${codigo.slice(0, 60)}…`);
 }
